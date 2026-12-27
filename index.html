@@ -25,7 +25,10 @@
   }
   button.primary { background: linear-gradient(180deg, #9c2929, #611515); color: #fff1cc; }
   button.ok { background: var(--ok); color: #fff; border-color: #6ee09f; }
-  button.small { padding: 4px 8px; font-size: 0.72rem; }
+  button.small { padding: 5px 10px; font-size: 0.78rem; }
+  button.gy-btn {
+    background: #2b1d2e; border-color: #b78ce0; color: #f1e3ff;
+  }
   button:disabled { opacity: 0.42; cursor: not-allowed; }
   input, select {
     background: #100b08; border: 1px solid var(--line); color: var(--text);
@@ -81,11 +84,16 @@
   .c-spell { background: linear-gradient(155deg, #247d54, var(--spell)); border-color: #63c997; }
   .c-trap { background: linear-gradient(155deg, #8c2841, var(--trap)); border-color: #e06a85; }
   .c-back { background: #140e0b; border: 2px solid #9f7539; color: var(--gold); align-items: center; justify-content: center; font-weight: 900; }
+  .c-own-facedown {
+    background: repeating-linear-gradient(45deg, #1b1510, #1b1510 6px, #2b2117 6px, #2b2117 12px);
+    border: 2px dashed #7ef2b0; color: #c7f9dc;
+  }
   .c-tile.selected { outline: 3px solid var(--gold); }
   .deck-list { max-height: 46dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
   .deck-row {
     display: flex; justify-content: space-between; align-items: center;
-    background: var(--panel2); border-radius: 6px; padding: 5px 8px; font-size: 0.78rem; cursor: pointer;
+    background: var(--panel2); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.08);
   }
   .viewer-box {
     border: 2px solid var(--gold);
@@ -295,7 +303,7 @@
         <div class="row">
           <strong id="p2-name">Opponent</strong>
           <span class="pill" id="p2-meta">Hand 5 • Deck 35</span>
-          <button class="small" id="btn-p2-gy">GY (0)</button>
+          <button type="button" class="small gy-btn" id="btn-p2-gy">View Opp GY (0)</button>
         </div>
         <div class="lp-val" id="p2-lp">8000 LP</div>
       </div>
@@ -314,7 +322,7 @@
         <div class="row">
           <strong id="p1-name">You</strong>
           <span class="pill" id="p1-meta">Hand 5 • Deck 35</span>
-          <button class="small" id="btn-p1-gy">GY (0)</button>
+          <button type="button" class="small gy-btn" id="btn-p1-gy">View My GY (0)</button>
         </div>
         <div class="lp-val" id="p1-lp">8000 LP</div>
       </div>
@@ -465,6 +473,13 @@
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
   let myRps = null, oppRps = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
+  let waitingForTrap = false;
+
+  function ensureGY(side) {
+    if (!G || !G[side]) return [];
+    if (!Array.isArray(G[side].gy)) G[side].gy = [];
+    return G[side].gy;
+  }
 
   function show(id) {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -484,17 +499,20 @@
 
   function openGY(side) {
     if (!G) return;
-    const list = G[side].gy || [];
+    const list = ensureGY(side);
     const wrap = document.createElement("div");
     wrap.className = "gy-list";
     if (!list.length) {
-      wrap.innerHTML = `<div class="muted" style="text-align:center;">No cards in this Graveyard yet.</div>`;
+      wrap.innerHTML = `<div class="muted" style="text-align:center; padding:12px;">No cards in this Graveyard yet.</div>`;
     } else {
       list.slice().reverse().forEach(c => {
         const row = document.createElement("div");
         row.className = "deck-row";
-        row.innerHTML = `<span><strong>${c.name}</strong></span><span class="muted">${c.type === "monster" ? `Lv${c.lv} ${c.atk}/${c.def}` : c.type.toUpperCase()}</span>`;
-        row.onclick = () => modal(c.name, `${c.type.toUpperCase()}${c.lv ? ` • Lv ${c.lv} ${c.cardClass}\nATK ${c.atk} / DEF ${c.def}` : ""}\n${c.desc}`);
+        row.innerHTML = `<span><strong>${c.name || "Unknown Card"}</strong></span><span class="muted">${c.type === "monster" ? `Lv${c.lv} • ${c.atk}/${c.def}` : (c.type || "").toUpperCase()}</span>`;
+        row.onclick = () => modal(
+          c.name || "Card",
+          `${(c.type || "").toUpperCase()}${c.lv ? ` • Lv ${c.lv} ${c.cardClass || ""}\nATK ${c.atk} / DEF ${c.def}` : ""}\n${c.desc || ""}`
+        );
         wrap.appendChild(row);
       });
     }
@@ -622,6 +640,7 @@
     matchTopic = "";
     activeMatchId = "";
     oppId = null;
+    waitingForTrap = false;
     renderLobbyPlayers();
   }
 
@@ -732,8 +751,45 @@
       checkRpsResult();
     } else if (msg.type === "start_match") {
       initDuel(msg.firstIsHost, msg.hostName, msg.guestName, msg.hostDeckIdx, msg.guestDeckIdx);
+    } else if (msg.type === "trap_prompt" && G) {
+      const myTraps = G.p1.st.map((c, i) => (c && c.type === "trap") ? { c, i } : null).filter(Boolean);
+      if (!myTraps.length) {
+        send({ type: "trap_response", atkIdx: msg.atkIdx, defIdx: msg.defIdx, trapIdx: -1 });
+        return;
+      }
+      const wrap = document.createElement("div");
+      wrap.className = "row"; wrap.style.justifyContent = "center";
+      myTraps.forEach(({ c, i }) => {
+        const b = document.createElement("button");
+        b.className = "ok";
+        b.textContent = `Activate ${c.name}`;
+        b.onclick = () => {
+          $("modal").classList.remove("open");
+          send({ type: "trap_response", atkIdx: msg.atkIdx, defIdx: msg.defIdx, trapIdx: i });
+        };
+        wrap.appendChild(b);
+      });
+      const skip = document.createElement("button");
+      skip.textContent = "Don't Activate";
+      skip.onclick = () => {
+        $("modal").classList.remove("open");
+        send({ type: "trap_response", atkIdx: msg.atkIdx, defIdx: msg.defIdx, trapIdx: -1 });
+      };
+      wrap.appendChild(skip);
+      modal(
+        "Activate a Trap?",
+        `${oppName} is attacking with ${msg.atkName} (${msg.atkVal} ATK)${msg.defIdx === -1 ? " directly!" : "!"}`,
+        wrap,
+        false
+      );
+    } else if (msg.type === "trap_response" && waitingForTrap && G) {
+      waitingForTrap = false;
+      $("modal").classList.remove("open");
+      finalizeAttack(msg.atkIdx, msg.defIdx, msg.trapIdx);
     } else if (msg.type === "state" && msg.G) {
       G = msg.G;
+      ensureGY("p1");
+      ensureGY("p2");
       selHand = null; selField = null; selFieldST = null; selAtk = null;
       renderDuel();
     } else if (msg.type === "opponent_left") {
@@ -746,7 +802,7 @@
     if (mqttClient && matchTopic) {
       try { mqttClient.unsubscribe(matchTopic); } catch (_) {}
     }
-    matchTopic = ""; activeMatchId = ""; oppId = null; G = null;
+    matchTopic = ""; activeMatchId = ""; oppId = null; G = null; waitingForTrap = false;
     if (mqttClient && mqttClient.connected) pubLobby({ type: "presence", inMatch: false });
     show("s-lobby");
   }
@@ -940,7 +996,7 @@
       p1: { name: isHost ? hName : gName, lp: 8000, deck: p1Deck, hand: p1Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [] },
       p2: { name: isHost ? gName : hName, lp: 8000, deck: p2Deck, hand: p2Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [] }
     };
-    selHand = null; selField = null; selFieldST = null; selAtk = null;
+    selHand = null; selField = null; selFieldST = null; selAtk = null; waitingForTrap = false;
     $("duel-room-pill").textContent = `VS ${oppName}`;
     show("s-duel");
     renderDuel();
@@ -948,7 +1004,7 @@
 
   function sendToGY(side, card) {
     if (!card) return;
-    G[side].gy.push({ ...card });
+    ensureGY(side).push({ ...card });
   }
 
   function summonMonster(card, handIdx, faceDown, tribSlots = []) {
@@ -965,7 +1021,7 @@
     card.switchedTurn = G.turn;
     G.p1.mon[slot] = card;
     G.summonUsed = true;
-    G.lastLog = `${G.p1.name} ${faceDown ? "set a monster face-down" : `summoned ${card.name} in ATK`}.`;
+    G.lastLog = `${G.p1.name} ${faceDown ? "set a monster face-down in DEF" : `summoned ${card.name} in ATK`}.`;
     sync(); renderDuel();
   }
 
@@ -977,13 +1033,8 @@
       return modal("No Valid Target", "Your opponent has no monsters on the field to destroy.");
     }
 
-    if (fromHand) {
-      G.p1.hand.splice(idx, 1);
-      selHand = null;
-    } else {
-      G.p1.st[idx] = null;
-      selFieldST = null;
-    }
+    if (fromHand) { G.p1.hand.splice(idx, 1); selHand = null; }
+    else { G.p1.st[idx] = null; selFieldST = null; }
     sendToGY("p1", card);
 
     if (card.eff === "atk_all") {
@@ -1043,32 +1094,47 @@
     modal("Tribute Summon", `Select ${req} monster(s) to tribute for ${card.name}:`, wrap);
   }
 
-  function resolveAttack(atkIdx, defIdx) {
+  function declareAttack(atkIdx, defIdx) {
+    if (waitingForTrap) return;
     const atkC = G.p1.mon[atkIdx];
     if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked) return;
+    const hasTrap = G.p2.st.some(t => t && t.type === "trap");
+    if (hasTrap) {
+      waitingForTrap = true;
+      selAtk = null;
+      send({ type: "trap_prompt", atkIdx, defIdx, atkName: atkC.name, atkVal: atkC.atk });
+      modal("Attack Declared", `Waiting for ${oppName} to respond with a Trap or let the attack go through...`, null, false);
+      renderDuel();
+      return;
+    }
+    finalizeAttack(atkIdx, defIdx, -1);
+  }
+
+  function finalizeAttack(atkIdx, defIdx, chosenTrapIdx) {
+    const atkC = G.p1.mon[atkIdx];
+    if (!atkC) return;
     atkC.attacked = true;
     selAtk = null;
 
-    const trapIdx = G.p2.st.findIndex(t => t && t.type === "trap");
-    if (trapIdx !== -1) {
-      const tr = G.p2.st[trapIdx];
+    if (chosenTrapIdx >= 0 && G.p2.st[chosenTrapIdx] && G.p2.st[chosenTrapIdx].type === "trap") {
+      const tr = G.p2.st[chosenTrapIdx];
       sendToGY("p2", tr);
-      G.p2.st[trapIdx] = null;
+      G.p2.st[chosenTrapIdx] = null;
       if (tr.eff === "negate_burn") {
         G.p1.lp = Math.max(0, G.p1.lp - tr.val);
-        G.lastLog = `${G.p2.name}'s Trap "${tr.name}" negated ${atkC.name}'s attack and dealt ${tr.val} damage!`;
+        G.lastLog = `${G.p2.name} activated Trap "${tr.name}": negated ${atkC.name}'s attack and dealt ${tr.val} damage!`;
       } else if (tr.eff === "negate_heal") {
         G.p2.lp += tr.val;
-        G.lastLog = `${G.p2.name}'s Trap "${tr.name}" negated ${atkC.name}'s attack and healed ${tr.val} LP!`;
+        G.lastLog = `${G.p2.name} activated Trap "${tr.name}": negated ${atkC.name}'s attack and healed ${tr.val} LP!`;
       } else if (tr.eff === "destroy_atk") {
         sendToGY("p1", atkC);
         G.p1.mon[atkIdx] = null;
-        G.lastLog = `${G.p2.name}'s Trap "${tr.name}" destroyed ${atkC.name}!`;
+        G.lastLog = `${G.p2.name} activated Trap "${tr.name}": destroyed ${atkC.name}!`;
       } else if (tr.eff === "reflect") {
         G.p1.lp = Math.max(0, G.p1.lp - atkC.atk);
-        G.lastLog = `${G.p2.name}'s Trap "${tr.name}" reflected ${atkC.atk} damage back to ${G.p1.name}!`;
+        G.lastLog = `${G.p2.name} activated Trap "${tr.name}": reflected ${atkC.atk} damage back to ${G.p1.name}!`;
       }
-      modal("Trap Triggered!", G.lastLog);
+      modal("Trap Activated!", G.lastLog);
     } else if (defIdx === -1) {
       G.p2.lp = Math.max(0, G.p2.lp - atkC.atk);
       G.lastLog = `${atkC.name} attacked directly for ${atkC.atk} damage!`;
@@ -1117,23 +1183,26 @@
   function renderDuel() {
     if (!G) return;
     const mine = G.active === "p1";
+    const gy1 = ensureGY("p1");
+    const gy2 = ensureGY("p2");
+
     $("p1-name").textContent = G.p1.name;
     $("p2-name").textContent = G.p2.name;
     $("p1-lp").textContent = `${G.p1.lp} LP`;
     $("p2-lp").textContent = `${G.p2.lp} LP`;
     $("p1-meta").textContent = `Hand ${G.p1.hand.length} • Deck ${G.p1.deck.length}`;
     $("p2-meta").textContent = `Hand ${G.p2.hand.length} • Deck ${G.p2.deck.length}`;
-    $("btn-p1-gy").textContent = `GY (${G.p1.gy.length})`;
-    $("btn-p2-gy").textContent = `GY (${G.p2.gy.length})`;
+    $("btn-p1-gy").textContent = `View My GY (${gy1.length})`;
+    $("btn-p2-gy").textContent = `View Opp GY (${gy2.length})`;
     $("d-turn").textContent = G.turn;
     $("d-phase").textContent = G.phase;
     $("duel-status").textContent = G.lastLog || "";
     $("p1-bar").classList.toggle("active-turn", mine);
     $("p2-bar").classList.toggle("active-turn", !mine);
 
-    $("btn-battle").disabled = !mine || G.turn === 1 || G.phase === "Battle" || G.over;
-    $("btn-main2").disabled = !mine || G.phase !== "Battle" || G.over;
-    $("btn-end").disabled = !mine || G.over;
+    $("btn-battle").disabled = !mine || G.turn === 1 || G.phase === "Battle" || G.over || waitingForTrap;
+    $("btn-main2").disabled = !mine || G.phase !== "Battle" || G.over || waitingForTrap;
+    $("btn-end").disabled = !mine || G.over || waitingForTrap;
 
     const drawRow = (id, side, isMon) => {
       const el = $(id); el.innerHTML = "";
@@ -1147,178 +1216,4 @@
         );
         z.className = "zone" + (c && c.pos === "def" ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
         if (!c) {
-          z.textContent = isMon ? "MON" : "S/T";
-        } else if (c.faceDown && side === "p2") {
-          z.innerHTML = `<div class="c-tile c-back">SET</div>`;
-        } else {
-          z.innerHTML = `<div class="c-tile c-${c.type}">
-            <div><strong>${c.name}${c.faceDown ? " (SET)" : ""}</strong></div>
-            <div>${c.type === "monster" ? `${c.pos.toUpperCase()} ${c.atk}/${c.def}${c.attacked ? " • ATKED" : ""}` : c.type.toUpperCase()}</div>
-          </div>`;
-        }
-        z.onclick = () => {
-          if (G.over) return;
-          if (mine && G.phase === "Battle" && isMon) {
-            if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) {
-              selAtk = i; selHand = null; selField = null; selFieldST = null;
-              G.lastLog = `Selected ${c.name} to attack. Tap an opponent monster${G.p2.mon.some(Boolean) ? "" : " or hit Direct Attack!"}.`;
-              renderDuel(); return;
-            }
-            if (side === "p2" && selAtk !== null) {
-              resolveAttack(selAtk, c ? i : -1); return;
-            }
-          }
-          if (side === "p1" && isMon && c) { selHand = null; selFieldST = null; selField = i; renderDuel(); return; }
-          if (side === "p1" && !isMon && c) { selHand = null; selField = null; selFieldST = i; renderDuel(); return; }
-          if (c && (!c.faceDown || side === "p1")) {
-            modal(c.name, `${c.type.toUpperCase()}${c.lv ? ` • Lv ${c.lv} ${c.cardClass}` : ""}\n${c.type === "monster" ? `ATK ${c.atk} / DEF ${c.def}\n` : ""}${c.desc}`);
-          }
-        };
-        el.appendChild(z);
-      });
-    };
-    drawRow("p2-st", "p2", false);
-    drawRow("p2-mon", "p2", true);
-    drawRow("p1-mon", "p1", true);
-    drawRow("p1-st", "p1", false);
-
-    const hr = $("my-hand"); hr.innerHTML = "";
-    G.p1.hand.forEach((c, i) => {
-      const div = document.createElement("div");
-      div.className = `c-tile c-${c.type}` + (selHand === i ? " selected" : "");
-      div.innerHTML = `<div><strong>${c.name}</strong><br>${c.type === "monster" ? `Lv${c.lv} ${c.cardClass}` : c.type.toUpperCase()}</div>
-        <div style="font-weight:900;color:#ffe69e">${c.type === "monster" ? `${c.atk}/${c.def}` : "VIEW"}</div>`;
-      div.onclick = () => { selField = null; selFieldST = null; selHand = selHand === i ? null : i; renderDuel(); };
-      hr.appendChild(div);
-    });
-
-    const acts = $("my-actions"); acts.innerHTML = "";
-
-    // Selected monster on field
-    if (selField !== null && G.p1.mon[selField]) {
-      const c = G.p1.mon[selField];
-      const bv = document.createElement("button"); bv.textContent = "View";
-      bv.onclick = () => modal(c.name, `Lv ${c.lv} ${c.cardClass}\nATK ${c.atk} / DEF ${c.def}\n${c.desc}`);
-      acts.append(bv);
-      if (mine && G.phase !== "Battle" && !G.over) {
-        const bp = document.createElement("button");
-        bp.textContent = c.faceDown ? "Flip Summon (ATK)" : (c.pos === "atk" ? "Switch to DEF" : "Switch to ATK");
-        const cantSwitch = c.switchedTurn === G.turn || c.summonedTurn === G.turn || c.attacked;
-        bp.disabled = cantSwitch;
-        bp.onclick = () => {
-          c.faceDown = false;
-          c.pos = c.pos === "atk" ? "def" : "atk";
-          c.switchedTurn = G.turn;
-          G.lastLog = `${G.p1.name} switched ${c.name} to ${c.pos.toUpperCase()}.`;
-          selField = null; sync(); renderDuel();
-        };
-        acts.append(bp);
-      }
-    }
-    // Selected Spell/Trap on field
-    else if (selFieldST !== null && G.p1.st[selFieldST]) {
-      const c = G.p1.st[selFieldST], idx = selFieldST;
-      const bv = document.createElement("button"); bv.textContent = "View";
-      bv.onclick = () => modal(c.name, `${c.type.toUpperCase()}\n${c.desc}`);
-      acts.append(bv);
-      if (mine && G.phase !== "Battle" && !G.over && c.type === "spell") {
-        const ba = document.createElement("button"); ba.className = "ok"; ba.textContent = "Activate Spell";
-        ba.onclick = () => activateSpellCard(c, false, idx);
-        acts.append(ba);
-      }
-    }
-    // Selected card in hand
-    else if (selHand !== null && G.p1.hand[selHand]) {
-      const c = G.p1.hand[selHand], i = selHand;
-      const canAct = mine && G.phase !== "Battle" && !G.over;
-      const bv = document.createElement("button"); bv.textContent = "View";
-      bv.onclick = () => modal(c.name, `${c.type.toUpperCase()}${c.lv ? ` • Lv ${c.lv} ${c.cardClass}\nATK ${c.atk} / DEF ${c.def}` : ""}\n${c.desc}`);
-      acts.append(bv);
-
-      if (c.type === "monster") {
-        const req = tribReq(c);
-        const b1 = document.createElement("button");
-        b1.className = "primary"; b1.textContent = req ? `Tribute ${req} & Summon ATK` : "Summon ATK";
-        b1.disabled = !canAct || G.summonUsed;
-        b1.onclick = () => req ? openTributePicker(c, i, false, req) : summonMonster(c, i, false);
-        const b2 = document.createElement("button");
-        b2.textContent = req ? `Tribute ${req} & Set DEF` : "Set DEF";
-        b2.disabled = !canAct || G.summonUsed;
-        b2.onclick = () => req ? openTributePicker(c, i, true, req) : summonMonster(c, i, true);
-        acts.append(b1, b2);
-      } else if (c.type === "spell") {
-        const b1 = document.createElement("button"); b1.className = "ok"; b1.textContent = "Activate Spell";
-        b1.disabled = !canAct;
-        b1.onclick = () => activateSpellCard(c, true, i);
-        const b2 = document.createElement("button"); b2.textContent = "Set Spell";
-        b2.disabled = !canAct;
-        b2.onclick = () => {
-          const s = G.p1.st.findIndex(x => !x);
-          if (s === -1) return modal("Full", "All 5 Spell/Trap zones are full.");
-          G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c;
-          G.lastLog = `${G.p1.name} set a card face-down.`;
-          sync(); renderDuel();
-        };
-        acts.append(b1, b2);
-      } else {
-        const b1 = document.createElement("button"); b1.className = "primary"; b1.textContent = "Set Trap";
-        b1.disabled = !canAct;
-        b1.onclick = () => {
-          const s = G.p1.st.findIndex(x => !x);
-          if (s === -1) return modal("Full", "All 5 Spell/Trap zones are full.");
-          G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c;
-          G.lastLog = `${G.p1.name} set a card face-down.`;
-          sync(); renderDuel();
-        };
-        acts.append(b1);
-      }
-    }
-
-    if (mine && G.phase === "Battle" && selAtk !== null && !G.p2.mon.some(Boolean)) {
-      const bd = document.createElement("button");
-      bd.className = "primary"; bd.textContent = "Direct Attack!";
-      bd.onclick = () => resolveAttack(selAtk, -1);
-      acts.append(bd);
-    }
-  }
-
-  $("btn-battle").onclick = () => {
-    if (!G || G.active !== "p1" || G.turn === 1) return;
-    G.phase = "Battle"; selHand = null; selField = null; selFieldST = null;
-    G.lastLog = `${G.p1.name} entered Battle Phase! Tap an ATK monster to attack.`;
-    sync(); renderDuel();
-  };
-  $("btn-main2").onclick = () => {
-    if (!G || G.active !== "p1" || G.phase !== "Battle") return;
-    G.phase = "Main 2"; selAtk = null;
-    G.lastLog = `${G.p1.name} entered Main Phase 2.`;
-    sync(); renderDuel();
-  };
-  $("btn-end").onclick = () => {
-    if (!G || G.active !== "p1" || G.over) return;
-    selHand = null; selField = null; selFieldST = null; selAtk = null;
-    G.turn++; G.active = "p2"; G.phase = "Main 1"; G.summonUsed = false;
-    G.p2.mon.forEach(m => { if (m) m.attacked = false; });
-    if (G.p2.deck.length) G.p2.hand.push(G.p2.deck.pop());
-    G.lastLog = `${G.p2.name}'s turn!`;
-    sync(); renderDuel();
-  };
-  $("btn-leave").onclick = () => {
-    send({ type: "opponent_left" });
-    returnToLobby();
-  };
-
-  // Navigation
-  $("go-2p").onclick = () => show("s-lobby");
-  $("go-db").onclick = () => show("s-db");
-  document.querySelectorAll(".back-menu").forEach(b => b.onclick = () => {
-    disconnectAll();
-    currentSrv = -1;
-    $("srv-pill").textContent = "NOT CONNECTED";
-    document.querySelectorAll(".srv-btn").forEach(x => x.classList.remove("active-srv"));
-    show("s-menu");
-  });
-})();
-</script>
-</body>
-</html>
+          z.textContent = isMon ? "MON" : "S/T
