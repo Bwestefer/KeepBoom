@@ -150,6 +150,7 @@
     height: 78px; border: 2px dashed #4f3b24; border-radius: 7px; background: rgba(255,255,255,0.02);
     display: flex; align-items: center; justify-content: center; font-size: 0.62rem; color: var(--muted);
     padding: 2px; cursor: pointer; position: relative; overflow: hidden;
+    perspective: 700px;
   }
   .zone .c-tile { width: 100%; height: 100%; min-height: 0; padding: 3px 4px; font-size: 0.56rem; }
   .zone.def .c-tile { border-style: dashed; border-color: #7ef2b0; }
@@ -158,11 +159,26 @@
   .boosted { color: #7ef2b0; font-weight: 900; }
   .hand-bar { display: flex; gap: 6px; overflow-x: auto; min-height: 98px; padding: 6px 2px; }
   .hand-bar .c-tile { min-width: 112px; max-width: 112px; height: 92px; }
+
+  /* CARD ANIMATIONS */
   .c-tile.just-drawn { animation: drawSlide 0.65s ease-out; }
   @keyframes drawSlide {
     0%   { opacity: 0; transform: translateX(48px) translateY(-28px) scale(0.8); }
     100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
   }
+  .c-tile.just-laid { animation: cardLay 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes cardLay {
+    0%   { opacity: 0; transform: scale(1.45) translateY(24px); box-shadow: 0 0 22px rgba(240,192,90,0.9); }
+    65%  { opacity: 1; transform: scale(0.95) translateY(-2px); box-shadow: 0 0 10px rgba(240,192,90,0.5); }
+    100% { opacity: 1; transform: scale(1) translateY(0); box-shadow: none; }
+  }
+  .c-tile.just-flipped { animation: cardFlip 0.55s ease-in-out; }
+  @keyframes cardFlip {
+    0%   { transform: rotateY(90deg) scale(1.12); opacity: 0.5; }
+    55%  { transform: rotateY(-12deg) scale(1.06); opacity: 1; }
+    100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+  }
+
   .status-line {
     background: #140e0b; border: 1px solid var(--line); border-radius: 8px;
     padding: 7px 10px; font-size: 0.85rem; color: var(--gold); margin-bottom: 6px;
@@ -245,12 +261,12 @@
           <p><strong>Draw Phase</strong> (draw 1 card) → <strong>Main Phase 1</strong> (Summon/Set monsters, activate/Set Spells &amp; Traps) → <strong>Battle Phase</strong> (skip on Turn 1) → <strong>Main Phase 2</strong> → <strong>End Turn</strong> (hand limit is <strong>6 cards</strong>; discard extras to your Graveyard).</p>
         </div>
         <div class="guide-card">
-          <h3>Summoning &amp; Tributes</h3>
-          <p>You get <strong>1 Normal Summon or Set per turn</strong>. Levels <strong>1–4</strong> need 0 Tributes, Levels <strong>5–6</strong> need 1 Tribute, and Levels <strong>7–8</strong> need 2 Tributes. Fusion Monsters live in your <strong>Extra Deck</strong> and are summoned using <strong>Comic Mashup</strong>, <strong>Rapid Fusion</strong>, or <strong>Crossover Express</strong>.</p>
+          <h3>Summoning &amp; Positions</h3>
+          <p>You get <strong>1 Normal Summon or Set per turn</strong>. Levels <strong>1–4</strong> need 0 Tributes, Levels <strong>5–6</strong> need 1 Tribute, and Levels <strong>7–8</strong> need 2 Tributes. Set DEF monsters can be Flip Summoned to face-up ATK on a later turn, and face-up monsters can switch <strong>ATK ↔ DEF</strong> once per turn. You cannot manually flip a face-up monster back face-down—only a special card effect (like <strong>Comic Panel Flip</strong>) can do that.</p>
         </div>
         <div class="guide-card">
           <h3>Spells, Traps &amp; Live Stats</h3>
-          <p><strong>Normal Spells</strong> resolve once and go to the GY. <strong>Continuous &amp; Equip Spells</strong> stay face-up in your S/T zone—if your opponent destroys them, your monster's ATK/DEF drops right back down! <strong>Traps</strong> must be Set first and prompt you manually when your opponent attacks.</p>
+          <p><strong>Normal Spells</strong> resolve once and go to the GY. <strong>Continuous &amp; Equip Spells</strong> stay face-up in your S/T zone—if your opponent destroys them, your monster's ATK/DEF drops right back down! <strong>Traps</strong> must be Set first. Attack Traps trigger on attacks; Summon Traps like <strong>Pitfall</strong> only trigger when a 1500+ ATK monster is summoned.</p>
         </div>
       </div>
       <div id="gtab-strat" class="guide-body" style="display:none;">
@@ -527,7 +543,7 @@
   const M = (id, name, cardClass, lv, atk, def, desc) => ({ id, name, type: "monster", cardClass, lv, atk, def, desc });
   const F = (id, name, cardClass, lv, atk, def, desc) => ({ id, name, type: "fusion", cardClass, lv, atk, def, desc });
   const S = (id, name, subtype, eff, val, desc) => ({ id, name, type: "spell", subtype, cardClass: subtype + " Spell", lv: 0, atk: 0, def: 0, eff, val, desc });
-  const T = (id, name, subtype, eff, val, desc) => ({ id, name, type: "trap", subtype, cardClass: subtype + " Trap", lv: 0, atk: 0, def: 0, eff, val, desc });
+  const T = (id, name, subtype, eff, val, desc, trigger = "attack", minAtk = 0) => ({ id, name, type: "trap", subtype, cardClass: subtype + " Trap", lv: 0, atk: 0, def: 0, eff, val, desc, trigger, minAtk });
 
   const CARDS = [
     // Medieval / Warrior (m1-m20)
@@ -662,7 +678,7 @@
     M("m119","Bulldozer Mk. I","Construct",5,2150,1950,"1 Tribute. Clears a path."),
     M("m120","Omega Safe","Construct",8,1800,3200,"2 Tributes. Ultimate 3200-DEF vault."),
 
-    // Expansion Main-Deck Monsters (m121-m138)
+    // Expansion Main-Deck Monsters (m121-m140)
     M("m121","Comic Inker","Arcane",3,900,1200,"FLIP: Add 1 Comic Mashup from deck or GY to hand."),
     M("m122","Stunt Double","Warrior",3,1000,1000,"Substitutes for any 1 Fusion Material."),
     M("m123","Dragon Herald","Arcane",4,1400,1300,"When summoned, add 1 Lv 7+ Dragon from GY to hand."),
@@ -681,8 +697,6 @@
     M("m136","Ferocious Sabre-Tooth","Beast",4,1800,1000,"Classic 1800-ATK Beast beater."),
     M("m137","Pack Alpha","Beast",5,2200,1600,"1 Tribute. Other Beasts gain +300 ATK."),
     M("m138","Sewer Slime","Undead",1,100,100,"When destroyed, summon another Sewer Slime."),
-
-    // Boss Main-Deck Upgrades (radiant / void) — part of the 50-card expansion flavor
     M("m139","Radiant Nova Wyrm","Dragon",10,3500,2800,"Special Summon by Tributing Tri-Headed Cataclysm Wyrm (or 2 Lv 7+ Dragon/Arcane with 5+ GY). +300 ATK per Dragon in GY."),
     M("m140","Sovereign of Void Sorcery","Arcane",9,3200,2800,"Special Summon by Tributing Solar Arcanist & banishing 3 Spells from GY. Blocks opp Battle Traps."),
 
@@ -762,7 +776,7 @@
     S("s51","Unstable Overdrive","Equip","equip_atk",800,"Equip: +800 ATK; destroyed during End Phase."),
     S("s52","Call to Arms","Normal","draw",1,"Limit 1. Add 1 Lv 4 or lower Warrior/Military from deck to hand."),
     S("s53","Arcane Roll Call","Normal","draw",1,"Add 1 Lv 4 or lower Arcane/Construct from deck; bottom-deck 1 card."),
-    S("s54","Comic Panel Flip","Normal","heal",0,"Flip 1 face-up monster face-down in Defense Position."),
+    S("s54","Comic Panel Flip","Normal","flip_down",0,"Flip 1 face-up monster on the field face-down in Defense Position."),
     S("s55","Position Scramble","Normal","heal",0,"Swap ATK/DEF positions of 1 monster you control & 1 opp monster."),
     S("s56","Tomb Sweeper","Normal","heal",0,"Banish up to 2 cards from your opponent's GY."),
     S("s57","Scrapyard Recycle","Normal","draw",1,"Shuffle 3 monsters from your GY into deck and draw 1."),
@@ -771,63 +785,63 @@
     S("s60","Plot Armor","Normal","heal",0,"1 face-up Fusion cannot be destroyed until end of opp's next turn."),
     S("s61","Crossover Express","Normal","fusion",1,"Fusion Summon from hand/field and draw 1 card."),
 
-    // Traps (t1-t56)
-    T("t1","Blast Wave","Normal","destroy_atk",0,"Limit 1. When attacked, destroy opp face-up monsters with 1500+ ATK; rest to DEF."),
-    T("t2","Backfire Turret","Normal","reflect",0,"Negate attack, deal half attacker's ATK, draw 1."),
-    T("t3","Parry Stance","Normal","negate_heal",600,"Negate attack and gain +600 LP."),
-    T("t4","Spike Snare","Normal","negate_burn",500,"Negate attack and deal 500 burn damage."),
-    T("t5","Iron Cage","Normal","negate_burn",800,"Negate attack and deal 800 burn damage."),
-    T("t6","Deadfall","Normal","destroy_atk",0,"Destroy the attacking monster."),
-    T("t7","Reflect Wall","Normal","reflect",0,"Negate attack and reflect full ATK as damage."),
-    T("t8","Smoke Bomb","Normal","negate_heal",0,"Negate the attack."),
-    T("t9","Thorn Barrier","Normal","negate_burn",400,"Negate attack, deal 400 burn, gain +400 LP."),
-    T("t10","Frost Trap","Normal","negate_heal",0,"Negate attack and switch attacker to DEF."),
-    T("t11","Shock Wire","Normal","negate_burn",600,"Negate attack and deal 600 burn damage."),
-    T("t12","Hidden Blade","Normal","negate_burn",500,"Lower attacker's ATK by 500 for the battle."),
-    T("t13","Caltrops","Normal","negate_burn",300,"Deal 300 burn when any monster attacks."),
-    T("t14","Decoy Doll","Normal","negate_heal",0,"Negate direct attack and summon a 0/1000 Token."),
-    T("t15","Ambush Net","Normal","negate_heal",0,"Switch all opp ATK monsters to DEF."),
-    T("t16","Vengeance","Normal","negate_burn",500,"When your monster is destroyed, deal 500 burn."),
-    T("t17","Gale Push","Normal","negate_heal",0,"Return attacking monster to owner's hand."),
-    T("t18","Shield Bash","Normal","negate_heal",0,"Negate attack if you control a DEF monster."),
-    T("t19","Blast Mine","Normal","destroy_atk",0,"Destroy attacking monster with 1800+ ATK."),
-    T("t20","Final Counter","Normal","negate_heal",1000,"Negate direct attack and gain +1000 LP."),
-    T("t21","Pitfall","Normal","destroy_atk",0,"When opp summons 1500+ ATK monster, destroy it."),
-    T("t22","Graveyard Anchor","Continuous","negate_heal",0,"Revive 1 monster from GY (+300 ATK; bounces if removed)."),
-    T("t23","Gravity Snare","Normal","negate_heal",0,"When opp summons a Lv 5+ monster, switch to DEF."),
-    T("t24","Lockdown","Normal","negate_heal",0,"Negate the next Spell your opponent activates."),
-    T("t25","False Flag","Normal","negate_heal",0,"If destroyed while set, draw 2 cards."),
-    T("t26","Shatter Ward","Normal","negate_burn",500,"Pay 500 LP to destroy an activated opp S/T."),
-    T("t27","Doom Switch","Normal","destroy_atk",0,"Pay 1000 LP to negate & destroy a Tribute Summon."),
-    T("t28","Rune Ward","Continuous","negate_heal",0,"Face-up Spells can't be destroyed once per turn."),
-    T("t29","Snare Line","Normal","negate_burn",400,"Deal 400 burn when opp summons a monster."),
-    T("t30","Backlash","Normal","reflect",0,"Reflect half of an opp burn Spell's damage."),
-    T("t31","Iron Net","Normal","negate_heal",0,"Negate an opponent's Flip effect."),
-    T("t32","Static Field","Continuous","negate_burn",200,"Opp pays 200 LP to declare an attack."),
-    T("t33","Bone Trap","Normal","destroy_atk",0,"Destroy any monster summoned from the GY."),
-    T("t34","Barrel Roll","Normal","negate_heal",0,"Switch 1 of your monsters to DEF when targeted."),
-    T("t35","Magic Snare","Normal","destroy_atk",0,"Destroy 1 face-up Continuous Spell."),
-    T("t36","Fusion Ambush","Normal","negate_heal",0,"When attacked, Fusion Summon using field monsters."),
-    T("t37","Spell Shield","Normal","negate_heal",0,"Discard 1 Spell to negate & destroy an opp Spell."),
-    T("t38","Dragon's Roar","Normal","negate_heal",0,"With a Lv 7+ Dragon, destroy all face-up opp S/T."),
-    T("t39","Reinforcement Drop","Normal","negate_heal",0,"On battle KO, summon a Lv 4 or lower Warrior/Military."),
-    T("t40","Chaos Barrier","Normal","negate_heal",0,"With 3+ monsters in GY, negate all attacks this turn."),
-    T("t41","Emergency Eject","Normal","negate_heal",0,"Bounce 1 monster to negate a targeting S/T."),
-    T("t42","Flip Jammer","Normal","destroy_atk",0,"Negate an opp Flip effect & destroy the monster."),
-    T("t43","Graveyard Lockdown","Normal","negate_burn",400,"Banish a monster revived from GY & deal 400 burn."),
-    T("t44","Paperwork Error","Normal","negate_heal",0,"Opp discards 1 random card when searching outside Draw Phase."),
-    T("t45","Ambush Counter","Normal","negate_heal",0,"Negate an opp monster effect & switch it to DEF."),
-    T("t46","Speed Bump","Continuous","negate_heal",0,"2000+ ATK monsters can't attack the turn summoned."),
-    T("t47","One-Spell Limit","Continuous","negate_heal",0,"Each player may only activate 1 Spell per turn."),
-    T("t48","Tax Collector","Continuous","negate_burn",300,"Players take 300 damage when activating a S/T."),
-    T("t49","Ceasefire Siren","Continuous","negate_heal",0,"No direct attacks while both players control a monster."),
-    T("t50","Tactical Retreat","Normal","negate_heal",0,"Bounce a targeted monster to negate the attack/effect."),
-    T("t51","Payback Draw","Normal","negate_heal",0,"Draw 1 when your monster is destroyed by battle."),
-    T("t52","Backup Plan","Normal","negate_heal",0,"When your Trap is destroyed, Set 1 Trap from deck."),
-    T("t53","Booby-Trapped Briefcase","Normal","negate_burn",500,"If destroyed while set, opp discards 1 & takes 500."),
-    T("t54","Turncoat Signal","Normal","negate_heal",0,"Negate a Lv 6 or lower attack & borrow it until End Phase."),
-    T("t55","Smoke & Mirrors","Normal","negate_heal",0,"Peek 1 opp hand card, negate attack & switch to DEF."),
-    T("t56","Decoy Bomb","Normal","destroy_atk",0,"If destroyed while set, destroy 1 face-up opp monster.")
+    // Traps (t1-t56) — with proper trigger types ("attack", "summon", "other")
+    T("t1","Blast Wave","Normal","destroy_atk",0,"Limit 1. When attacked, destroy opp face-up monsters with 1500+ ATK; rest to DEF.","attack",0),
+    T("t2","Backfire Turret","Normal","reflect",0,"Negate attack, deal half attacker's ATK, draw 1.","attack",0),
+    T("t3","Parry Stance","Normal","negate_heal",600,"Negate attack and gain +600 LP.","attack",0),
+    T("t4","Spike Snare","Normal","negate_burn",500,"Negate attack and deal 500 burn damage.","attack",0),
+    T("t5","Iron Cage","Normal","negate_burn",800,"Negate attack and deal 800 burn damage.","attack",0),
+    T("t6","Deadfall","Normal","destroy_atk",0,"Destroy the attacking monster.","attack",0),
+    T("t7","Reflect Wall","Normal","reflect",0,"Negate attack and reflect full ATK as damage.","attack",0),
+    T("t8","Smoke Bomb","Normal","negate_heal",0,"Negate the attack.","attack",0),
+    T("t9","Thorn Barrier","Normal","negate_burn",400,"Negate attack, deal 400 burn, gain +400 LP.","attack",0),
+    T("t10","Frost Trap","Normal","negate_heal",0,"Negate attack and switch attacker to DEF.","attack",0),
+    T("t11","Shock Wire","Normal","negate_burn",600,"Negate attack and deal 600 burn damage.","attack",0),
+    T("t12","Hidden Blade","Normal","negate_burn",500,"Lower attacker's ATK by 500 for the battle.","attack",0),
+    T("t13","Caltrops","Normal","negate_burn",300,"Deal 300 burn when any monster attacks.","attack",0),
+    T("t14","Decoy Doll","Normal","negate_heal",0,"Negate direct attack and summon a 0/1000 Token.","attack",0),
+    T("t15","Ambush Net","Normal","negate_heal",0,"Switch all opp ATK monsters to DEF.","attack",0),
+    T("t16","Vengeance","Normal","negate_burn",500,"When your monster is destroyed, deal 500 burn.","other",0),
+    T("t17","Gale Push","Normal","negate_heal",0,"Return attacking monster to owner's hand.","attack",0),
+    T("t18","Shield Bash","Normal","negate_heal",0,"Negate attack if you control a DEF monster.","attack",0),
+    T("t19","Blast Mine","Normal","destroy_atk",0,"Destroy attacking monster with 1800+ ATK.","attack",1800),
+    T("t20","Final Counter","Normal","negate_heal",1000,"Negate direct attack and gain +1000 LP.","attack",0),
+    T("t21","Pitfall","Normal","destroy_atk",0,"When opp summons 1500+ ATK monster, destroy it.","summon",1500),
+    T("t22","Graveyard Anchor","Continuous","negate_heal",0,"Revive 1 monster from GY (+300 ATK; bounces if removed).","other",0),
+    T("t23","Gravity Snare","Normal","negate_heal",0,"When opp summons a Lv 5+ monster, switch to DEF.","summon",0),
+    T("t24","Lockdown","Normal","negate_heal",0,"Negate the next Spell your opponent activates.","other",0),
+    T("t25","False Flag","Normal","negate_heal",0,"If destroyed while set, draw 2 cards.","other",0),
+    T("t26","Shatter Ward","Normal","negate_burn",500,"Pay 500 LP to destroy an activated opp S/T.","other",0),
+    T("t27","Doom Switch","Normal","destroy_atk",0,"Pay 1000 LP to negate & destroy a Tribute Summon.","summon",0),
+    T("t28","Rune Ward","Continuous","negate_heal",0,"Face-up Spells can't be destroyed once per turn.","other",0),
+    T("t29","Snare Line","Normal","negate_burn",400,"Deal 400 burn when opp summons a monster.","summon",0),
+    T("t30","Backlash","Normal","reflect",0,"Reflect half of an opp burn Spell's damage.","other",0),
+    T("t31","Iron Net","Normal","negate_heal",0,"Negate an opponent's Flip effect.","other",0),
+    T("t32","Static Field","Continuous","negate_burn",200,"Opp pays 200 LP to declare an attack.","attack",0),
+    T("t33","Bone Trap","Normal","destroy_atk",0,"Destroy any monster summoned from the GY.","summon",0),
+    T("t34","Barrel Roll","Normal","negate_heal",0,"Switch 1 of your monsters to DEF when targeted.","other",0),
+    T("t35","Magic Snare","Normal","destroy_atk",0,"Destroy 1 face-up Continuous Spell.","other",0),
+    T("t36","Fusion Ambush","Normal","negate_heal",0,"When attacked, Fusion Summon using field monsters.","attack",0),
+    T("t37","Spell Shield","Normal","negate_heal",0,"Discard 1 Spell to negate & destroy an opp Spell.","other",0),
+    T("t38","Dragon's Roar","Normal","negate_heal",0,"With a Lv 7+ Dragon, destroy all face-up opp S/T.","other",0),
+    T("t39","Reinforcement Drop","Normal","negate_heal",0,"On battle KO, summon a Lv 4 or lower Warrior/Military.","other",0),
+    T("t40","Chaos Barrier","Normal","negate_heal",0,"With 3+ monsters in GY, negate all attacks this turn.","attack",0),
+    T("t41","Emergency Eject","Normal","negate_heal",0,"Bounce 1 monster to negate a targeting S/T.","other",0),
+    T("t42","Flip Jammer","Normal","destroy_atk",0,"Negate an opp Flip effect & destroy the monster.","other",0),
+    T("t43","Graveyard Lockdown","Normal","negate_burn",400,"Banish a monster revived from GY & deal 400 burn.","summon",0),
+    T("t44","Paperwork Error","Normal","negate_heal",0,"Opp discards 1 random card when searching outside Draw Phase.","other",0),
+    T("t45","Ambush Counter","Normal","negate_heal",0,"Negate an opp monster effect & switch it to DEF.","other",0),
+    T("t46","Speed Bump","Continuous","negate_heal",0,"2000+ ATK monsters can't attack the turn summoned.","other",0),
+    T("t47","One-Spell Limit","Continuous","negate_heal",0,"Each player may only activate 1 Spell per turn.","other",0),
+    T("t48","Tax Collector","Continuous","negate_burn",300,"Players take 300 damage when activating a S/T.","other",0),
+    T("t49","Ceasefire Siren","Continuous","negate_heal",0,"No direct attacks while both players control a monster.","other",0),
+    T("t50","Tactical Retreat","Normal","negate_heal",0,"Bounce a targeted monster to negate the attack/effect.","attack",0),
+    T("t51","Payback Draw","Normal","negate_heal",0,"Draw 1 when your monster is destroyed by battle.","other",0),
+    T("t52","Backup Plan","Normal","negate_heal",0,"When your Trap is destroyed, Set 1 Trap from deck.","other",0),
+    T("t53","Booby-Trapped Briefcase","Normal","negate_burn",500,"If destroyed while set, opp discards 1 & takes 500.","other",0),
+    T("t54","Turncoat Signal","Normal","negate_heal",0,"Negate a Lv 6 or lower attack & borrow it until End Phase.","attack",0),
+    T("t55","Smoke & Mirrors","Normal","negate_heal",0,"Peek 1 opp hand card, negate attack & switch to DEF.","attack",0),
+    T("t56","Decoy Bomb","Normal","destroy_atk",0,"If destroyed while set, destroy 1 face-up opp monster.","other",0)
   ];
 
   const byId = id => CARDS.find(c => c.id === id);
@@ -866,7 +880,14 @@
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
   let myRps = null, oppRps = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
-  let waitingForTrap = false, lastDrawnUid = null;
+  let waitingForTrap = false, lastDrawnUid = null, lastLaidUid = null, lastFlippedUid = null;
+
+  function triggerAnim(kind, uid) {
+    if (!uid) return;
+    if (kind === "draw") { lastDrawnUid = uid; setTimeout(() => { if (lastDrawnUid === uid) lastDrawnUid = null; }, 750); }
+    if (kind === "lay")  { lastLaidUid = uid;  setTimeout(() => { if (lastLaidUid === uid) lastLaidUid = null; }, 650); }
+    if (kind === "flip") { lastFlippedUid = uid; setTimeout(() => { if (lastFlippedUid === uid) lastFlippedUid = null; }, 650); }
+  }
 
   function ensureGY(side) {
     if (!G || !G[side]) return [];
@@ -1069,8 +1090,8 @@
       lastLog: state.lastLog, p1: state.p2, p2: state.p1
     };
   }
-  function sync(extraBanner, drawnUid) {
-    send({ type: "state", G: mirror(G), banner: extraBanner || null, drawnUid: drawnUid || null });
+  function sync(extraBanner, animInfo) {
+    send({ type: "state", G: mirror(G), banner: extraBanner || null, anim: animInfo || null });
   }
 
   function renderLobbyPlayers() {
@@ -1133,27 +1154,50 @@
     } else if (msg.type === "start_match") {
       initDuel(msg.firstIsHost, msg.hostName, msg.guestName, msg.hostDeckIdx, msg.guestDeckIdx);
     } else if (msg.type === "trap_prompt" && G) {
-      const myTraps = G.p1.st.map((c, i) => (c && c.type === "trap") ? { c, i } : null).filter(Boolean);
-      if (!myTraps.length) { send({ type: "trap_response", atkIdx: msg.atkIdx, defIdx: msg.defIdx, trapIdx: -1 }); return; }
+      // Only show traps that actually match the event trigger ("attack" vs "summon") and ATK requirement
+      const validTraps = G.p1.st.map((c, i) => {
+        if (!c || c.type !== "trap") return null;
+        if (msg.eventType === "attack" && c.trigger !== "attack") return null;
+        if (msg.eventType === "summon" && c.trigger !== "summon") return null;
+        if ((c.minAtk || 0) > (msg.atkVal || 0)) return null;
+        return { c, i };
+      }).filter(Boolean);
+
+      if (!validTraps.length) {
+        send({ type: "trap_response", eventType: msg.eventType, atkIdx: msg.atkIdx, defIdx: msg.defIdx, monIdx: msg.monIdx, trapIdx: -1 });
+        return;
+      }
+
       const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
-      myTraps.forEach(item => {
+      validTraps.forEach(item => {
         const b = document.createElement("button"); b.type = "button"; b.className = "ok"; b.textContent = "Activate " + item.c.name;
-        b.onclick = () => { $("modal").classList.remove("open"); send({ type: "trap_response", atkIdx: msg.atkIdx, defIdx: msg.defIdx, trapIdx: item.i }); };
+        b.onclick = () => {
+          $("modal").classList.remove("open");
+          send({ type: "trap_response", eventType: msg.eventType, atkIdx: msg.atkIdx, defIdx: msg.defIdx, monIdx: msg.monIdx, trapIdx: item.i });
+        };
         wrap.appendChild(b);
       });
       const skip = document.createElement("button"); skip.type = "button"; skip.textContent = "Don't Activate";
-      skip.onclick = () => { $("modal").classList.remove("open"); send({ type: "trap_response", atkIdx: msg.atkIdx, defIdx: msg.defIdx, trapIdx: -1 }); };
+      skip.onclick = () => {
+        $("modal").classList.remove("open");
+        send({ type: "trap_response", eventType: msg.eventType, atkIdx: msg.atkIdx, defIdx: msg.defIdx, monIdx: msg.monIdx, trapIdx: -1 });
+      };
       wrap.appendChild(skip);
-      modal("Activate a Trap?", oppName + " is attacking with " + msg.atkName + " (" + msg.atkVal + " ATK)" + (msg.defIdx === -1 ? " directly!" : "!"), wrap, false);
+
+      const promptBody = msg.eventType === "summon"
+        ? oppName + " summoned " + msg.atkName + " (" + msg.atkVal + " ATK)!"
+        : oppName + " is attacking with " + msg.atkName + " (" + msg.atkVal + " ATK)" + (msg.defIdx === -1 ? " directly!" : "!");
+      modal("Activate a Trap?", promptBody, wrap, false);
     } else if (msg.type === "trap_response" && waitingForTrap && G) {
-      waitingForTrap = false; $("modal").classList.remove("open"); finalizeAttack(msg.atkIdx, msg.defIdx, msg.trapIdx);
+      waitingForTrap = false; $("modal").classList.remove("open");
+      if (msg.eventType === "summon") finalizeSummonTrap(msg.monIdx, msg.trapIdx);
+      else finalizeAttack(msg.atkIdx, msg.defIdx, msg.trapIdx);
     } else if (msg.type === "state" && msg.G) {
       G = msg.G; ensureGY("p1"); ensureGY("p2");
       selHand = selField = selFieldST = selAtk = null;
-      lastDrawnUid = msg.drawnUid || null;
+      if (msg.anim) triggerAnim(msg.anim.kind, msg.anim.uid);
       if (msg.banner && msg.banner.title) showPhaseBanner(msg.banner.title, msg.banner.sub);
       renderDuel();
-      if (lastDrawnUid) setTimeout(() => { lastDrawnUid = null; }, 750);
     } else if (msg.type === "opponent_left") {
       modal("Opponent Left", oppName + " left the duel."); returnToLobby();
     }
@@ -1198,7 +1242,7 @@
       if (topic === lobbyTopic) handleLobbyMsg(data.from, data.name, data.msg);
       else if (matchTopic && topic === matchTopic) handleMatchMsg(data.msg);
     });
-    mqttClient.on("error", err => {
+    mqttClient.on("error", () => {
       $("srv-pill").textContent = "FAILED";
       $("lobby-status").textContent = srv.name + " failed. Try another server button."; stopTimers();
     });
@@ -1294,7 +1338,8 @@
       p1: { name: isHost ? hName : gName, lp: 8000, deck: p1Deck, hand: p1Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [] },
       p2: { name: isHost ? gName : hName, lp: 8000, deck: p2Deck, hand: p2Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [] }
     };
-    selHand = selField = selFieldST = selAtk = null; waitingForTrap = false; lastDrawnUid = null;
+    selHand = selField = selFieldST = selAtk = null; waitingForTrap = false;
+    lastDrawnUid = lastLaidUid = lastFlippedUid = null;
     $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
     showPhaseBanner("TURN 1", myTurnFirst ? "YOUR TURN • MAIN PHASE 1" : (oppName.toUpperCase() + "'S TURN • MAIN PHASE 1"));
   }
@@ -1315,6 +1360,30 @@
     card.attacked = false; card.summonedTurn = G.turn; card.switchedTurn = G.turn;
     G.p1.mon[slot] = card; G.summonUsed = true;
     G.lastLog = G.p1.name + " " + (faceDown ? "set a monster face-down in DEF." : ("summoned " + card.name + " in ATK."));
+    triggerAnim("lay", card.uid);
+    sync(null, { kind: "lay", uid: card.uid }); renderDuel();
+
+    // Check if opponent has a Summon-response Trap (e.g. Pitfall for 1500+ ATK)
+    if (!faceDown && G.p2.st.some(t => t && t.type === "trap" && t.trigger === "summon" && (t.minAtk || 0) <= card.atk)) {
+      waitingForTrap = true;
+      send({ type: "trap_prompt", eventType: "summon", monIdx: slot, atkName: card.name, atkVal: card.atk });
+      modal("Summon Declared", "Waiting for " + oppName + " to respond with a Trap...", null, false);
+    }
+  }
+
+  function finalizeSummonTrap(monIdx, chosenTrapIdx) {
+    const mon = G.p1.mon[monIdx];
+    if (chosenTrapIdx >= 0 && G.p2.st[chosenTrapIdx] && G.p2.st[chosenTrapIdx].type === "trap") {
+      const tr = G.p2.st[chosenTrapIdx]; sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null;
+      if (tr.eff === "destroy_atk" && mon) {
+        cleanupEquips("p1", mon.uid); sendToGY("p1", mon); G.p1.mon[monIdx] = null;
+        G.lastLog = G.p2.name + ' activated "' + tr.name + '": destroyed ' + mon.name + "!";
+      } else if (tr.eff === "negate_burn") {
+        G.p1.lp = Math.max(0, G.p1.lp - tr.val);
+        G.lastLog = G.p2.name + ' activated "' + tr.name + '": dealt ' + tr.val + " damage!";
+      }
+      modal("Trap Activated!", G.lastLog, null, true);
+    }
     sync(); renderDuel();
   }
 
@@ -1324,10 +1393,13 @@
         const stSlot = G.p1.st.findIndex(x => !x);
         if (stSlot === -1) return modal("Backrow Full", "All 5 Spell/Trap zones are full.");
         G.p1.hand.splice(idx, 1); selHand = null; card.faceDown = false; card.equippedUid = equippedUid || null; G.p1.st[stSlot] = card;
+        triggerAnim("lay", card.uid);
       } else { G.p1.hand.splice(idx, 1); selHand = null; sendToGY("p1", card); }
     } else {
-      if (card.subtype === "Continuous" || card.subtype === "Equip") { card.faceDown = false; card.equippedUid = equippedUid || null; selFieldST = null; }
-      else { G.p1.st[idx] = null; selFieldST = null; sendToGY("p1", card); }
+      if (card.subtype === "Continuous" || card.subtype === "Equip") {
+        card.faceDown = false; card.equippedUid = equippedUid || null; selFieldST = null;
+        triggerAnim("flip", card.uid);
+      } else { G.p1.st[idx] = null; selFieldST = null; sendToGY("p1", card); }
     }
   }
 
@@ -1344,9 +1416,10 @@
         placeOrActivateSpell(spellCard, fromHand, idx, null);
         const fObj = Object.assign({}, fc, { uid: Math.random().toString(36).slice(2, 9), faceDown: false, pos: "atk", attacked: false, summonedTurn: G.turn, switchedTurn: G.turn, equippedUid: null });
         G.p1.mon[slot] = fObj;
+        triggerAnim("lay", fObj.uid);
         G.lastLog = G.p1.name + " activated " + spellCard.name + " and Fusion Summoned " + fc.name + "!";
         showPhaseBanner("FUSION SUMMON", fc.name.toUpperCase());
-        sync({ title: "FUSION SUMMON", sub: fc.name.toUpperCase() });
+        sync({ title: "FUSION SUMMON", sub: fc.name.toUpperCase() }, { kind: "lay", uid: fObj.uid });
         renderDuel();
       };
       wrap.appendChild(row);
@@ -1356,10 +1429,30 @@
 
   function activateSpellCard(card, fromHand, idx) {
     if (card.eff === "fusion") { openFusionSummon(card, fromHand, idx); return; }
+    if (card.eff === "flip_down") {
+      const targets = [];
+      G.p1.mon.forEach((m, i) => { if (m && !m.faceDown) targets.push({ side: "p1", m, i, label: "Your " + m.name }); });
+      G.p2.mon.forEach((m, i) => { if (m && !m.faceDown) targets.push({ side: "p2", m, i, label: "Opp " + m.name }); });
+      if (!targets.length) return modal("No Valid Target", "No face-up monsters on the field to flip face-down.");
+      const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
+      targets.forEach(t => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "primary"; b.textContent = t.label;
+        b.onclick = () => {
+          $("modal").classList.remove("open");
+          placeOrActivateSpell(card, fromHand, idx, null);
+          t.m.faceDown = true; t.m.pos = "def";
+          triggerAnim("flip", t.m.uid);
+          G.lastLog = G.p1.name + " activated " + card.name + ": flipped " + t.m.name + " face-down in DEF!";
+          sync(null, { kind: "flip", uid: t.m.uid }); renderDuel();
+        };
+        wrap.appendChild(b);
+      });
+      modal(card.name, "Choose a face-up monster to flip face-down in DEF:", wrap, true); return;
+    }
     if (card.eff === "atk_all" || card.eff === "def_all") {
       placeOrActivateSpell(card, fromHand, idx, null);
       G.lastLog = G.p1.name + " activated Continuous Spell " + card.name + "!";
-      sync(); renderDuel(); return;
+      sync(null, { kind: "lay", uid: card.uid }); renderDuel(); return;
     }
     if (card.eff === "equip_atk" || card.eff === "equip_def") {
       const targets = G.p1.mon.map((m, i) => (m && !m.faceDown) ? { m, i } : null).filter(Boolean);
@@ -1370,7 +1463,7 @@
         b.onclick = () => {
           $("modal").classList.remove("open"); placeOrActivateSpell(card, fromHand, idx, m.uid);
           G.lastLog = G.p1.name + " equipped " + card.name + " to " + m.name + "!";
-          sync(); renderDuel();
+          sync(null, { kind: "lay", uid: card.uid }); renderDuel();
         };
         wrap.appendChild(b);
       });
@@ -1416,10 +1509,9 @@
     } else if (card.eff === "draw") {
       for (let d = 0; d < (card.val || 1); d++) {
         if (G.p1.deck.length) {
-          const drawn = G.p1.deck.pop(); G.p1.hand.push(drawn); lastDrawnUid = drawn.uid;
+          const drawn = G.p1.deck.pop(); G.p1.hand.push(drawn); triggerAnim("draw", drawn.uid);
         }
       }
-      setTimeout(() => { lastDrawnUid = null; }, 750);
       G.lastLog = G.p1.name + " activated " + card.name + ": drew " + (card.val || 1) + " card(s)!";
     } else {
       G.lastLog = G.p1.name + " activated " + card.name + "!";
@@ -1455,9 +1547,10 @@
     const atkC = G.p1.mon[atkIdx];
     if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked) return;
     const liveAtk = getLiveStats("p1", atkC).atk;
-    if (G.p2.st.some(t => t && t.type === "trap")) {
+    // Only prompt opponent for Attack Traps that meet their ATK requirement
+    if (G.p2.st.some(t => t && t.type === "trap" && t.trigger === "attack" && (t.minAtk || 0) <= liveAtk)) {
       waitingForTrap = true; selAtk = null;
-      send({ type: "trap_prompt", atkIdx, defIdx, atkName: atkC.name, atkVal: liveAtk });
+      send({ type: "trap_prompt", eventType: "attack", atkIdx, defIdx, atkName: atkC.name, atkVal: liveAtk });
       modal("Attack Declared", "Waiting for " + oppName + " to respond with a Trap...", null, false);
       renderDuel(); return;
     }
@@ -1467,6 +1560,7 @@
   function finalizeAttack(atkIdx, defIdx, chosenTrapIdx) {
     const atkC = G.p1.mon[atkIdx]; if (!atkC) return;
     const atkVal = getLiveStats("p1", atkC).atk; atkC.attacked = true; selAtk = null;
+    let flipAnimUid = null;
 
     if (chosenTrapIdx >= 0 && G.p2.st[chosenTrapIdx] && G.p2.st[chosenTrapIdx].type === "trap") {
       const tr = G.p2.st[chosenTrapIdx]; sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null;
@@ -1488,7 +1582,8 @@
       G.p2.lp = Math.max(0, G.p2.lp - atkVal);
       G.lastLog = atkC.name + " attacked directly for " + atkVal + " damage!";
     } else {
-      const defC = G.p2.mon[defIdx]; defC.faceDown = false;
+      const defC = G.p2.mon[defIdx];
+      if (defC.faceDown) { defC.faceDown = false; flipAnimUid = defC.uid; triggerAnim("flip", defC.uid); }
       const defStats = getLiveStats("p2", defC);
       if (defC.pos === "def") {
         if (atkVal > defStats.def) {
@@ -1518,7 +1613,7 @@
     }
     if (G.p2.lp <= 0) { G.over = true; modal("Victory!", "You won the duel!", null, true); }
     else if (G.p1.lp <= 0) { G.over = true; modal("Defeat", oppName + " won the duel.", null, true); }
-    sync(); renderDuel();
+    sync(null, flipAnimUid ? { kind: "flip", uid: flipAnimUid } : null); renderDuel();
   }
 
   function finishEndTurn() {
@@ -1529,7 +1624,7 @@
     if (G.p2.deck.length) { const drawn = G.p2.deck.pop(); G.p2.hand.push(drawn); drawnUid = drawn.uid; }
     G.lastLog = G.p2.name + "'s Draw Phase • " + G.p2.name + " drew a card!";
     showPhaseBanner("DRAW PHASE", "TURN " + G.turn + " • " + G.p2.name.toUpperCase() + "'S TURN");
-    sync({ title: "DRAW PHASE", sub: "TURN " + G.turn + " • YOU DREW A CARD!" }, drawnUid);
+    sync({ title: "DRAW PHASE", sub: "TURN " + G.turn + " • YOU DREW A CARD!" }, drawnUid ? { kind: "draw", uid: drawnUid } : null);
     renderDuel();
   }
 
@@ -1582,16 +1677,17 @@
         const hi = mine && G.phase === "Battle" && side === "p2" && isMon && selAtk !== null;
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         z.className = "zone" + (c && c.pos === "def" ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
+        const animCls = c ? ((c.uid === lastLaidUid ? " just-laid" : "") + (c.uid === lastFlippedUid ? " just-flipped" : "")) : "";
         if (!c) z.textContent = isMon ? "MON" : "S/T";
-        else if (c.faceDown && side === "p2") z.innerHTML = '<div class="c-tile c-back">SET</div>';
-        else if (c.faceDown && side === "p1") z.innerHTML = '<div class="c-tile c-own-facedown"><div><strong style="color:#7ef2b0;">' + (isMon ? "SET DEF" : "SET S/T") + "</strong></div><div>" + c.name + "</div></div>";
+        else if (c.faceDown && side === "p2") z.innerHTML = '<div class="c-tile c-back' + animCls + '">SET</div>';
+        else if (c.faceDown && side === "p1") z.innerHTML = '<div class="c-tile c-own-facedown' + animCls + '"><div><strong style="color:#7ef2b0;">' + (isMon ? "SET DEF" : "SET S/T") + "</strong></div><div>" + c.name + "</div></div>";
         else if (c.type === "monster" || c.type === "fusion") {
           const st = getLiveStats(side, c);
           const atkTxt = st.atkBonus ? ('<span class="boosted">' + st.atk + "</span>") : st.atk;
           const defTxt = st.defBonus ? ('<span class="boosted">' + st.def + "</span>") : st.def;
-          z.innerHTML = '<div class="c-tile c-' + c.type + '"><div><strong>' + c.name + "</strong></div><div>" + c.pos.toUpperCase() + " " + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : "") + "</div></div>";
+          z.innerHTML = '<div class="c-tile c-' + c.type + animCls + '"><div><strong>' + c.name + "</strong></div><div>" + c.pos.toUpperCase() + " " + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : "") + "</div></div>";
         } else {
-          z.innerHTML = '<div class="c-tile c-' + c.type + '"><div><strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
+          z.innerHTML = '<div class="c-tile c-' + c.type + animCls + '"><div><strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
         }
         z.onclick = () => {
           if (G.over || waitingForTrap) return;
@@ -1625,10 +1721,19 @@
       bv.onclick = () => modal(c.name, "Lv " + c.lv + " " + c.cardClass + "\nATK " + st.atk + " / DEF " + st.def + "\n" + c.desc);
       acts.append(bv);
       if (mine && G.phase !== "Battle" && !G.over && !waitingForTrap) {
+        // Strictly allow only Face-Down DEF -> Face-Up ATK (Flip Summon) or Face-Up ATK <-> Face-Up DEF
         const bp = document.createElement("button"); bp.type = "button";
-        bp.textContent = c.faceDown ? "Flip Summon (ATK)" : (c.pos === "atk" ? "Switch to DEF" : "Switch to ATK");
+        bp.textContent = c.faceDown ? "Flip Summon (ATK)" : (c.pos === "atk" ? "Switch to Face-Up DEF" : "Switch to Face-Up ATK");
         bp.disabled = c.switchedTurn === G.turn || c.summonedTurn === G.turn || c.attacked;
-        bp.onclick = () => { c.faceDown = false; c.pos = c.pos === "atk" ? "def" : "atk"; c.switchedTurn = G.turn; selField = null; sync(); renderDuel(); };
+        bp.onclick = () => {
+          const wasFaceDown = c.faceDown;
+          if (wasFaceDown) { c.faceDown = false; c.pos = "atk"; }
+          else { c.pos = c.pos === "atk" ? "def" : "atk"; }
+          c.switchedTurn = G.turn;
+          triggerAnim("flip", c.uid);
+          G.lastLog = G.p1.name + (wasFaceDown ? (" Flip Summoned " + c.name + "!") : (" switched " + c.name + " to " + c.pos.toUpperCase() + "."));
+          selField = null; sync(null, { kind: "flip", uid: c.uid }); renderDuel();
+        };
         acts.append(bp);
       }
     } else if (selFieldST !== null && G.p1.st[selFieldST]) {
@@ -1661,14 +1766,18 @@
         const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "Set Spell"; b2.disabled = !canAct;
         b2.onclick = () => {
           const s = G.p1.st.findIndex(x => !x); if (s === -1) return modal("Full", "All 5 S/T zones are full.");
-          G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c; sync(); renderDuel();
+          G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c;
+          triggerAnim("lay", c.uid);
+          sync(null, { kind: "lay", uid: c.uid }); renderDuel();
         };
         acts.append(b1, b2);
       } else {
         const b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = "Set Trap"; b1.disabled = !canAct;
         b1.onclick = () => {
           const s = G.p1.st.findIndex(x => !x); if (s === -1) return modal("Full", "All 5 S/T zones are full.");
-          G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c; sync(); renderDuel();
+          G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c;
+          triggerAnim("lay", c.uid);
+          sync(null, { kind: "lay", uid: c.uid }); renderDuel();
         };
         acts.append(b1);
       }
