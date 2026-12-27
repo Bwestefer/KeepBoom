@@ -3,649 +3,1052 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#1b1410" />
-<title>KEEP &amp; BOOM — Link Invite Duel</title>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<meta name="theme-color" content="#140f0c" />
+<title>KEEP &amp; BOOM — 200 Card 2P Duel</title>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <style>
   :root {
-    --panel: #1b1410; --panel-2: #261d17; --gold: #d9a441; --gold-bright: #f5c962;
-    --crimson: #8f1d1d; --crimson-bright: #c9332b; --text: #f3eadb; --muted: #a69580;
-    --fable-dark: #4f2f17; --spell-dark: #14422c; --trap-dark: #4d121d; --field-dark: #3d4a18;
-    --ok: #2fa866;
-    --safe-top: env(safe-area-inset-top, 0px); --safe-bot: env(safe-area-inset-bottom, 0px);
+    --bg: #0f0b08; --panel: #1c1410; --panel2: #261b15; --line: #6d4f28;
+    --gold: #f0c05a; --text: #f6ede0; --muted: #b3a088;
+    --mon: #6b3f1d; --spell: #195439; --trap: #5c192b; --red: #8f2222; --ok: #29945a;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    margin: 0; font-family: Georgia, "Times New Roman", serif;
-    background: radial-gradient(circle at 50% 10%, #2c1812 0%, #110c09 55%, #070504 100%);
-    color: var(--text); min-height: 100dvh;
-    padding-top: var(--safe-top); padding-bottom: calc(8px + var(--safe-bot));
-    overflow-x: hidden;
+    margin: 0; font-family: system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #2a1912, #0b0806 70%);
+    color: var(--text); min-height: 100dvh; padding: 10px;
   }
-  button, input { font-family: inherit; }
-  button { cursor: pointer; border: none; border-radius: 8px; font-weight: 700; min-height: 38px; }
-  button:active:not(:disabled) { transform: scale(0.97); }
+  button, input, select { font-family: inherit; }
+  button {
+    border: 1px solid var(--gold); background: #332418; color: var(--text);
+    border-radius: 8px; padding: 9px 13px; font-weight: 700; cursor: pointer;
+  }
+  button.primary { background: linear-gradient(180deg, #9c2929, #611515); color: #fff1cc; }
+  button.ok { background: var(--ok); color: #fff; border-color: #6ee09f; }
   button:disabled { opacity: 0.42; cursor: not-allowed; }
+  input, select {
+    background: #100b08; border: 1px solid var(--line); color: var(--text);
+    border-radius: 8px; padding: 9px 11px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .panel {
+    background: var(--panel); border: 2px solid var(--line);
+    border-radius: 12px; padding: 14px; margin-bottom: 10px;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .between { justify-content: space-between; }
+  h1, h2, h3 { margin: 0 0 8px; color: var(--gold); }
+  .muted { color: var(--muted); font-size: 0.86rem; }
+  .pill {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    background: #2f2217; border: 1px solid var(--line); color: var(--gold); font-size: 0.74rem; font-weight: 800;
+  }
 
-  #menu-screen { min-height: calc(100dvh - var(--safe-top) - var(--safe-bot)); display: flex; align-items: center; justify-content: center; padding: 14px; text-align: center; }
-  .menu-frame { max-width: 480px; width: 100%; background: rgba(20,14,11,0.96); border: 3px solid #6b4f27; border-radius: 14px; padding: 24px 18px; }
-  h1.game-title { margin: 4px 0; font-size: clamp(2.1rem, 8vw, 3rem); color: var(--gold-bright); letter-spacing: 2px; }
-  .menu-sub { color: var(--muted); font-style: italic; margin: 0 0 14px; font-size: 0.9rem; }
-  .menu-btns { display: flex; flex-direction: column; gap: 9px; }
-  .menu-btn { padding: 11px 14px; font-size: 0.92rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text); background: linear-gradient(180deg,#3b2a1e,#241912); border: 2px solid #826230; }
-  .menu-btn.primary { background: linear-gradient(180deg,#7d1e1e,#4d1010); border-color: var(--gold); color: #ffe9b8; }
+  /* MENU */
+  .menu-box { max-width: 440px; margin: 60px auto; text-align: center; padding: 28px 20px; }
+  .menu-box h1 { font-size: 2.3rem; letter-spacing: 2px; }
+  .menu-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .menu-btns button { padding: 14px; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
 
-  .screen { display: none; min-height: 100dvh; padding: 8px; }
-  .panel { background: var(--panel); border: 2px solid #5c4528; border-radius: 10px; padding: 10px; }
-  .center-box { max-width: 760px; margin: 6px auto; font-family: system-ui, sans-serif; }
-  .back-btn { background: #3a2b20; color: var(--text); border: 1px solid #755936; padding: 7px 12px; font-size: 0.82rem; }
-  .row-gap { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
-  .field-input { padding: 9px 11px; border-radius: 8px; border: 1px solid #755936; background: #120d0a; color: var(--text); min-height: 40px; flex: 1 1 150px; }
-  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: #2f2319; border: 1px solid #826230; color: var(--gold-bright); }
-  .link-box { font-size: 0.82rem; word-break: break-all; color: var(--gold-bright); background: #120c09; border: 2px dashed var(--gold); border-radius: 8px; padding: 10px 12px; margin: 10px 0; text-align: left; }
-  .friend-joined-card { display: none; margin: 10px 0; padding: 12px; border-radius: 10px; border: 2px solid var(--ok); background: rgba(47,168,102,0.16); color: #d8ffe9; }
-  .deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
-  .deck-card { background: var(--panel-2); border: 2px solid #4d3a24; border-radius: 8px; padding: 9px; cursor: pointer; text-align: left; }
-  .deck-card.selected { border-color: var(--gold-bright); background: #382818; }
-  .net-banner { display: none; margin-bottom: 10px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--crimson-bright); background: rgba(143,29,29,0.25); color: #ffb8b3; font-size: 0.82rem; }
-  .net-banner.ok { border-color: var(--ok); background: rgba(47,168,102,0.18); color: #b8f5d2; }
+  /* DECK BUILDER */
+  .db-grid { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: stretch; }
+  @media (min-width: 960px) { .db-grid { grid-template-columns: 200px 1fr 250px 260px; } }
+  .pool {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 6px; max-height: 60dvh; overflow-y: auto; padding-right: 4px;
+  }
+  .c-tile {
+    border-radius: 8px; padding: 7px; border: 2px solid rgba(255,255,255,0.2);
+    cursor: pointer; font-size: 0.72rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 86px;
+  }
+  .c-monster { background: linear-gradient(155deg, #8c5527, var(--mon)); border-color: #d69d63; }
+  .c-spell { background: linear-gradient(155deg, #247d54, var(--spell)); border-color: #63c997; }
+  .c-trap { background: linear-gradient(155deg, #8c2841, var(--trap)); border-color: #e06a85; }
+  .c-back { background: #140e0b; border: 2px solid #9f7539; color: var(--gold); align-items: center; justify-content: center; font-weight: 900; }
+  .c-tile.selected { outline: 3px solid var(--gold); }
+  .deck-list { max-height: 46dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+  .deck-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--panel2); border-radius: 6px; padding: 5px 8px; font-size: 0.78rem; cursor: pointer;
+  }
+  .viewer-box {
+    border: 2px solid var(--gold);
+    background: linear-gradient(180deg, #261b14, #140e0b);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 460px;
+  }
+  .viewer-desc {
+    background: #f3eadb;
+    color: #1b130e;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 0.9rem;
+    margin: 10px 0;
+    line-height: 1.4;
+    flex: 1;
+  }
 
-  .db-layout { display: grid; grid-template-columns: 1fr; gap: 8px; max-width: 780px; margin: 0 auto; font-family: system-ui, sans-serif; }
-  @media (min-width: 1020px) { .db-layout { max-width: 1440px; grid-template-columns: 210px 1fr 240px 270px; } }
-  .db-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 7px; max-height: 44dvh; overflow-y: auto; }
-  .db-list { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-  .db-row { display: flex; justify-content: space-between; align-items: center; background: var(--panel-2); padding: 5px 8px; border-radius: 6px; font-size: 0.78rem; cursor: pointer; }
-  .db-preview { display: flex; flex-direction: column; gap: 7px; border: 2px solid var(--gold); background: linear-gradient(180deg,#241a13,#16100c); }
-  .db-prev-art { height: 112px; border-radius: 8px; border: 2px solid #6b5231; background: #100b08; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .db-prev-art img, .db-prev-art svg { width: 100%; height: 100%; object-fit: contain; }
-  .db-prev-desc { background: rgba(246,238,222,0.95); color: #1c140e; border-radius: 6px; padding: 8px; font-size: 0.8rem; }
+  /* 2P LOBBY / DECK DECIDER / RPS */
+  .center-card { max-width: 620px; margin: 18px auto; }
+  .deck-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 10px 0; }
+  .deck-opt {
+    background: var(--panel2); border: 2px solid var(--line); border-radius: 8px; padding: 10px; cursor: pointer;
+  }
+  .deck-opt.selected { border-color: var(--gold); background: #3b2919; }
+  .rps-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .rps-btns button { padding: 18px 8px; font-size: 1.05rem; }
 
-  .duel-shell { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; font-family: system-ui, sans-serif; }
-  @media (orientation: landscape) and (min-width: 640px) { .duel-shell { max-width: 1120px; } .zone { height: 64px; } }
-  .duel-top-strip { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; background: var(--panel); border: 2px solid #594326; border-radius: 9px; padding: 5px 9px; }
-  .lp-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--panel); border: 2px solid #594326; border-radius: 8px; padding: 5px 10px; font-size: 0.84rem; }
-  .lp-bar.turn-glow { border-color: var(--gold-bright); box-shadow: 0 0 12px rgba(245,201,98,0.45); }
-  .lp-num { font-size: 1rem; font-weight: 900; color: var(--gold-bright); }
-  .board-side { background: #17110d; border: 2px solid #4a3721; border-radius: 9px; padding: 4px; display: flex; flex-direction: column; gap: 4px; overflow-x: auto; }
-  .zone-row { display: grid; grid-template-columns: 48px repeat(5, minmax(46px, 1fr)) 48px; gap: 3px; min-width: 340px; }
-  .zone { height: 74px; border: 2px dashed #4f3d28; border-radius: 6px; background: rgba(255,255,255,0.03); display: flex; align-items: center; justify-content: center; font-size: 0.56rem; color: var(--muted); cursor: pointer; padding: 2px; position: relative; overflow: hidden; }
-  .zone.side-zone { border-style: solid; border-color: #5a4429; background: #201712; }
-  .zone.target-ok { border-color: var(--gold-bright); background: rgba(217,164,65,0.22); }
-  .zone.selected-atk { border-color: #7ef2b0; box-shadow: inset 0 0 0 2px #7ef2b0; }
-  .zone.selected-field { outline: 2px solid var(--gold-bright); }
-  .card-mini { width: 100%; height: 100%; border-radius: 5px; padding: 2px 3px; border: 2px solid rgba(0,0,0,0.45); display: flex; flex-direction: column; justify-content: space-between; color: #fff; overflow: hidden; }
-  .card-fable { background: linear-gradient(155deg,#8c5a32,var(--fable-dark)); border-color: #c28e5d; }
-  .card-spell { background: linear-gradient(155deg,#2b8258,var(--spell-dark)); border-color: #5bc490; }
-  .card-trap { background: linear-gradient(155deg,#9c2b40,var(--trap-dark)); border-color: #e06378; }
-  .card-field { background: linear-gradient(155deg,#6d8231,var(--field-dark)); border-color: #b7cc6b; }
-  .card-back { background: #140e0b; border: 2px solid #9f7539; color: var(--gold-bright); display: flex; align-items: center; justify-content: center; font-size: 0.56rem; font-weight: 900; }
-  .card-mini.def-pos { border-style: dashed; border-color: #7ef2b0; }
-  .pos-badge { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.78); color: #7ef2b0; border-radius: 3px; padding: 0 3px; font-size: 0.44rem; font-weight: 900; }
-  .cm-top { display: flex; justify-content: space-between; gap: 2px; }
-  .cm-name { font-size: 0.5rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cm-lv { font-size: 0.45rem; color: var(--gold-bright); flex-shrink: 0; }
-  .cm-eff { font-size: 0.42rem; line-height: 1.05; max-height: 22px; overflow: hidden; }
-  .cm-stats { font-size: 0.46rem; font-weight: 900; color: #ffe8a3; display: flex; justify-content: space-between; }
-  .hand-bar { background: var(--panel); border: 2px solid #594326; border-radius: 9px; padding: 5px 8px; }
-  #hand-row { display: flex; gap: 6px; overflow-x: auto; min-height: 98px; padding-top: 2px; }
-  .hand-card { min-width: 104px; max-width: 104px; height: 94px; cursor: pointer; }
-  .hand-card.selected { outline: 3px solid var(--gold-bright); }
-  .action-strip { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; min-height: 44px; margin-top: 6px; align-items: center; }
-  .action-strip button { padding: 7px 12px; font-size: 0.78rem; background: #4a2819; color: #ffe9b8; border: 1px solid var(--gold); flex-shrink: 0; }
-
-  #phase-toast { position: fixed; top: 38%; left: 50%; transform: translate(-50%,-50%) scale(0.88); background: linear-gradient(180deg,#3b1915,#180d0a); border: 3px solid var(--gold-bright); color: var(--gold-bright); padding: 14px 26px; border-radius: 12px; font-size: 1.3rem; font-weight: 900; opacity: 0; pointer-events: none; z-index: 180; transition: opacity 0.2s, transform 0.22s; }
-  #phase-toast.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
-  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; z-index: 160; padding: 14px; font-family: system-ui, sans-serif; }
-  .modal-box { background: var(--panel); border: 3px solid var(--gold); border-radius: 12px; padding: 18px; max-width: 440px; width: 100%; text-align: center; }
-  .trib-grid { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; }
-  .trib-btn { padding: 8px 10px; border-radius: 6px; border: 2px solid #755834; background: #2c2017; color: var(--text); font-size: 0.78rem; }
-  .trib-btn.picked { border-color: var(--gold-bright); background: #5a3818; color: var(--gold-bright); }
+  /* DUEL BOARD */
+  .duel-wrap { max-width: 980px; margin: 0 auto; }
+  .lp-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: var(--panel); border: 2px solid var(--line); border-radius: 8px; padding: 6px 12px; margin-bottom: 6px;
+  }
+  .lp-bar.active-turn { border-color: var(--gold); box-shadow: 0 0 12px rgba(240,192,90,0.4); }
+  .lp-val { font-size: 1.15rem; font-weight: 900; color: var(--gold); }
+  .board-half { background: #140f0c; border: 2px solid #4d3821; border-radius: 10px; padding: 6px; margin-bottom: 6px; }
+  .zrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 5px; }
+  .zrow:last-child { margin-bottom: 0; }
+  .zone {
+    height: 76px; border: 2px dashed #4f3b24; border-radius: 7px; background: rgba(255,255,255,0.02);
+    display: flex; align-items: center; justify-content: center; font-size: 0.62rem; color: var(--muted);
+    padding: 2px; cursor: pointer; position: relative; overflow: hidden;
+  }
+  .zone .c-tile { width: 100%; height: 100%; min-height: 0; padding: 3px 4px; font-size: 0.56rem; }
+  .zone.def .c-tile { border-style: dashed; border-color: #7ef2b0; }
+  .zone.target-ok { border-color: var(--gold); background: rgba(240,192,90,0.22); }
+  .zone.sel { outline: 2px solid #7ef2b0; }
+  .hand-bar { display: flex; gap: 6px; overflow-x: auto; min-height: 98px; padding: 6px 2px; }
+  .hand-bar .c-tile { min-width: 108px; max-width: 108px; height: 92px; }
+  .status-line {
+    background: #140e0b; border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 10px; font-size: 0.82rem; color: var(--gold); margin-bottom: 6px;
+  }
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+    align-items: center; justify-content: center; z-index: 99; padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    background: var(--panel); border: 2px solid var(--gold); border-radius: 12px;
+    padding: 18px; max-width: 420px; width: 100%; text-align: center;
+  }
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<div id="phase-toast">MAIN PHASE</div>
-
-<div id="menu-screen">
-  <div class="menu-frame">
-    <div style="color:var(--gold);font-size:0.74rem;letter-spacing:3px;">⚔ LINK INVITE DUEL ⚔</div>
-    <h1 class="game-title">KEEP &amp; BOOM</h1>
-    <p class="menu-sub" id="menu-sub">Host a match, send the link on Facebook, and duel</p>
-    <div class="menu-btns">
-      <button class="menu-btn primary" id="nav-host">Host Match</button>
-      <button class="menu-btn" id="nav-solo">Solo vs. AI</button>
-      <button class="menu-btn" id="nav-deck">Deck Builder</button>
-    </div>
-  </div>
-</div>
-
-<!-- HOST MATCH LINK SCREEN -->
-<div id="host-screen" class="screen">
-  <div class="center-box panel">
-    <button class="back-btn" data-back="menu">← Menu</button>
-    <h2 style="color:var(--gold-bright);margin:10px 0 6px;">Host Match — Send Invite Link</h2>
-    <div id="host-banner" class="net-banner"></div>
-    <div class="row-gap" style="margin-bottom:8px;">
-      <input id="host-name-input" class="field-input" placeholder="Your Name" value="Host" />
-      <button class="back-btn" id="copy-link-btn" disabled>Copy Link</button>
-    </div>
-    <div class="link-box" id="invite-link-view">Creating invite link...</div>
-    <div id="host-wait-msg" style="color:var(--gold);font-size:0.9rem;margin-top:6px;">Paste this link on Facebook. When your friend opens it, they will pop up here.</div>
-    <div class="friend-joined-card" id="friend-joined-card">
-      <div style="font-size:1rem;font-weight:900;margin-bottom:8px;" id="friend-joined-text">Friend joined!</div>
-      <button class="menu-btn primary" style="width:100%;" id="host-ready-btn">Ready → Deck Decider</button>
-    </div>
-  </div>
-</div>
-
-<!-- GUEST AUTO-JOIN WAITING SCREEN (opened from Facebook link) -->
-<div id="guest-screen" class="screen">
-  <div class="center-box panel">
-    <button class="back-btn" data-back="menu">← Menu</button>
-    <h2 style="color:var(--gold-bright);margin:10px 0 6px;">Joining Match Invite</h2>
-    <div id="guest-banner" class="net-banner"></div>
-    <div class="row-gap" style="margin-bottom:10px;">
-      <input id="guest-name-input" class="field-input" placeholder="Your Name" value="Friend" />
-      <button class="menu-btn primary" style="padding:8px 16px;" id="guest-connect-btn">Join Host</button>
-    </div>
-    <div id="guest-status-msg" style="color:var(--gold);font-size:0.9rem;">Connecting to host...</div>
-  </div>
-</div>
-
-<!-- DECK BUILDER -->
-<div id="deck-screen" class="screen">
-  <div class="db-layout">
-    <div class="panel">
-      <button class="back-btn" data-back="menu">← Menu</button>
-      <h3 style="color:var(--gold-bright);margin:8px 0 5px;">Decks (3 Starter + 10 Custom)</h3>
-      <div id="db-slots" style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;"></div>
-    </div>
-    <div class="panel">
-      <div class="row-gap" style="margin-bottom:6px;">
-        <strong style="color:var(--gold-bright);">Pool</strong>
-        <button class="back-btn" data-filter="all">All</button>
-        <button class="back-btn" data-filter="fable">Fables</button>
-        <button class="back-btn" data-filter="spell">Spells</button>
-        <button class="back-btn" data-filter="trap">Traps</button>
-        <button class="back-btn" data-filter="field">Bunkers</button>
-      </div>
-      <div class="db-pool" id="db-pool"></div>
-    </div>
-    <div class="panel">
-      <input id="db-name" class="field-input" style="width:100%" placeholder="Deck Name" />
-      <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin:5px 0;color:var(--muted);">
-        <span>Cards: <strong id="db-count">0</strong> / 40–60</span>
-        <span id="db-valid" style="color:var(--gold);"></span>
-      </div>
-      <div class="db-list" id="db-list"></div>
-      <button class="menu-btn primary" style="width:100%;margin-top:7px;padding:8px;font-size:0.84rem;" id="save-deck-btn">Save Deck</button>
-    </div>
-    <div class="db-preview panel">
-      <div class="row-gap" style="justify-content:space-between;"><strong id="db-prev-name" style="color:var(--gold-bright);">Turnip Squire</strong><span class="pill" id="db-prev-arch">Vanguard</span></div>
-      <div class="db-prev-art" id="db-prev-art"></div>
-      <div style="font-size:0.74rem;color:var(--muted);" id="db-prev-meta">FABLE • Lv 3</div>
-      <div style="display:flex;justify-content:space-between;font-weight:900;color:var(--gold-bright);" id="db-prev-stats"><span>ATK 1100</span><span>DEF 1600</span></div>
-      <div class="db-prev-desc" id="db-prev-desc"></div>
-      <div class="row-gap"><button class="menu-btn primary" style="flex:1;padding:7px;font-size:0.8rem;" id="db-prev-add">Add</button><button class="back-btn" id="db-prev-remove">Remove 1</button></div>
-      <input type="file" id="sprite-file-input" accept="image/*" style="display:none;" />
-      <input type="file" id="back-file-input" accept="image/*" style="display:none;" />
-      <div class="row-gap"><button class="back-btn" style="flex:1;" id="upload-sprite-btn">Upload Sprite</button><button class="back-btn" id="clear-sprite-btn">Clear</button></div>
-      <button class="back-btn" id="upload-back-btn">Upload Card Back</button>
-    </div>
-  </div>
-</div>
-
-<!-- DECK DECIDER -->
-<div id="picker-screen" class="screen">
-  <div class="center-box panel">
-    <button class="back-btn" data-back="menu">← Menu</button>
-    <div class="row-gap" style="justify-content:space-between;margin:10px 0 4px;">
-      <h2 style="color:var(--gold-bright);margin:0;">Deck Decider</h2>
-      <span class="pill" id="picker-room-pill">SOLO</span>
-    </div>
-    <div id="picker-lock-status" style="color:var(--gold);font-size:0.86rem;margin-bottom:8px;">Pick a valid 40–60 card deck and confirm.</div>
-    <div class="deck-grid" id="deck-grid"></div>
-    <button class="menu-btn primary" style="width:100%;" id="confirm-deck-btn">Confirm Deck</button>
-  </div>
-</div>
-
-<!-- DUEL -->
-<div id="duel-screen" class="screen">
-  <div class="duel-shell">
-    <div class="duel-top-strip">
-      <div class="row-gap"><span class="pill" id="duel-room-pill">ROOM</span><span style="font-size:0.8rem;">Turn <strong id="ui-turn" style="color:var(--gold-bright);">1</strong> • <strong id="ui-phase" style="color:var(--gold-bright);">Main 1</strong></span></div>
-      <div class="row-gap">
-        <button class="menu-btn primary" style="padding:6px 10px;font-size:0.76rem;" id="btn-battle">Battle</button>
-        <button class="back-btn" id="btn-main2">Main 2</button>
-        <button class="menu-btn primary" style="padding:6px 11px;font-size:0.76rem;" id="btn-end">End Turn</button>
-        <button class="back-btn" id="btn-quit">Menu</button>
+  <!-- MAIN MENU -->
+  <section id="s-menu" class="screen active">
+    <div class="panel menu-box">
+      <div class="pill">200 UNIQUE CARDS</div>
+      <h1>KEEP &amp; BOOM</h1>
+      <p class="muted">Classic monster, spell &amp; trap dueling</p>
+      <div class="menu-btns">
+        <button class="primary" id="go-2p">2P Mode</button>
+        <button id="go-db">Deck Builder</button>
       </div>
     </div>
-    <div class="lp-bar" id="p2-lp-bar"><strong id="p2-label">Enemy</strong><span class="pill" id="p2-hand-count">Hand: 5</span><div class="lp-num" id="p2-lp">8000 LP</div></div>
-    <div class="board-side"><div class="zone-row" id="p2-st-row"></div><div class="zone-row" id="p2-fable-row"></div></div>
-    <div class="board-side"><div class="zone-row" id="p1-fable-row"></div><div class="zone-row" id="p1-st-row"></div></div>
-    <div class="lp-bar" id="p1-lp-bar"><strong id="p1-label">You</strong><span class="pill" id="p1-hand-count">Hand: 5</span><div class="lp-num" id="p1-lp">8000 LP</div></div>
-    <div class="hand-bar"><div id="hand-row"></div><div class="action-strip" id="hand-actions"></div></div>
-  </div>
-</div>
+  </section>
 
-<!-- TRIBUTE MODAL -->
-<div id="trib-modal" class="modal-overlay">
-  <div class="modal-box">
-    <h3 style="margin:0 0 6px;color:var(--gold-bright);">Tribute Summon</h3>
-    <div id="trib-prompt" style="font-size:0.86rem;color:var(--muted);"></div>
-    <div class="trib-grid" id="trib-grid"></div>
-    <div class="row-gap" style="justify-content:center;">
-      <button class="menu-btn primary" style="padding:8px 16px;" id="trib-confirm" disabled>Confirm Tribute</button>
-      <button class="back-btn" style="padding:8px 14px;" id="trib-cancel">Cancel</button>
+  <!-- 2P CODE LOBBY -->
+  <section id="s-lobby" class="screen">
+    <div class="panel center-card">
+      <button class="back-menu">← Menu</button>
+      <h2 style="margin-top:10px;">2P Room Code</h2>
+      <p class="muted">Host hits <strong>Create Room (Host)</strong> to auto-generate a code. Player 2 types that same code on their device and hits <strong>Join Room</strong>.</p>
+      <div class="row" style="margin:10px 0;">
+        <input id="p-name" placeholder="Your Name" value="Duelist" style="flex:1 1 160px;" />
+        <input id="room-code" placeholder="Enter Room Code (to Join)" style="flex:1 1 180px; text-transform:uppercase;" />
+      </div>
+      <div class="row">
+        <button class="primary" id="btn-create">Create Room (Host)</button>
+        <button id="btn-join">Join Room</button>
+      </div>
+      <div class="status-line" id="lobby-status" style="margin-top:12px;">Click Create Room to generate a code, or enter one to join.</div>
     </div>
-  </div>
+  </section>
+
+  <!-- DECK DECIDER -->
+  <section id="s-pick" class="screen">
+    <div class="panel center-card">
+      <div class="row between">
+        <h2 style="margin:0;">Choose Your Deck</h2>
+        <span class="pill" id="pick-room-pill">ROOM</span>
+      </div>
+      <div class="status-line" id="pick-status" style="margin-top:8px;">Select a 40–60 card deck and confirm.</div>
+      <div class="deck-pick-grid" id="pick-grid"></div>
+      <button class="primary" style="width:100%;" id="btn-confirm-deck">Confirm Deck</button>
+    </div>
+  </section>
+
+  <!-- ROCK PAPER SCISSORS -->
+  <section id="s-rps" class="screen">
+    <div class="panel center-card" style="text-align:center;">
+      <h2>Rock • Paper • Scissors</h2>
+      <div class="status-line" id="rps-status">Pick your throw to decide who chooses turn order!</div>
+      <div id="rps-throw-area" class="rps-btns">
+        <button data-rps="rock">🪨 Rock</button>
+        <button data-rps="paper">📄 Paper</button>
+        <button data-rps="scissors">✂️ Scissors</button>
+      </div>
+      <div id="rps-choose-area" style="display:none; margin-top:12px;">
+        <p style="color:var(--gold); font-weight:800;">You won RPS! Choose who goes first:</p>
+        <div class="row" style="justify-content:center;">
+          <button class="ok" id="btn-go-first">I Go 1st</button>
+          <button class="primary" id="btn-go-second">I Go 2nd</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DECK BUILDER -->
+  <section id="s-db" class="screen">
+    <div class="db-grid">
+      <div class="panel">
+        <button class="back-menu">← Menu</button>
+        <h3 style="margin-top:10px;">Decks</h3>
+        <div id="db-slots" style="display:flex;flex-direction:column;gap:5px;max-height:58dvh;overflow-y:auto;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="row between" style="margin-bottom:8px;">
+          <h3 style="margin:0;">Card Pool (<span id="pool-count">200</span>)</h3>
+          <input id="db-search" placeholder="Search name/class..." style="width:165px;padding:6px 9px;" />
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <button data-f="all">All</button>
+          <button data-f="monster">Monsters</button>
+          <button data-f="spell">Spells</button>
+          <button data-f="trap">Traps</button>
+        </div>
+        <div class="pool" id="db-pool"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Active Deck</h3>
+        <input id="db-name" style="width:100%;" placeholder="Deck Name" />
+        <div class="row between muted" style="margin-top:6px;">
+          <span>Cards: <strong id="db-count">0</strong> / 40–60</span>
+          <span id="db-valid"></span>
+        </div>
+        <div class="deck-list" id="db-list"></div>
+        <button class="primary" style="width:100%;" id="btn-save-deck">Save Deck</button>
+      </div>
+
+      <div class="panel viewer-box">
+        <div class="row between">
+          <h3 id="v-name" style="margin:0;font-size:1.1rem;">Card</h3>
+          <span class="pill" id="v-type">MONSTER</span>
+        </div>
+        <div class="muted" id="v-meta" style="margin:6px 0;">Level • Class</div>
+        <div class="row between" id="v-stats" style="font-weight:900;color:var(--gold);font-size:1.05rem;"></div>
+        <div class="viewer-desc" id="v-desc"></div>
+        <div class="row" style="margin-top:auto;">
+          <button class="ok" style="flex:1;" id="v-add">+ Add</button>
+          <button style="flex:1;" id="v-rem">- Remove</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DUEL ARENA -->
+  <section id="s-duel" class="screen">
+    <div class="duel-wrap">
+      <div class="row between" style="margin-bottom:6px;">
+        <div class="row">
+          <span class="pill" id="duel-room-pill">ROOM</span>
+          <span class="muted">Turn <strong id="d-turn" style="color:var(--gold);">1</strong> • <strong id="d-phase" style="color:var(--gold);">Main 1</strong></span>
+        </div>
+        <div class="row">
+          <button id="btn-battle" class="primary">Battle</button>
+          <button id="btn-main2">Main 2</button>
+          <button id="btn-end" class="primary">End Turn</button>
+          <button id="btn-leave">Quit</button>
+        </div>
+      </div>
+
+      <div class="lp-bar" id="p2-bar">
+        <div><strong id="p2-name">Opponent</strong> <span class="pill" id="p2-meta">Hand 5 • Deck 35 • GY 0</span></div>
+        <div class="lp-val" id="p2-lp">8000 LP</div>
+      </div>
+
+      <div class="board-half">
+        <div class="zrow" id="p2-st"></div>
+        <div class="zrow" id="p2-mon"></div>
+      </div>
+
+      <div class="board-half">
+        <div class="zrow" id="p1-mon"></div>
+        <div class="zrow" id="p1-st"></div>
+      </div>
+
+      <div class="lp-bar" id="p1-bar">
+        <div><strong id="p1-name">You</strong> <span class="pill" id="p1-meta">Hand 5 • Deck 35 • GY 0</span></div>
+        <div class="lp-val" id="p1-lp">8000 LP</div>
+      </div>
+
+      <div class="status-line" id="duel-status">Duel started.</div>
+
+      <div class="panel" style="padding:8px;">
+        <div class="hand-bar" id="my-hand"></div>
+        <div class="row" id="my-actions" style="margin-top:6px;"></div>
+      </div>
+    </div>
+  </section>
+
 </div>
 
-<div id="modal" class="modal-overlay">
-  <div class="modal-box">
-    <h3 id="modal-title" style="margin:0 0 8px;color:var(--gold-bright);">Notice</h3>
-    <div id="modal-body" style="font-size:0.88rem;"></div>
-    <div style="margin-top:12px;"><button class="menu-btn primary" style="padding:8px 18px;" id="modal-ok">OK</button></div>
+<!-- MODAL -->
+<div id="modal" class="modal-bg">
+  <div class="modal-card">
+    <h3 id="m-title">Notice</h3>
+    <div id="m-body" class="muted" style="white-space:pre-line;margin:8px 0;"></div>
+    <div id="m-extra"></div>
+    <div class="row" style="justify-content:center;margin-top:12px;">
+      <button class="primary" id="m-ok">OK</button>
+    </div>
   </div>
 </div>
 
 <script>
-(function () {
-  const PEER_CFG = { config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] } };
-  const readJSON = (k, f) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch (_) { return f; } };
-  const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
-  const readSession = k => { try { const r = sessionStorage.getItem(k); return r ? JSON.parse(r) : null; } catch (_) { return null; } };
-  const writeSession = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
-  const clearSession = k => { try { sessionStorage.removeItem(k); } catch (_) {} };
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const tributeReq = c => (c && c.lv >= 7 ? 2 : c && c.lv >= 5 ? 1 : 0);
+(() => {
+  const DECKS_KEY = "kb200_decks_v1";
+  const $ = id => document.getElementById(id);
 
-  const DUEL_KEY = "kb_link_duel_v1";
-  const DECKS_KEY = "kb_custom_decks_v4";
-  const ART_KEY = "kb_custom_art_v4";
+  // ---------------- 200 UNIQUE CARDS GENERATOR ----------------
+  function build200Cards() {
+    const cards = [];
+    const classes = ["Warrior", "Mage", "Beast", "Dragon", "Construct", "Fiend"];
+    const prefixes = [
+      "Iron", "Crimson", "Storm", "Shadow", "Solar", "Frost", "Ember", "Gilded", "Obsidian", "Silver",
+      "Ancient", "Swift", "Hollow", "Vanguard", "Runic", "Thunder", "Verdant", "Cinder", "Astral", "Dread"
+    ];
+    const monNouns = ["Squire", "Knight", "Lancer", "Drake", "Golem", "Warden"];
 
-  let customDecks = readJSON(DECKS_KEY, null) || Array.from({ length: 10 }, (_, i) => ({ name: `Custom Deck ${i + 1}`, cards: [] }));
-  let customArt = { sprites: {}, cardBack: "", ...readJSON(ART_KEY, {}) };
-  const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("kb_link_bc_v1") : null;
+    // 120 Monsters (20 prefixes x 6 classes)
+    let mId = 1;
+    for (let p = 0; p < 20; p++) {
+      for (let c = 0; c < 6; c++) {
+        const cls = classes[c];
+        const lv = ((p + c) % 8) + 1;
+        const baseAtk = lv <= 4 ? 700 + lv * 260 + (p % 4) * 100
+                      : lv <= 6 ? 1800 + (lv - 4) * 250 + (p % 3) * 100
+                      : 2500 + (lv - 6) * 250 + (p % 3) * 150;
+        const baseDef = Math.max(400, baseAtk + ((c % 2 === 0 ? 200 : -300)));
+        const tribNote = lv >= 7 ? "Tribute 2 monsters. " : lv >= 5 ? "Tribute 1 monster. " : "";
+        cards.push({
+          id: `m${mId}`,
+          name: `${prefixes[p]} ${cls} ${monNouns[c]}`,
+          type: "monster",
+          cardClass: cls,
+          lv,
+          atk: baseAtk,
+          def: baseDef,
+          desc: `${tribNote}A Level ${lv} ${cls}-class fighter.`
+        });
+        mId++;
+      }
+    }
 
-  const CARDS = [
-    { id:"v1", name:"Turnip Squire", type:"fable", arch:"Vanguard", lv:3, atk:1100, def:1600, desc:"+350 DEF with Bunker." },
-    { id:"v2", name:"Ale Crossbow", type:"fable", arch:"Vanguard", lv:4, atk:1600, def:1100, desc:"Ranged striker." },
-    { id:"v3", name:"Turnip Knight", type:"fable", arch:"Vanguard", lv:5, atk:2100, def:1800, desc:"Tribute 1." },
-    { id:"v4", name:"Beer Catapult", type:"fable", arch:"Vanguard", lv:7, atk:2650, def:2100, desc:"Tribute 2." },
-    { id:"s1", name:"Fresh Ale", type:"spell", arch:"Vanguard", desc:"Pay 400 LP: +500 ATK." },
-    { id:"t3", name:"Barrel Roll", type:"trap", arch:"Vanguard", desc:"Negate attack, 400 LP." },
-    { id:"f1", name:"Stone Pillbox", type:"field", arch:"Vanguard", desc:"Vanguard +350 DEF." }
-  ];
+    // 45 Spells
+    const spellDefs = [
+      ["atk_all", 300, "Boost all your monsters' ATK by +300."],
+      ["atk_all", 500, "Boost all your monsters' ATK by +500."],
+      ["heal", 600, "Gain +600 LP."],
+      ["heal", 1000, "Gain +1000 LP."],
+      ["burn", 400, "Deal 400 damage to your opponent's LP."],
+      ["burn", 700, "Deal 700 damage to your opponent's LP."],
+      ["draw", 1, "Draw 1 card."],
+      ["pop", 1, "Destroy 1 opponent monster."],
+      ["atk_all", 400, "Boost all your monsters' ATK by +400."]
+    ];
+    const spellNames = [
+      "Battle Cry", "Sunbeam", "Mana Surge", "Iron Tonic", "Firebolt",
+      "War Drums", "Arcane Pact", "Field Repair", "Lightning Arc", "Rally Banner",
+      "Golden Draught", "Starfall", "Blood Oath", "Wind Step", "Rune Forge",
+      "Siege Order", "Chalice", "Spark Lance", "Haste Scroll", "Vanguard Horn",
+      "Moonlight", "Ember Wave", "Titan Brew", "Swift Wind", "Aegis Seal",
+      "Meteor Shard", "Healing Mist", "Soul Draw", "Blaze Strike", "Crown Decree",
+      "Frost Bolt", "War Standard", "Elixir", "Mind Pulse", "Shatter Spell",
+      "Storm Call", "Radiant Hymn", "Quick March", "Valor Charm", "Searing Ray",
+      "Oathbreaker", "Renew", "Tactician's Map", "Nova Burst", "Royal Command"
+    ];
+    for (let i = 0; i < 45; i++) {
+      const [eff, val, txt] = spellDefs[i % spellDefs.length];
+      cards.push({
+        id: `s${i + 1}`,
+        name: spellNames[i],
+        type: "spell",
+        cardClass: "Spell",
+        lv: 0, atk: 0, def: 0,
+        eff, val, desc: txt
+      });
+    }
+
+    // 35 Traps
+    const trapDefs = [
+      ["negate_burn", 500, "When attacked: negate attack & deal 500 damage."],
+      ["negate_heal", 600, "When attacked: negate attack & gain 600 LP."],
+      ["destroy_atk", 0, "When attacked: destroy the attacking monster."],
+      ["negate_burn", 800, "When attacked: negate attack & deal 800 damage."],
+      ["reflect", 0, "When attacked: negate attack & reflect ATK as damage."]
+    ];
+    const trapNames = [
+      "Pitfall", "Mirror Shield", "Barrel Roll", "Spike Snare", "Magic Snare",
+      "Iron Cage", "Caltrops", "Counter Strike", "Smoke Bomb", "Reflect Wall",
+      "Ambush Net", "Frost Trap", "Shock Wire", "Doom Switch", "Shield Bash",
+      "Hidden Blade", "False Flag", "Parry Stance", "Thorn Barrier", "Blast Mine",
+      "Gravity Snare", "Shadow Step", "Rune Ward", "Snare Line", "Backlash",
+      "Iron Net", "Static Field", "Bone Trap", "Decoy Doll", "Gale Push",
+      "Vengeance", "Deadfall", "Shatter Ward", "Lockdown", "Final Counter"
+    ];
+    for (let i = 0; i < 35; i++) {
+      const [eff, val, txt] = trapDefs[i % trapDefs.length];
+      cards.push({
+        id: `t${i + 1}`,
+        name: trapNames[i],
+        type: "trap",
+        cardClass: "Trap",
+        lv: 0, atk: 0, def: 0,
+        eff, val, desc: txt
+      });
+    }
+
+    return cards;
+  }
+
+  const CARDS = build200Cards();
   const byId = id => CARDS.find(c => c.id === id);
-  const STARTER_DECKS = [
-    { name:"Starter: Vanguard (40)", starter:true, cards: Array(12).fill("v1").concat(Array(12).fill("v2"), Array(6).fill("v3"), Array(4).fill("v4"), Array(3).fill("s1"), Array(3).fill("t3")) },
-    { name:"Starter: Bunker (40)", starter:true, cards: Array(14).fill("v1").concat(Array(14).fill("v2"), Array(6).fill("f1"), Array(6).fill("s1")) },
-    { name:"Starter: Siege (40)", starter:true, cards: Array(10).fill("v1").concat(Array(10).fill("v2"), Array(8).fill("v3"), Array(6).fill("v4"), Array(6).fill("s1")) }
+  const tribReq = c => (c && c.lv >= 7 ? 2 : c && c.lv >= 5 ? 1 : 0);
+
+  const STARTERS = [
+    { name: "Starter: Vanguard (40)", starter: true, cards: CARDS.slice(0, 12).flatMap(c => [c.id, c.id]).concat(["s1","s2","s3","s4","s5","s6","s7","s8","t1","t2","t3","t4","t5","t6","t7","t8"]) },
+    { name: "Starter: Dragons & Mages (40)", starter: true, cards: CARDS.filter(c => c.type === "monster" && (c.cardClass === "Dragon" || c.cardClass === "Mage")).slice(0, 13).flatMap(c => [c.id, c.id]).concat(["s9","s10","s11","s12","s13","s14","s15","t9","t10","t11","t12","t13","t14","t15"]) },
+    { name: "Starter: Control (40)", starter: true, cards: CARDS.filter(c => c.type === "monster" && c.lv <= 4).slice(0, 12).flatMap(c => [c.id, c.id]).concat(["s1","s2","s3","s4","s5","s6","s7","s8","t1","t3","t5","t7","t9","t11","t13","t15"]) }
   ];
-  const allDecks = () => [...STARTER_DECKS, ...customDecks];
 
-  let mode = "solo", role = "host", roomCode = "", myName = "Host", oppName = "Friend", friendJoined = false;
-  let peerObj = null, peerConn = null, pickedDeck = 0, myDeckConfirmed = false, oppDeckConfirmed = false, oppDeckIdx = 0, duelStarted = false;
-  let dbSlotIdx = 0, dbFilter = "all", inspectedId = "v1";
-  let G = null, selHand = null, selFieldSlot = null, selAtk = null, busy = false, pendingTribute = null;
+  let customDecks = (() => {
+    try { return JSON.parse(localStorage.getItem(DECKS_KEY)); } catch (_) { return null; }
+  })() || Array.from({ length: 5 }, (_, i) => ({ name: `Custom Deck ${i + 1}`, cards: [] }));
+  const allDecks = () => [...STARTERS, ...customDecks];
 
-  function setBanner(msg, ok = false) {
-    ["host-banner", "guest-banner"].forEach(id => {
-      const el = document.getElementById(id); if (!el) return;
-      el.textContent = msg; el.classList.toggle("ok", ok); el.style.display = msg ? "block" : "none";
+  // App state
+  let dbSlot = 0, dbFilter = "all", dbSearch = "", viewId = "m1";
+  let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
+  let myRps = null, oppRps = null;
+  let G = null, selHand = null, selField = null, selAtk = null;
+
+  function show(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    $(id).classList.add("active");
+    if (id === "s-db") renderDB();
+    if (id === "s-pick") renderPicker();
+  }
+  function modal(title, body, extraEl = null) {
+    $("m-title").textContent = title;
+    $("m-body").textContent = body;
+    const ex = $("m-extra"); ex.innerHTML = "";
+    if (extraEl) ex.appendChild(extraEl);
+    $("modal").classList.add("open");
+  }
+  $("m-ok").onclick = () => $("modal").classList.remove("open");
+
+  // ---------------- DECK BUILDER ----------------
+  function inspectCard(id) {
+    viewId = id;
+    const c = byId(id);
+    const d = allDecks()[dbSlot];
+    const copies = d.cards.filter(x => x === id).length;
+    $("v-name").textContent = c.name;
+    $("v-type").textContent = c.type.toUpperCase();
+    $("v-meta").textContent = c.type === "monster" ? `Level ${c.lv} • Class: ${c.cardClass}` : `Type: ${c.cardClass}`;
+    $("v-stats").textContent = c.type === "monster" ? `ATK ${c.atk}  /  DEF ${c.def}` : "";
+    $("v-desc").textContent = c.desc;
+    $("v-add").disabled = !!d.starter || copies >= 3 || d.cards.length >= 60;
+    $("v-rem").disabled = !!d.starter || copies <= 0;
+  }
+
+  function renderDB() {
+    const slots = $("db-slots"); slots.innerHTML = "";
+    allDecks().forEach((d, idx) => {
+      const b = document.createElement("button");
+      b.style.textAlign = "left";
+      b.style.borderColor = dbSlot === idx ? "var(--gold)" : "var(--line)";
+      b.textContent = `${d.name} (${d.cards.length})`;
+      b.onclick = () => { dbSlot = idx; renderDB(); };
+      slots.appendChild(b);
     });
-  }
-  function showModal(title, body) { document.getElementById("modal-title").textContent = title; document.getElementById("modal-body").textContent = body; document.getElementById("modal").style.display = "flex"; }
-  function showScreen(id) {
-    document.querySelectorAll("#menu-screen, .screen").forEach(el => el.style.display = "none");
-    document.getElementById(id).style.display = id === "menu-screen" ? "flex" : "block";
-    if (id === "picker-screen") renderPicker();
-    if (id === "deck-screen") renderDB();
-  }
-  function toast(txt) { const el = document.getElementById("phase-toast"); el.textContent = txt; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 1200); }
 
-  function buildInviteLink() {
-    const hName = encodeURIComponent(document.getElementById("host-name-input").value.trim() || "Host");
-    return `${location.origin}${location.pathname}#room=${roomCode}&host=${hName}`;
+    const d = allDecks()[dbSlot];
+    $("db-name").value = d.name;
+    $("db-name").disabled = !!d.starter;
+    $("db-count").textContent = d.cards.length;
+    $("db-valid").textContent = (d.cards.length >= 40 && d.cards.length <= 60) ? "Valid ✓" : "Need 40–60";
+
+    const q = dbSearch.toLowerCase().trim();
+    const filtered = CARDS.filter(c =>
+      (dbFilter === "all" || c.type === dbFilter) &&
+      (!q || c.name.toLowerCase().includes(q) || c.cardClass.toLowerCase().includes(q))
+    );
+    $("pool-count").textContent = filtered.length;
+    const pool = $("db-pool"); pool.innerHTML = "";
+    filtered.forEach(c => {
+      const div = document.createElement("div");
+      div.className = `c-tile c-${c.type}` + (viewId === c.id ? " selected" : "");
+      div.innerHTML = `<div><strong>${c.name}</strong><br><span style="opacity:.85">${c.type === "monster" ? `Lv${c.lv} ${c.cardClass}` : c.cardClass}</span></div>
+        <div style="font-weight:900;color:#ffe69e">${c.type === "monster" ? `${c.atk}/${c.def}` : c.type.toUpperCase()}</div>`;
+      div.onclick = () => { inspectCard(c.id); renderDB(); };
+      pool.appendChild(div);
+    });
+
+    const list = $("db-list"); list.innerHTML = "";
+    const counts = {};
+    d.cards.forEach(id => counts[id] = (counts[id] || 0) + 1);
+    Object.entries(counts).forEach(([id, n]) => {
+      const c = byId(id);
+      const row = document.createElement("div");
+      row.className = "deck-row";
+      row.innerHTML = `<span>${n}× ${c.name}</span><span class="muted">${c.type === "monster" ? `Lv${c.lv}` : c.type}</span>`;
+      row.onclick = () => inspectCard(id);
+      list.appendChild(row);
+    });
+    inspectCard(viewId);
   }
 
-  function teardownPeer() {
-    try { if (peerConn) peerConn.close(); } catch (_) {}
-    try { if (peerObj) peerObj.destroy(); } catch (_) {}
-    peerConn = null; peerObj = null;
+  $("db-search").oninput = e => { dbSearch = e.target.value; renderDB(); };
+  document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { dbFilter = b.dataset.f; renderDB(); });
+  $("v-add").onclick = () => {
+    if (dbSlot < STARTERS.length) return;
+    const d = customDecks[dbSlot - STARTERS.length];
+    if (d.cards.length < 60 && d.cards.filter(x => x === viewId).length < 3) {
+      d.cards.push(viewId); renderDB();
+    }
+  };
+  $("v-rem").onclick = () => {
+    if (dbSlot < STARTERS.length) return;
+    const d = customDecks[dbSlot - STARTERS.length];
+    const i = d.cards.indexOf(viewId);
+    if (i !== -1) { d.cards.splice(i, 1); renderDB(); }
+  };
+  $("btn-save-deck").onclick = () => {
+    if (dbSlot < STARTERS.length) return modal("Starter Deck", "Starter decks are locked. Select a Custom Deck slot to edit and save.");
+    const d = customDecks[dbSlot - STARTERS.length];
+    d.name = $("db-name").value.trim() || `Custom Deck ${dbSlot - STARTERS.length + 1}`;
+    localStorage.setItem(DECKS_KEY, JSON.stringify(customDecks));
+    renderDB();
+    modal("Saved", `Saved "${d.name}" (${d.cards.length} cards).`);
+  };
+
+  // ---------------- NETWORKING (MQTT WITH RETRY HANDSHAKE) ----------------
+  const MQTT_BROKERS = [
+    "wss://broker.hivemq.com:8884/mqtt",
+    "wss://broker.emqx.io:8084/mqtt"
+  ];
+  let brokerIdx = 0;
+  let mqttClient = null, role = "host", roomCode = "", myName = "Duelist", oppName = "Opponent";
+  let myClientId = "kb_" + Math.random().toString(36).slice(2, 10);
+  let roomTopic = "";
+  let joinPingTimer = null;
+
+  function genCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let out = "";
+    for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
   }
-  function sendMsg(msg) {
-    if (peerConn && peerConn.open) { try { peerConn.send(msg); } catch (_) {} }
-    if (bc) { try { bc.postMessage({ code: roomCode, msg }); } catch (_) {} }
+
+  function stopJoinPing() {
+    if (joinPingTimer) { clearInterval(joinPingTimer); joinPingTimer = null; }
   }
+
+  function teardown() {
+    stopJoinPing();
+    try { if (mqttClient) mqttClient.end(true); } catch (_) {}
+    mqttClient = null;
+    roomTopic = "";
+  }
+
+  function send(msg) {
+    if (!mqttClient || !mqttClient.connected || !roomTopic) return;
+    mqttClient.publish(roomTopic, JSON.stringify({ from: myClientId, msg }));
+  }
+
+  function mirror(state) {
+    return {
+      turn: state.turn,
+      active: state.active === "p1" ? "p2" : "p1",
+      phase: state.phase,
+      summonUsed: state.summonUsed,
+      over: state.over,
+      p1: state.p2,
+      p2: state.p1
+    };
+  }
+  function sync() { send({ type: "state", G: mirror(G) }); }
 
   function handleMsg(msg) {
     if (!msg || !msg.type) return;
-    if (msg.type === "friend_joined") {
-      oppName = msg.name || "Friend";
-      friendJoined = true;
-      if (role === "host") {
-        document.getElementById("friend-joined-text").textContent = `${oppName} joined from your link!`;
-        document.getElementById("friend-joined-card").style.display = "block";
-        document.getElementById("host-wait-msg").textContent = "Tap Ready below to enter the Deck Decider.";
-        sendMsg({ type: "host_ack", name: myName });
-      }
-    } else if (msg.type === "host_ack") {
+    if (msg.type === "join_hello" && role === "host") {
+      oppName = msg.name || "Player 2";
+      send({ type: "host_welcome", name: myName });
+      show("s-pick");
+    } else if (msg.type === "host_welcome" && role === "guest") {
+      stopJoinPing();
       oppName = msg.name || "Host";
-      document.getElementById("guest-status-msg").textContent = `Connected to ${oppName}! Waiting for host to hit Ready...`;
-    } else if (msg.type === "go_picker") {
-      showScreen("picker-screen");
-    } else if (msg.type === "deck_locked") {
-      oppDeckConfirmed = true; oppDeckIdx = msg.deckIdx || 0;
+      show("s-pick");
+    } else if (msg.type === "deck_confirm") {
+      oppDeckOk = true; oppDeckIdx = msg.deckIdx || 0;
       renderPicker();
-      maybeStartPeerDuel();
-    } else if (msg.type === "start_duel") {
-      if (!duelStarted) { duelStarted = true; startDuel(msg.hostName, msg.guestName, msg.hostDeckIdx, msg.guestDeckIdx); }
-    } else if (msg.type === "state" && G) {
+      if (myDeckOk && oppDeckOk) goToRPS();
+    } else if (msg.type === "rps_throw") {
+      oppRps = msg.throw;
+      checkRpsResult();
+    } else if (msg.type === "rps_reset") {
+      myRps = null; oppRps = null;
+      $("rps-choose-area").style.display = "none";
+      $("rps-throw-area").style.display = "grid";
+      $("rps-status").textContent = "Tie! Throw again!";
+    } else if (msg.type === "start_match") {
+      initDuel(msg.firstIsHost, msg.hostName, msg.guestName, msg.hostDeckIdx, msg.guestDeckIdx);
+    } else if (msg.type === "state" && msg.G) {
       G = msg.G;
-      toast(G.active === "p1" ? "Your Turn" : `${oppName}'s Turn`);
+      selHand = null; selField = null; selAtk = null;
       renderDuel();
     }
   }
 
-  function maybeStartPeerDuel() {
-    if (role !== "host" || !myDeckConfirmed || !oppDeckConfirmed || duelStarted) return;
-    duelStarted = true;
-    sendMsg({ type: "start_duel", hostName: myName, guestName: oppName, hostDeckIdx: pickedDeck, guestDeckIdx: oppDeckIdx });
-    startDuel(myName, oppName, pickedDeck, oppDeckIdx);
-  }
+  function connectRoom(code, isHost) {
+    teardown();
+    role = isHost ? "host" : "guest";
+    roomCode = code;
+    roomTopic = "keepboom200/room/" + code;
+    myName = $("p-name").value.trim() || (isHost ? "Host" : "Player 2");
+    myDeckOk = oppDeckOk = false; myRps = oppRps = null;
 
-  function openHostMatch() {
-    teardownPeer();
-    mode = "online"; role = "host"; friendJoined = false;
-    myDeckConfirmed = false; oppDeckConfirmed = false; duelStarted = false;
-    myName = document.getElementById("host-name-input").value.trim() || "Host";
-    roomCode = Math.random().toString(36).slice(2, 8).toUpperCase();
-    document.getElementById("friend-joined-card").style.display = "none";
-    document.getElementById("invite-link-view").textContent = buildInviteLink();
-    document.getElementById("copy-link-btn").disabled = false;
-    document.getElementById("host-wait-msg").textContent = "Opening room link...";
-    showScreen("host-screen");
+    if (typeof mqtt === "undefined") {
+      $("lobby-status").textContent = "ERROR: mqtt.min.js did not load. Check internet / open in Chrome or Safari.";
+      return;
+    }
 
-    if (typeof Peer === "undefined") { setBanner("PeerJS failed to load — same-browser tabs only.", false); return; }
-    peerObj = new Peer("KB-" + roomCode, PEER_CFG);
-    peerObj.on("open", () => {
-      document.getElementById("host-wait-msg").textContent = "Link live! Copy and send it on Facebook.";
-      setBanner("Room ready", true);
+    const url = MQTT_BROKERS[brokerIdx % MQTT_BROKERS.length];
+    $("lobby-status").textContent = isHost
+      ? `Opening room "${code}" on server ${brokerIdx + 1}...`
+      : `Joining room "${code}" on server ${brokerIdx + 1}...`;
+
+    mqttClient = mqtt.connect(url, {
+      clientId: myClientId + "_" + Math.floor(Math.random() * 9999),
+      clean: true,
+      connectTimeout: 7000,
+      reconnectPeriod: 0
     });
-    peerObj.on("connection", conn => {
-      peerConn = conn;
-      conn.on("data", handleMsg);
-      conn.on("open", () => { document.getElementById("host-wait-msg").textContent = "Friend connected!"; });
-    });
-    peerObj.on("error", err => setBanner(`Host error: ${err && err.type ? err.type : "network"}`, false));
-  }
 
-  function connectGuestToHost() {
-    if (!roomCode) return;
-    teardownPeer();
-    mode = "online"; role = "guest"; myDeckConfirmed = false; oppDeckConfirmed = false; duelStarted = false;
-    myName = document.getElementById("guest-name-input").value.trim() || "Friend";
-    document.getElementById("guest-status-msg").textContent = `Connecting to ${oppName}'s room...`;
-    if (bc) bc.postMessage({ code: roomCode, msg: { type: "friend_joined", name: myName } });
-    if (typeof Peer === "undefined") { setBanner("PeerJS failed to load.", false); return; }
-    peerObj = new Peer(PEER_CFG);
-    peerObj.on("open", () => {
-      peerConn = peerObj.connect("KB-" + roomCode, { reliable: true });
-      peerConn.on("open", () => {
-        document.getElementById("guest-status-msg").textContent = `Joined ${oppName}! Waiting for host to hit Ready...`;
-        setBanner("Connected to host", true);
-        peerConn.send({ type: "friend_joined", name: myName });
+    mqttClient.on("connect", () => {
+      mqttClient.subscribe(roomTopic, err => {
+        if (err) {
+          $("lobby-status").textContent = "ERROR: Subscribing to room failed.";
+          return;
+        }
+        if (isHost) {
+          $("lobby-status").textContent = `Room "${code}" is OPEN! Have Player 2 enter "${code}" and hit Join Room.`;
+        } else {
+          $("lobby-status").textContent = `Connected to server! Pinging host in "${code}"...`;
+          send({ type: "join_hello", name: myName });
+          joinPingTimer = setInterval(() => {
+            send({ type: "join_hello", name: myName });
+          }, 2000);
+        }
       });
-      peerConn.on("data", handleMsg);
-      peerConn.on("error", err => setBanner(`Connection error: ${err && err.type ? err.type : "failed"}`, false));
     });
-    peerObj.on("error", err => setBanner(`Peer error: ${err && err.type ? err.type : "room not found"}`, false));
+
+    mqttClient.on("message", (topic, payload) => {
+      if (topic !== roomTopic) return;
+      let data;
+      try { data = JSON.parse(payload.toString()); } catch (_) { return; }
+      if (!data || data.from === myClientId) return;
+      handleMsg(data.msg);
+    });
+
+    mqttClient.on("error", err => {
+      teardown();
+      if (brokerIdx < MQTT_BROKERS.length - 1) {
+        brokerIdx++;
+        connectRoom(code, isHost);
+      } else {
+        brokerIdx = 0;
+        $("lobby-status").textContent = `FAILED: ${err && err.message ? err.message : "Could not connect to server"}. Open this file in Chrome/Safari with internet.`;
+      }
+    });
   }
 
-  function cardArtHTML(c) {
-    const src = customArt.sprites && customArt.sprites[c.id];
-    if (src) return `<img src="${src}" alt="${c.name}" onerror="this.remove()" />`;
-    return `<span style="font-size:0.78rem;color:var(--gold-bright);">⚔️</span>`;
-  }
-  function inspectDB(id) {
-    inspectedId = id; const c = byId(id), d = allDecks()[dbSlotIdx], copies = d.cards.filter(x => x === id).length;
-    document.getElementById("db-prev-name").textContent = c.name; document.getElementById("db-prev-arch").textContent = c.arch || "Neutral";
-    document.getElementById("db-prev-art").innerHTML = cardArtHTML(c);
-    document.getElementById("db-prev-meta").textContent = `${c.type.toUpperCase()}${c.lv ? ` • Lv ${c.lv}` : ""} • In Deck: ${copies}/3`;
-    document.getElementById("db-prev-stats").innerHTML = c.atk ? `<span>ATK ${c.atk}</span><span>DEF ${c.def}</span>` : `<span>${c.type.toUpperCase()}</span><span></span>`;
-    document.getElementById("db-prev-desc").textContent = c.desc;
-    document.getElementById("db-prev-add").disabled = !!d.starter || copies >= 3 || d.cards.length >= 60; document.getElementById("db-prev-remove").disabled = !!d.starter || copies <= 0;
-  }
-  function renderDB() {
-    const slots = document.getElementById("db-slots"); slots.innerHTML = "";
-    allDecks().forEach((d, idx) => { const b = document.createElement("button"); b.className = "back-btn"; b.style.textAlign = "left"; b.style.borderColor = dbSlotIdx === idx ? "var(--gold-bright)" : "#574126"; b.textContent = `${d.name} (${d.cards.length})`; b.onclick = () => { dbSlotIdx = idx; renderDB(); }; slots.appendChild(b); });
-    const d = allDecks()[dbSlotIdx]; document.getElementById("db-name").value = d.name; document.getElementById("db-name").disabled = !!d.starter;
-    document.getElementById("db-count").textContent = d.cards.length; document.getElementById("db-valid").textContent = (d.cards.length >= 40 && d.cards.length <= 60) ? "Valid ✓" : "Need 40–60";
-    const pool = document.getElementById("db-pool"); pool.innerHTML = "";
-    CARDS.filter(c => dbFilter === "all" || c.type === dbFilter).forEach(c => { const el = document.createElement("div"); el.className = `card-mini card-${c.type}`; el.style.height = "94px"; el.innerHTML = `<div class="cm-top"><span class="cm-name">${c.name}</span><span class="cm-lv">${c.lv ? "Lv" + c.lv : ""}</span></div><div class="db-prev-art" style="height:40px;">${cardArtHTML(c)}</div><div class="cm-stats">${c.atk ? `<span>ATK ${c.atk}</span><span>DEF ${c.def}</span>` : ""}</div>`; el.onclick = () => inspectDB(c.id); pool.appendChild(el); });
-    const list = document.getElementById("db-list"); list.innerHTML = ""; const counts = {}; d.cards.forEach(id => counts[id] = (counts[id] || 0) + 1);
-    Object.entries(counts).forEach(([id, q]) => { const row = document.createElement("div"); row.className = "db-row"; row.innerHTML = `<span>${q}× ${byId(id).name}</span>`; row.onclick = () => inspectDB(id); list.appendChild(row); });
-    inspectDB(inspectedId);
-  }
+  $("btn-create").onclick = () => {
+    const code = genCode();
+    $("room-code").value = code;
+    connectRoom(code, true);
+  };
+
+  $("btn-join").onclick = () => {
+    const code = $("room-code").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    if (!code) return $("lobby-status").textContent = "Please enter the host's room code.";
+    connectRoom(code, false);
+  };
+
+  // ---------------- DECK DECIDER ----------------
   function renderPicker() {
-    document.getElementById("picker-room-pill").textContent = mode === "online" ? `ROOM ${roomCode}` : "SOLO";
-    document.getElementById("picker-lock-status").textContent = mode === "online"
-      ? `You: ${myDeckConfirmed ? "CONFIRMED" : "Picking"} • ${oppName}: ${oppDeckConfirmed ? "CONFIRMED" : "Picking"}`
-      : "Pick a valid 40–60 card deck and confirm.";
-    const grid = document.getElementById("deck-grid"); grid.innerHTML = "";
+    $("pick-room-pill").textContent = `ROOM ${roomCode}`;
+    $("pick-status").textContent = `You: ${myDeckOk ? "CONFIRMED" : "Picking"} • ${oppName}: ${oppDeckOk ? "CONFIRMED" : "Picking"}`;
+    $("btn-confirm-deck").disabled = myDeckOk;
+    const grid = $("pick-grid"); grid.innerHTML = "";
     allDecks().forEach((d, i) => {
       const valid = d.cards.length >= 40 && d.cards.length <= 60;
-      const el = document.createElement("div"); el.className = "deck-card" + (pickedDeck === i ? " selected" : "");
-      el.innerHTML = `<strong>${d.name}</strong><br><small style="color:var(--muted)">${d.cards.length} cards ${valid ? "✓" : ""}</small>`;
-      el.onclick = () => { if (!valid) return showModal("Invalid Deck", "Need 40–60 cards."); pickedDeck = i; renderPicker(); }; grid.appendChild(el);
+      const div = document.createElement("div");
+      div.className = "deck-opt" + (pickedDeck === i ? " selected" : "");
+      div.innerHTML = `<strong>${d.name}</strong><div class="muted">${d.cards.length} cards ${valid ? "✓" : "(need 40–60)"}</div>`;
+      div.onclick = () => {
+        if (myDeckOk) return;
+        if (!valid) return modal("Invalid Deck", "Decks must have 40 to 60 cards.");
+        pickedDeck = i; renderPicker();
+      };
+      grid.appendChild(div);
     });
   }
 
+  $("btn-confirm-deck").onclick = () => {
+    const d = allDecks()[pickedDeck];
+    if (!d || d.cards.length < 40 || d.cards.length > 60) return modal("Invalid Deck", "Pick a 40–60 card deck.");
+    myDeckOk = true;
+    send({ type: "deck_confirm", deckIdx: pickedDeck });
+    renderPicker();
+    if (myDeckOk && oppDeckOk) goToRPS();
+  };
+
+  // ---------------- ROCK PAPER SCISSORS ----------------
+  function goToRPS() {
+    myRps = null; oppRps = null;
+    $("rps-throw-area").style.display = "grid";
+    $("rps-choose-area").style.display = "none";
+    $("rps-status").textContent = "Pick Rock, Paper, or Scissors!";
+    show("s-rps");
+  }
+
+  document.querySelectorAll("[data-rps]").forEach(btn => {
+    btn.onclick = () => {
+      if (myRps) return;
+      myRps = btn.dataset.rps;
+      $("rps-status").textContent = `You picked ${myRps.toUpperCase()}. Waiting for ${oppName}...`;
+      send({ type: "rps_throw", throw: myRps });
+      checkRpsResult();
+    };
+  });
+
+  function checkRpsResult() {
+    if (!myRps || !oppRps) return;
+    if (myRps === oppRps) {
+      $("rps-status").textContent = `Both threw ${myRps.toUpperCase()} — TIE! Throwing again...`;
+      setTimeout(() => {
+        myRps = null; oppRps = null;
+        $("rps-status").textContent = "Tie! Pick again:";
+      }, 900);
+      return;
+    }
+    const iWin = (myRps === "rock" && oppRps === "scissors") ||
+                 (myRps === "paper" && oppRps === "rock") ||
+                 (myRps === "scissors" && oppRps === "paper");
+    if (iWin) {
+      $("rps-throw-area").style.display = "none";
+      $("rps-choose-area").style.display = "block";
+      $("rps-status").textContent = `You threw ${myRps.toUpperCase()}, ${oppName} threw ${oppRps.toUpperCase()}.`;
+    } else {
+      $("rps-throw-area").style.display = "none";
+      $("rps-status").textContent = `${oppName} won RPS (${oppRps.toUpperCase()} beats ${myRps.toUpperCase()})! Waiting for them to pick who goes first...`;
+    }
+  }
+
+  function launchMatch(iGoFirst) {
+    const firstIsHost = role === "host" ? iGoFirst : !iGoFirst;
+    const hName = role === "host" ? myName : oppName;
+    const gName = role === "host" ? oppName : myName;
+    const hDeck = role === "host" ? pickedDeck : oppDeckIdx;
+    const gDeck = role === "host" ? oppDeckIdx : pickedDeck;
+    send({ type: "start_match", firstIsHost, hostName: hName, guestName: gName, hostDeckIdx: hDeck, guestDeckIdx: gDeck });
+    initDuel(firstIsHost, hName, gName, hDeck, gDeck);
+  }
+  $("btn-go-first").onclick = () => launchMatch(true);
+  $("btn-go-second").onclick = () => launchMatch(false);
+
+  // ---------------- DUEL ENGINE ----------------
   function shuffleDeck(ids) {
     const a = ids.slice();
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    return a.map(id => ({ ...byId(id), uid: Math.random().toString(36).slice(2, 8), faceDown: false, pos: "atk", attacked: false, posChangedTurn: 0 }));
-  }
-
-  function startDuel(hName, gName, hIdx, gIdx) {
-    const hDeck = shuffleDeck((allDecks()[hIdx] || STARTER_DECKS[0]).cards);
-    const gDeck = shuffleDeck((allDecks()[gIdx] || STARTER_DECKS[1]).cards);
-    const p1Deck = (mode === "online" && role === "guest") ? gDeck : hDeck;
-    const p2Deck = (mode === "online" && role === "guest") ? hDeck : gDeck;
-    G = {
-      turn: 1, active: (mode === "online" && role === "guest") ? "p2" : "p1", phase: "Main 1", summonUsed: false, over: false,
-      p1: { name: (mode === "online" && role === "guest") ? gName : hName, lp: 8000, deck: p1Deck, hand: p1Deck.splice(0, 5), fables: [null,null,null,null,null], st: [null,null,null,null,null] },
-      p2: { name: (mode === "online" && role === "guest") ? hName : gName, lp: 8000, deck: p2Deck, hand: p2Deck.splice(0, 5), fables: [null,null,null,null,null], st: [null,null,null,null,null] }
-    };
-    selHand = null; selFieldSlot = null; selAtk = null; busy = false;
-    document.getElementById("duel-room-pill").textContent = mode === "online" ? `ROOM ${roomCode}` : "SOLO";
-    saveDuel(); showScreen("duel-screen"); renderDuel(); toast("Main Phase");
-  }
-
-  function saveDuel() { if (G && !G.over) writeSession(DUEL_KEY, { G, mode, roomCode, role, oppName, duelStarted }); else clearSession(DUEL_KEY); }
-  function syncState() { saveDuel(); if (mode === "online") sendMsg({ type: "state", G }); }
-
-  function openTributeModal(card, handIdx, faceDown, req) {
-    const live = G.p1.fables.map((f, i) => f ? i : -1).filter(i => i !== -1);
-    if (live.length < req) return showModal("Tribute Required", `Need ${req} Tribute(s).`);
-    const picked = new Set(); pendingTribute = { card, handIdx, faceDown, req, picked };
-    document.getElementById("trib-prompt").textContent = `Pick ${req} Fable(s) to tribute for ${card.name}.`;
-    const grid = document.getElementById("trib-grid"); grid.innerHTML = "";
-    live.forEach(slot => { const f = G.p1.fables[slot], b = document.createElement("button"); b.className = "trib-btn"; b.textContent = `${f.name} (Lv ${f.lv})`; b.onclick = () => { if (picked.has(slot)) { picked.delete(slot); b.classList.remove("picked"); } else if (picked.size < req) { picked.add(slot); b.classList.add("picked"); } document.getElementById("trib-confirm").disabled = picked.size !== req; }; grid.appendChild(b); });
-    document.getElementById("trib-confirm").disabled = true; document.getElementById("trib-modal").style.display = "flex";
-  }
-  function openInspect(c) { if (c) showModal(`${c.name}${c.lv ? ` (Lv ${c.lv})` : ""}`, `${c.desc}${c.atk ? `\nATK ${c.atk} / DEF ${c.def}` : ""}`); }
-
-  async function runAITurn() {
-    busy = true; G.active = "p2"; renderDuel(); toast("AI Turn"); await sleep(400);
-    const ai = G.p2; if (ai.deck.length) ai.hand.push(ai.deck.pop());
-    ai.fables.forEach(f => { if (f) f.attacked = false; });
-    const u = ai.hand.findIndex(c => c.type === "fable" && tributeReq(c) === 0), s = ai.fables.findIndex(x => !x);
-    if (u !== -1 && s !== -1) { const card = ai.hand.splice(u, 1)[0]; card.pos = "atk"; card.faceDown = false; ai.fables[s] = card; toast(`AI Summoned ${card.name}`); renderDuel(); await sleep(350); }
-    toast("AI Battle Phase");
-    for (let i = 0; i < 5; i++) {
-      const atkC = ai.fables[i]; if (!atkC || atkC.pos !== "atk" || atkC.attacked || G.over) continue;
-      atkC.attacked = true; const tIdx = G.p1.fables.findIndex(Boolean);
-      if (tIdx === -1) G.p1.lp = Math.max(0, G.p1.lp - atkC.atk);
-      else { const defC = G.p1.fables[tIdx]; defC.faceDown = false; if (defC.pos === "atk") { if (atkC.atk > defC.atk) { G.p1.fables[tIdx] = null; G.p1.lp = Math.max(0, G.p1.lp - (atkC.atk - defC.atk)); } else if (defC.atk > atkC.atk) { ai.fables[i] = null; ai.lp = Math.max(0, ai.lp - (defC.atk - atkC.atk)); } else { G.p1.fables[tIdx] = null; ai.fables[i] = null; } } else if (atkC.atk > defC.def) G.p1.fables[tIdx] = null; }
-      if (G.p1.lp <= 0) { G.over = true; showModal("Duel Over", "AI wins!"); break; }
-      renderDuel(); await sleep(300);
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
     }
-    if (!G.over) { G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p1.fables.forEach(f => { if (f) f.attacked = false; }); if (G.p1.deck.length) G.p1.hand.push(G.p1.deck.pop()); toast(`Turn ${G.turn} — Main Phase`); }
-    busy = false; saveDuel(); renderDuel();
+    return a.map(id => ({ ...byId(id), uid: Math.random().toString(36).slice(2, 9), faceDown: false, pos: "atk", attacked: false, switchedTurn: 0 }));
+  }
+
+  function initDuel(firstIsHost, hName, gName, hDeckIdx, gDeckIdx) {
+    const hCards = shuffleDeck((allDecks()[hDeckIdx] || STARTERS[0]).cards);
+    const gCards = shuffleDeck((allDecks()[gDeckIdx] || STARTERS[0]).cards);
+    const isHost = role === "host";
+    const p1Deck = isHost ? hCards : gCards;
+    const p2Deck = isHost ? gCards : hCards;
+    const myTurnFirst = isHost ? firstIsHost : !firstIsHost;
+
+    G = {
+      turn: 1,
+      active: myTurnFirst ? "p1" : "p2",
+      phase: "Main 1",
+      summonUsed: false,
+      over: false,
+      p1: { name: isHost ? hName : gName, lp: 8000, deck: p1Deck, hand: p1Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: 0 },
+      p2: { name: isHost ? gName : hName, lp: 8000, deck: p2Deck, hand: p2Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: 0 }
+    };
+    selHand = null; selField = null; selAtk = null;
+    $("duel-room-pill").textContent = `ROOM ${roomCode}`;
+    show("s-duel");
+    renderDuel();
+  }
+
+  function summonMonster(card, handIdx, faceDown, tribSlots = []) {
+    if (!G || G.active !== "p1" || G.phase === "Battle" || G.summonUsed) return;
+    tribSlots.forEach(s => { G.p1.mon[s] = null; G.p1.gy++; });
+    const slot = G.p1.mon.findIndex(x => !x);
+    if (slot === -1) return modal("Board Full", "All 5 Monster Zones are full.");
+    G.p1.hand.splice(handIdx, 1);
+    selHand = null;
+    card.faceDown = !!faceDown;
+    card.pos = faceDown ? "def" : "atk";
+    card.attacked = false;
+    card.switchedTurn = G.turn;
+    G.p1.mon[slot] = card;
+    G.summonUsed = true;
+    sync(); renderDuel();
+  }
+
+  function openTributePicker(card, handIdx, faceDown, req) {
+    const live = G.p1.mon.map((m, i) => m ? i : -1).filter(i => i !== -1);
+    if (live.length < req) return modal("Need Tributes", `${card.name} (Lv ${card.lv}) requires ${req} tribute(s).`);
+    const picked = new Set();
+    const wrap = document.createElement("div");
+    wrap.className = "row"; wrap.style.justifyContent = "center";
+    live.forEach(s => {
+      const m = G.p1.mon[s];
+      const b = document.createElement("button");
+      b.textContent = `${m.name} (Lv${m.lv})`;
+      b.onclick = () => {
+        if (picked.has(s)) { picked.delete(s); b.classList.remove("ok"); }
+        else if (picked.size < req) { picked.add(s); b.classList.add("ok"); }
+        confirmBtn.disabled = picked.size !== req;
+      };
+      wrap.appendChild(b);
+    });
+    const confirmBtn = document.createElement("button");
+    confirmBtn.className = "primary"; confirmBtn.textContent = `Tribute ${req} & Summon`; confirmBtn.disabled = true;
+    confirmBtn.onclick = () => {
+      $("modal").classList.remove("open");
+      summonMonster(card, handIdx, faceDown, Array.from(picked));
+    };
+    wrap.appendChild(confirmBtn);
+    modal("Tribute Summon", `Select ${req} monster(s) to tribute for ${card.name}:`, wrap);
+  }
+
+  function resolveAttack(atkIdx, defIdx) {
+    const atkC = G.p1.mon[atkIdx];
+    if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked) return;
+    atkC.attacked = true;
+    selAtk = null;
+
+    const trapIdx = G.p2.st.findIndex(t => t && t.type === "trap");
+    if (trapIdx !== -1) {
+      const tr = G.p2.st[trapIdx];
+      G.p2.st[trapIdx] = null; G.p2.gy++;
+      if (tr.eff === "negate_burn") { G.p1.lp = Math.max(0, G.p1.lp - tr.val); }
+      else if (tr.eff === "negate_heal") { G.p2.lp += tr.val; }
+      else if (tr.eff === "destroy_atk") { G.p1.mon[atkIdx] = null; G.p1.gy++; }
+      else if (tr.eff === "reflect") { G.p1.lp = Math.max(0, G.p1.lp - atkC.atk); }
+      $("duel-status").textContent = `${oppName}'s Trap "${tr.name}" triggered!`;
+    } else if (defIdx === -1) {
+      G.p2.lp = Math.max(0, G.p2.lp - atkC.atk);
+      $("duel-status").textContent = `${atkC.name} attacks directly for ${atkC.atk}!`;
+    } else {
+      const defC = G.p2.mon[defIdx];
+      defC.faceDown = false;
+      if (defC.pos === "def") {
+        if (atkC.atk > defC.def) { G.p2.mon[defIdx] = null; G.p2.gy++; }
+        else if (defC.def > atkC.atk) { G.p1.lp = Math.max(0, G.p1.lp - (defC.def - atkC.atk)); }
+      } else {
+        if (atkC.atk > defC.atk) { G.p2.mon[defIdx] = null; G.p2.gy++; G.p2.lp = Math.max(0, G.p2.lp - (atkC.atk - defC.atk)); }
+        else if (defC.atk > atkC.atk) { G.p1.mon[atkIdx] = null; G.p1.gy++; G.p1.lp = Math.max(0, G.p1.lp - (defC.atk - atkC.atk)); }
+        else { G.p1.mon[atkIdx] = null; G.p1.gy++; G.p2.mon[defIdx] = null; G.p2.gy++; }
+      }
+    }
+    if (G.p2.lp <= 0) { G.over = true; modal("Victory!", "You won the duel!"); }
+    else if (G.p1.lp <= 0) { G.over = true; modal("Defeat", `${oppName} won the duel.`); }
+    sync(); renderDuel();
   }
 
   function renderDuel() {
-    saveDuel();
+    if (!G) return;
     const mine = G.active === "p1";
-    document.getElementById("p1-label").textContent = G.p1.name; document.getElementById("p2-label").textContent = G.p2.name;
-    document.getElementById("p1-hand-count").textContent = `Hand: ${G.p1.hand.length}`; document.getElementById("p2-hand-count").textContent = `Hand: ${G.p2.hand.length}`;
-    document.getElementById("p1-lp").textContent = `${G.p1.lp} LP`; document.getElementById("p2-lp").textContent = `${G.p2.lp} LP`;
-    document.getElementById("ui-turn").textContent = G.turn; document.getElementById("ui-phase").textContent = G.phase;
-    document.getElementById("p1-lp-bar").classList.toggle("turn-glow", mine); document.getElementById("p2-lp-bar").classList.toggle("turn-glow", !mine);
+    $("p1-name").textContent = G.p1.name;
+    $("p2-name").textContent = G.p2.name;
+    $("p1-lp").textContent = `${G.p1.lp} LP`;
+    $("p2-lp").textContent = `${G.p2.lp} LP`;
+    $("p1-meta").textContent = `Hand ${G.p1.hand.length} • Deck ${G.p1.deck.length} • GY ${G.p1.gy}`;
+    $("p2-meta").textContent = `Hand ${G.p2.hand.length} • Deck ${G.p2.deck.length} • GY ${G.p2.gy}`;
+    $("d-turn").textContent = G.turn;
+    $("d-phase").textContent = G.phase;
+    $("p1-bar").classList.toggle("active-turn", mine);
+    $("p2-bar").classList.toggle("active-turn", !mine);
 
-    const buildRow = (id, side, arr, isFable) => {
-      const el = document.getElementById(id), p = G[side];
-      const left = `<div class="zone side-zone">${isFable ? "Bunker" : `Deck ${p.deck.length}`}</div>`;
-      const right = `<div class="zone side-zone">${isFable ? "GY" : G.phase}</div>`;
-      const mid = arr.map((c, i) => {
-        const hi = G.phase === "Battle" && side === "p2" && isFable && selAtk !== null;
-        const selA = G.phase === "Battle" && side === "p1" && isFable && selAtk === i;
-        const selF = G.phase !== "Battle" && side === "p1" && isFable && selFieldSlot === i;
-        let inner = isFable ? "Fable" : "S/T";
-        if (c) inner = c.faceDown ? `<div class="card-mini card-back def-pos">${side === "p1" ? "SET DEF (Tap)" : "SET DEF"}</div>` : `<div class="card-mini card-${c.type} ${c.pos === "def" ? "def-pos" : ""}"><span class="pos-badge">${c.type === "fable" ? c.pos.toUpperCase() : ""}</span><div class="cm-top"><span class="cm-name">${c.name}</span><span class="cm-lv">${c.lv ? "Lv" + c.lv : ""}</span></div><div class="cm-eff">${c.desc}</div><div class="cm-stats">${c.atk ? `<span>ATK ${c.atk}</span><span>DEF ${c.def}</span>` : ""}</div></div>`;
-        return `<div class="zone ${hi ? "target-ok" : ""} ${selA ? "selected-atk" : ""} ${selF ? "selected-field" : ""}" data-side="${side}" data-fable="${isFable}" data-idx="${i}">${inner}</div>`;
-      }).join("");
-      el.innerHTML = left + mid + right;
-      el.querySelectorAll("[data-idx]").forEach(z => {
-        const s = z.dataset.side, f = z.dataset.fable === "true", i = Number(z.dataset.idx), c = G[s][f ? "fables" : "st"][i];
+    $("btn-battle").disabled = !mine || G.turn === 1 || G.phase === "Battle" || G.over;
+    $("btn-main2").disabled = !mine || G.phase !== "Battle" || G.over;
+    $("btn-end").disabled = !mine || G.over;
+
+    const drawRow = (id, side, isMon) => {
+      const el = $(id); el.innerHTML = "";
+      const arr = G[side][isMon ? "mon" : "st"];
+      arr.forEach((c, i) => {
+        const z = document.createElement("div");
+        const hi = mine && G.phase === "Battle" && side === "p2" && isMon && selAtk !== null;
+        const isSel = side === "p1" && isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i));
+        z.className = "zone" + (c && c.pos === "def" ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
+        if (!c) {
+          z.textContent = isMon ? "MON" : "S/T";
+        } else if (c.faceDown && side === "p2") {
+          z.innerHTML = `<div class="c-tile c-back">SET</div>`;
+        } else {
+          z.innerHTML = `<div class="c-tile c-${c.type}">
+            <div><strong>${c.name}${c.faceDown ? " (SET)" : ""}</strong></div>
+            <div>${c.type === "monster" ? `${c.pos.toUpperCase()} ${c.atk}/${c.def}` : c.type.toUpperCase()}</div>
+          </div>`;
+        }
         z.onclick = () => {
-          if (busy || G.over) return;
-          if (G.phase === "Battle" && mine && f) {
-            if (s === "p1" && c && c.pos === "atk" && !c.attacked) { selAtk = i; renderDuel(); return; }
-            if (s === "p2" && selAtk !== null) {
-              const atkC = G.p1.fables[selAtk]; atkC.attacked = true; selAtk = null;
-              if (!c) G.p2.lp = Math.max(0, G.p2.lp - atkC.atk);
-              else if (c.faceDown || c.pos === "def") { if (atkC.atk > (c.def || 0)) G.p2.fables[i] = null; }
-              else if (atkC.atk > c.atk) { G.p2.fables[i] = null; G.p2.lp = Math.max(0, G.p2.lp - (atkC.atk - c.atk)); }
-              if (G.p2.lp <= 0) { G.over = true; showModal("Duel Over", "You win!"); }
-              syncState(); renderDuel(); return;
+          if (G.over) return;
+          if (mine && G.phase === "Battle" && isMon) {
+            if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) {
+              selAtk = i; renderDuel(); return;
+            }
+            if (side === "p2" && selAtk !== null) {
+              resolveAttack(selAtk, c ? i : -1); return;
             }
           }
-          if (s === "p1" && f && c) { selHand = null; selFieldSlot = i; renderDuel(); return; }
-          if (c && (!c.faceDown || s === "p1")) openInspect(c);
+          if (side === "p1" && isMon && c) { selHand = null; selField = i; renderDuel(); return; }
+          if (c && (!c.faceDown || side === "p1")) {
+            modal(c.name, `${c.type.toUpperCase()}${c.lv ? ` • Lv ${c.lv} ${c.cardClass}` : ""}\n${c.type === "monster" ? `ATK ${c.atk} / DEF ${c.def}\n` : ""}${c.desc}`);
+          }
         };
+        el.appendChild(z);
       });
     };
-    buildRow("p2-st-row", "p2", G.p2.st, false); buildRow("p2-fable-row", "p2", G.p2.fables, true);
-    buildRow("p1-fable-row", "p1", G.p1.fables, true); buildRow("p1-st-row", "p1", G.p1.st, false);
+    drawRow("p2-st", "p2", false);
+    drawRow("p2-mon", "p2", true);
+    drawRow("p1-mon", "p1", true);
+    drawRow("p1-st", "p1", false);
 
-    const hr = document.getElementById("hand-row"); hr.innerHTML = "";
+    const hr = $("my-hand"); hr.innerHTML = "";
     G.p1.hand.forEach((c, i) => {
-      const el = document.createElement("div"); el.className = `hand-card card-mini card-${c.type} ${selHand === i ? "selected" : ""}`;
-      el.innerHTML = `<div class="cm-top"><span class="cm-name">${c.name}</span><span class="cm-lv">${c.lv ? "Lv" + c.lv : ""}</span></div><div class="cm-eff">${c.desc}</div><div class="cm-stats">${c.atk ? `<span>ATK ${c.atk}</span><span>DEF ${c.def}</span>` : ""}</div>`;
-      el.onclick = () => { selFieldSlot = null; selHand = selHand === i ? null : i; renderDuel(); }; hr.appendChild(el);
+      const div = document.createElement("div");
+      div.className = `c-tile c-${c.type}` + (selHand === i ? " selected" : "");
+      div.innerHTML = `<div><strong>${c.name}</strong><br>${c.type === "monster" ? `Lv${c.lv} ${c.cardClass}` : c.type.toUpperCase()}</div>
+        <div style="font-weight:900;color:#ffe69e">${c.type === "monster" ? `${c.atk}/${c.def}` : "VIEW"}</div>`;
+      div.onclick = () => { selField = null; selHand = selHand === i ? null : i; renderDuel(); };
+      hr.appendChild(div);
     });
 
-    const acts = document.getElementById("hand-actions"); acts.innerHTML = "";
-    if (selFieldSlot !== null && G.p1.fables[selFieldSlot]) {
-      const slot = selFieldSlot, c = G.p1.fables[slot];
-      const bView = document.createElement("button"); bView.textContent = "View"; bView.onclick = () => openInspect(c); acts.append(bView);
-      if (mine && G.phase !== "Battle") {
-        const canSwitch = c.posChangedTurn !== G.turn;
-        if (c.faceDown) { const bFlip = document.createElement("button"); bFlip.textContent = "Flip Summon (ATK)"; bFlip.disabled = !canSwitch; bFlip.onclick = () => { c.faceDown = false; c.pos = "atk"; c.posChangedTurn = G.turn; selFieldSlot = null; syncState(); renderDuel(); }; acts.append(bFlip); }
-        else { const bPos = document.createElement("button"); bPos.textContent = c.pos === "atk" ? "Switch to DEF" : "Switch to ATK"; bPos.disabled = !canSwitch; bPos.onclick = () => { c.pos = c.pos === "atk" ? "def" : "atk"; c.posChangedTurn = G.turn; selFieldSlot = null; syncState(); renderDuel(); }; acts.append(bPos); }
+    const acts = $("my-actions"); acts.innerHTML = "";
+    if (selField !== null && G.p1.mon[selField]) {
+      const c = G.p1.mon[selField];
+      const bv = document.createElement("button"); bv.textContent = "View";
+      bv.onclick = () => modal(c.name, `Lv ${c.lv} ${c.cardClass}\nATK ${c.atk} / DEF ${c.def}\n${c.desc}`);
+      acts.append(bv);
+      if (mine && G.phase !== "Battle" && !G.over) {
+        const bp = document.createElement("button");
+        bp.textContent = c.faceDown ? "Flip Summon (ATK)" : (c.pos === "atk" ? "Switch to DEF" : "Switch to ATK");
+        bp.disabled = c.switchedTurn === G.turn;
+        bp.onclick = () => {
+          c.faceDown = false; c.pos = c.pos === "atk" ? "def" : "atk"; c.switchedTurn = G.turn;
+          selField = null; sync(); renderDuel();
+        };
+        acts.append(bp);
       }
     } else if (selHand !== null && G.p1.hand[selHand]) {
-      const c = G.p1.hand[selHand], i = selHand, canAct = mine && G.phase !== "Battle";
-      const bView = document.createElement("button"); bView.textContent = "View"; bView.onclick = () => openInspect(c); acts.append(bView);
-      if (c.type === "fable") {
-        const req = tributeReq(c);
-        const b1 = document.createElement("button"); b1.textContent = req ? `Tribute ${req} & Summon ATK` : "Summon ATK"; b1.disabled = !canAct || G.summonUsed; b1.onclick = () => req ? openTributeModal(c, i, false, req) : finishSummon(c, i, false, []);
-        const b2 = document.createElement("button"); b2.textContent = req ? `Tribute ${req} & Set DEF` : "Set DEF"; b2.disabled = !canAct || G.summonUsed; b2.onclick = () => req ? openTributeModal(c, i, true, req) : finishSummon(c, i, true, []);
+      const c = G.p1.hand[selHand], i = selHand;
+      const canAct = mine && G.phase !== "Battle" && !G.over;
+      const bv = document.createElement("button"); bv.textContent = "View";
+      bv.onclick = () => modal(c.name, `${c.type.toUpperCase()}${c.lv ? ` • Lv ${c.lv} ${c.cardClass}\nATK ${c.atk} / DEF ${c.def}` : ""}\n${c.desc}`);
+      acts.append(bv);
+
+      if (c.type === "monster") {
+        const req = tribReq(c);
+        const b1 = document.createElement("button");
+        b1.className = "primary"; b1.textContent = req ? `Tribute ${req} & Summon ATK` : "Summon ATK";
+        b1.disabled = !canAct || G.summonUsed;
+        b1.onclick = () => req ? openTributePicker(c, i, false, req) : summonMonster(c, i, false);
+        const b2 = document.createElement("button");
+        b2.textContent = req ? `Tribute ${req} & Set DEF` : "Set DEF";
+        b2.disabled = !canAct || G.summonUsed;
+        b2.onclick = () => req ? openTributePicker(c, i, true, req) : summonMonster(c, i, true);
         acts.append(b1, b2);
-      } else if (c.type === "spell" || c.type === "trap") {
-        const b1 = document.createElement("button"); b1.textContent = c.type === "spell" ? "Activate Spell" : "Set Trap"; b1.disabled = !canAct; b1.onclick = () => { const s = G.p1.st.findIndex(x => !x); if (s === -1) return; G.p1.hand.splice(i, 1); selHand = null; if (c.type === "spell") { G.p1.lp = Math.max(0, G.p1.lp - 400); G.p1.fables.forEach(f => { if (f) f.atk += 250; }); } else { c.faceDown = true; G.p1.st[s] = c; } syncState(); renderDuel(); };
-        const bSet = document.createElement("button"); bSet.textContent = "Set Face-Down"; bSet.disabled = !canAct; bSet.onclick = () => { const s = G.p1.st.findIndex(x => !x); if (s === -1) return; G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c; syncState(); renderDuel(); };
-        acts.append(b1, bSet);
+      } else if (c.type === "spell") {
+        const b1 = document.createElement("button"); b1.className = "ok"; b1.textContent = "Activate Spell";
+        b1.disabled = !canAct;
+        b1.onclick = () => {
+          G.p1.hand.splice(i, 1); G.p1.gy++; selHand = null;
+          if (c.eff === "atk_all") G.p1.mon.forEach(m => { if (m) m.atk += c.val; });
+          else if (c.eff === "heal") G.p1.lp += c.val;
+          else if (c.eff === "burn") G.p2.lp = Math.max(0, G.p2.lp - c.val);
+          else if (c.eff === "draw" && G.p1.deck.length) G.p1.hand.push(G.p1.deck.pop());
+          else if (c.eff === "pop") {
+            const idx = G.p2.mon.findIndex(Boolean);
+            if (idx !== -1) { G.p2.mon[idx] = null; G.p2.gy++; }
+          }
+          if (G.p2.lp <= 0) { G.over = true; modal("Victory!", "You won the duel!"); }
+          sync(); renderDuel();
+        };
+        acts.append(b1);
       } else {
-        const b = document.createElement("button"); b.textContent = "Activate Bunker"; b.disabled = !canAct; b.onclick = () => { G.p1.hand.splice(i, 1); selHand = null; G.p1.field = c; syncState(); renderDuel(); }; acts.append(b);
+        const b1 = document.createElement("button"); b1.className = "primary"; b1.textContent = "Set Trap";
+        b1.disabled = !canAct;
+        b1.onclick = () => {
+          const s = G.p1.st.findIndex(x => !x);
+          if (s === -1) return modal("Full", "All 5 Spell/Trap zones are full.");
+          G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c;
+          sync(); renderDuel();
+        };
+        acts.append(b1);
       }
+    }
+
+    if (mine && G.phase === "Battle" && selAtk !== null && !G.p2.mon.some(Boolean)) {
+      const bd = document.createElement("button");
+      bd.className = "primary"; bd.textContent = "Direct Attack!";
+      bd.onclick = () => resolveAttack(selAtk, -1);
+      acts.append(bd);
     }
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    if (bc) bc.onmessage = ev => { if (ev.data && ev.data.code === roomCode) handleMsg(ev.data.msg); };
-    document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => showScreen(b.dataset.back + "-screen"));
-    document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => { dbFilter = b.dataset.filter; renderDB(); });
-    document.getElementById("nav-host").onclick = openHostMatch;
-    document.getElementById("nav-solo").onclick = () => { mode = "solo"; duelStarted = false; showScreen("picker-screen"); };
-    document.getElementById("nav-deck").onclick = () => showScreen("deck-screen");
+  $("btn-battle").onclick = () => { if (!G || G.active !== "p1" || G.turn === 1) return; G.phase = "Battle"; selHand = null; selField = null; sync(); renderDuel(); };
+  $("btn-main2").onclick = () => { if (!G || G.active !== "p1" || G.phase !== "Battle") return; G.phase = "Main 2"; selAtk = null; sync(); renderDuel(); };
+  $("btn-end").onclick = () => {
+    if (!G || G.active !== "p1" || G.over) return;
+    selHand = null; selField = null; selAtk = null;
+    G.turn++; G.active = "p2"; G.phase = "Main 1"; G.summonUsed = false;
+    G.p2.mon.forEach(m => { if (m) m.attacked = false; });
+    if (G.p2.deck.length) G.p2.hand.push(G.p2.deck.pop());
+    $("duel-status").textContent = `Waiting for ${oppName}'s turn...`;
+    sync(); renderDuel();
+  };
+  $("btn-leave").onclick = () => { teardown(); G = null; show("s-menu"); };
 
-    document.getElementById("host-name-input").oninput = () => { if (roomCode) document.getElementById("invite-link-view").textContent = buildInviteLink(); };
-    document.getElementById("copy-link-btn").onclick = () => {
-      const link = buildInviteLink();
-      if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {});
-      showModal("Invite Link Copied", link);
-    };
-    document.getElementById("host-ready-btn").onclick = () => { sendMsg({ type: "go_picker" }); showScreen("picker-screen"); };
-    document.getElementById("guest-connect-btn").onclick = connectGuestToHost;
-
-    document.getElementById("confirm-deck-btn").onclick = () => {
-      if (mode !== "online") return startDuel("You", "Enemy AI", pickedDeck, 1);
-      myDeckConfirmed = true;
-      sendMsg({ type: "deck_locked", deckIdx: pickedDeck });
-      renderPicker();
-      maybeStartPeerDuel();
-    };
-
-    document.getElementById("trib-confirm").onclick = () => {
-      if (!pendingTribute) return;
-      const { card, handIdx, faceDown, picked } = pendingTribute; pendingTribute = null;
-      document.getElementById("trib-modal").style.display = "none";
-      picked.forEach(s => { G.p1.fables[s] = null; });
-      const slot = G.p1.fables.findIndex(x => !x); if (slot === -1) return;
-      G.p1.hand.splice(handIdx, 1); selHand = null; card.faceDown = faceDown; card.pos = faceDown ? "def" : "atk"; card.attacked = false; card.posChangedTurn = G.turn;
-      G.p1.fables[slot] = card; G.summonUsed = true; syncState(); renderDuel();
-    };
-    document.getElementById("trib-cancel").onclick = () => { pendingTribute = null; document.getElementById("trib-modal").style.display = "none"; };
-
-    const fCard = document.getElementById("sprite-file-input"), fBack = document.getElementById("back-file-input");
-    document.getElementById("upload-sprite-btn").onclick = () => fCard.click();
-    fCard.onchange = e => { const file = e.target.files[0]; e.target.value = ""; if (!file) return; const r = new FileReader(); r.onload = () => { customArt.sprites[inspectedId] = r.result; writeJSON(ART_KEY, customArt); renderDB(); }; r.readAsDataURL(file); };
-    document.getElementById("clear-sprite-btn").onclick = () => { delete customArt.sprites[inspectedId]; writeJSON(ART_KEY, customArt); renderDB(); };
-    document.getElementById("upload-back-btn").onclick = () => fBack.click();
-    fBack.onchange = e => { const file = e.target.files[0]; e.target.value = ""; if (!file) return; const r = new FileReader(); r.onload = () => { customArt.cardBack = r.result; writeJSON(ART_KEY, customArt); renderDB(); }; r.readAsDataURL(file); };
-    document.getElementById("db-prev-add").onclick = () => { if (dbSlotIdx < 3) return; const d = customDecks[dbSlotIdx - 3]; if (d.cards.length < 60 && d.cards.filter(x => x === inspectedId).length < 3) { d.cards.push(inspectedId); renderDB(); } };
-    document.getElementById("db-prev-remove").onclick = () => { if (dbSlotIdx < 3) return; const d = customDecks[dbSlotIdx - 3]; const i = d.cards.indexOf(inspectedId); if (i !== -1) { d.cards.splice(i, 1); renderDB(); } };
-    document.getElementById("save-deck-btn").onclick = () => { if (dbSlotIdx < 3) return showModal("Starter", "Starters are locked."); customDecks[dbSlotIdx - 3].name = document.getElementById("db-name").value.trim() || "Custom Deck"; writeJSON(DECKS_KEY, customDecks); showModal("Saved", "Deck saved."); };
-
-    document.getElementById("btn-battle").onclick = () => { if (G.turn === 1) return showModal("Turn 1", "No attacks on Turn 1."); G.phase = "Battle"; selHand = null; selFieldSlot = null; toast("Battle Phase"); syncState(); renderDuel(); };
-    document.getElementById("btn-main2").onclick = () => { G.phase = "Main 2"; selAtk = null; selFieldSlot = null; toast("Main Phase 2"); syncState(); renderDuel(); };
-    document.getElementById("btn-end").onclick = async () => {
-      if (busy || G.over) return; selHand = null; selFieldSlot = null; selAtk = null;
-      if (mode === "online") { G.turn++; G.active = "p2"; G.phase = "Main 1"; G.summonUsed = false; G.p2.fables.forEach(f => { if (f) f.attacked = false; }); syncState(); renderDuel(); return; }
-      await runAITurn();
-    };
-    document.getElementById("btn-quit").onclick = () => { teardownPeer(); clearSession(DUEL_KEY); G = null; showScreen("menu-screen"); };
-    document.getElementById("modal-ok").onclick = () => { document.getElementById("modal").style.display = "none"; };
-
-    const hash = location.hash || "";
-    const rMatch = hash.match(/room=([A-Za-z0-9]+)/);
-    const hMatch = hash.match(/host=([^&]+)/);
-    if (rMatch) {
-      roomCode = rMatch[1].toUpperCase();
-      oppName = hMatch ? decodeURIComponent(hMatch[1]) : "Host";
-      showScreen("guest-screen");
-      connectGuestToHost();
-    } else {
-      const snap = readSession(DUEL_KEY);
-      if (snap && snap.G && !snap.G.over) { G = snap.G; mode = snap.mode; roomCode = snap.roomCode || ""; role = snap.role || "host"; oppName = snap.oppName || "Friend"; duelStarted = !!snap.duelStarted; showScreen("duel-screen"); renderDuel(); }
-    }
-  });
+  // Navigation
+  $("go-2p").onclick = () => show("s-lobby");
+  $("go-db").onclick = () => show("s-db");
+  document.querySelectorAll(".back-menu").forEach(b => b.onclick = () => show("s-menu"));
 })();
 </script>
 </body>
