@@ -826,7 +826,7 @@
     // Extra-Deck Fusions (x1-x20)
     F("x1","Dragon-Bane Archknight","Arcane/Warrior",8,2900,2400,"Solar Arcanist + Scale-Breaker Knight. +400 ATK per Dragon/Beast; discard 1 to negate a Spell & deal 400 dmg."),
     F("x2","Tri-Headed Cataclysm Wyrm","Dragon",10,4500,3800,"3x Doomsday Wyrm. Untargetable by Traps & deals piercing battle damage."),
-    F("x3","Chrono-Blast Mech-Dragon","Dragon/Construct",7,2400,2000,"Coin-Flip Grenadier + Dragon. Heads: pop weaker opp Fables; Tails: opp Fables to 0 DEF."),
+    F("x3","Chrono-Blast Mech-Dragon","Dragon/Construct",7,2400,2000,"Coin-Flip Grenadier + Cinder Hatchling. Heads: pop weaker opp Fables; Tails: opp Fables to 0 DEF."),
     F("x4","Bucket-Mech Overlord","Warrior/Construct",7,2600,2600,"Bucket Head Knight + Goliath Mecha Mk. IV. Immune to Trap effects."),
     F("x5","Undead War-Squad","Undead/Military",6,2300,1900,"Troll of the Undead + Army Command Squad. +300 ATK per Fable in your GY."),
     F("x6","Arcane Siege Cannon","Arcane/Construct",7,2500,2200,"Light Sorcerer + Heavy Mortar Tank. Discard 1 Spell to pop 1 card."),
@@ -849,7 +849,7 @@
     S("s1","Greedy Satchel","Normal","draw",2,"Limit 1. Draw 2 cards, then place 1 card from hand on bottom of deck."),
     S("s2","Second Wind","Normal","revive",0,"Limit 1. Revive 1 Fable from either GY in ATK (effects negated; can't attack this turn)."),
     S("s3","Hijack Signal","Normal","burn",600,"Limit 1. Pay 600 LP, borrow 1 opp Fable until End Phase (can't Tribute)."),
-    S("s4","Comic Mashup","Normal","fusion",1,"Fusion Summon from Extra Deck (may banish 1 material from GY)."),
+    S("s4","Comic Mashup","Normal","fusion",1,"Fusion Summon using required materials from hand/field. May substitute for 1 missing material by paying 300 LP."),
     S("s5","Shatter Spell","Normal","pop_st",1,"Destroy 1 Spell or Trap card on your opponent's field."),
     S("s6","Starfall","Normal","pop",1,"Destroy 1 opponent Fable."),
     S("s7","Healing Mist","Normal","heal",1000,"Gain +1000 LP."),
@@ -966,6 +966,30 @@
     T("t55","Smoke & Mirrors","Normal","negate_heal",0,"Peek 1 opp hand card, negate attack & switch to DEF.","attack",0),
     T("t56","Decoy Bomb","Normal","destroy_atk",0,"If destroyed while set, destroy 1 face-up opp Fable.","other",0)
   ];
+
+  // Fusion material recipes (required from hand or field; Stunt Double m122 subs 1 free; Comic Mashup s4 subs 1 for 300 LP)
+  const FUSION_RECIPES = {
+    x1:  ["m21", "m2"],
+    x2:  ["m61", "m61", "m61"],
+    x3:  ["m86", "m62"],
+    x4:  ["m3", "m101"],
+    x5:  ["m43", "m82"],
+    x6:  ["m22", "m88"],
+    x7:  ["m41", "m64"],
+    x8:  ["m4", "m94"],
+    x9:  ["m66", "m108"],
+    x10: ["m5", "m83"],
+    x11: ["m60", "m102"],
+    x12: ["m77", "m84"],
+    x13: ["m62", "m113"],
+    x14: ["m54", "m100"],
+    x15: ["m34", "m112"],
+    x16: ["m68", "m46"],
+    x17: ["m1", "m63"],
+    x18: ["m61", "m120"],
+    x19: ["m21", "m62"],
+    x20: ["m81", "m102"]
+  };
 
   const byId = id => CARDS.find(c => c.id === id);
   const tribReq = c => (c && c.lv >= 7 ? 2 : c && c.lv >= 5 ? 1 : 0);
@@ -1626,6 +1650,80 @@
 
   function sendToGY(side, card) { if (card) ensureGY(side).push(Object.assign({}, card)); }
 
+  function triggerFlipEffect(side, card) {
+    if (!G || !card) return;
+    const opp = side === "p1" ? "p2" : "p1";
+
+    if (card.id === "m25") { // Rune Librarian: Return 1 Spell from your GY to top of deck
+      const spells = ensureGY(side).map((c, i) => (c && c.type === "spell") ? { c, i } : null).filter(Boolean);
+      if (!spells.length) { addLog(card.name + "'s FLIP activated, but no Spells were in the GY."); return; }
+      if (side === "p1") {
+        const wrap = document.createElement("div"); wrap.className = "gy-list";
+        spells.forEach(s => {
+          wrap.appendChild(makePickRow(s.c.name, s.c, null, "Top of Deck", "ok", () => {
+            $("modal").classList.remove("open");
+            const chosen = ensureGY("p1").splice(s.i, 1)[0];
+            G.p1.deck.push(chosen);
+            addLog(G.p1.name + "'s Rune Librarian returned " + chosen.name + " to the top of the deck!");
+            sync(); renderDuel();
+          }, true));
+        });
+        modal("FLIP: Rune Librarian", "Choose 1 Spell from your Graveyard to place on top of your deck:", wrap, false);
+      } else {
+        const chosen = ensureGY("p2").splice(spells[0].i, 1)[0];
+        G.p2.deck.push(chosen);
+        addLog(G.p2.name + "'s Rune Librarian returned a Spell from GY to the top of their deck.");
+      }
+    } else if (card.id === "m28") { // Star-Chart Scribe: Draw 1
+      if (G[side].deck.length) {
+        const drawn = G[side].deck.pop();
+        G[side].hand.push(drawn);
+        triggerAnim("draw", drawn.uid);
+        addLog(G[side].name + "'s Star-Chart Scribe drew 1 card!");
+      }
+    } else if (card.id === "m48") { // Coffin Creeper: Deal 500 burn
+      G[opp].lp = Math.max(0, G[opp].lp - 500);
+      addLog(G[side].name + "'s Coffin Creeper dealt 500 burn damage!");
+    } else if (card.id === "m89") { // Combat Medic: Gain +700 LP
+      G[side].lp += 700;
+      addLog(G[side].name + "'s Combat Medic restored +700 LP!");
+    } else if (card.id === "m12") { // Blacksmith Apprentice: Add 1 Equip Spell from GY to hand
+      const equips = ensureGY(side).map((c, i) => (c && c.subtype === "Equip") ? { c, i } : null).filter(Boolean);
+      if (equips.length) {
+        const chosen = ensureGY(side).splice(equips[0].i, 1)[0];
+        G[side].hand.push(chosen);
+        addLog(G[side].name + "'s Blacksmith Apprentice recovered " + chosen.name + "!");
+      }
+    } else if (card.id === "m121") { // Comic Inker: Add 1 Comic Mashup from deck or GY to hand
+      const gyIdx = ensureGY(side).findIndex(c => c && c.id === "s4");
+      const dkIdx = G[side].deck.findIndex(c => c && c.id === "s4");
+      if (gyIdx !== -1) {
+        G[side].hand.push(ensureGY(side).splice(gyIdx, 1)[0]);
+        addLog(G[side].name + "'s Comic Inker added Comic Mashup from the GY!");
+      } else if (dkIdx !== -1) {
+        G[side].hand.push(G[side].deck.splice(dkIdx, 1)[0]);
+        addLog(G[side].name + "'s Comic Inker searched Comic Mashup from the deck!");
+      }
+    } else if (card.id === "m26") { // Mystery Blender: Both shuffle hand & draw 4
+      ["p1", "p2"].forEach(s => {
+        while (G[s].hand.length) G[s].deck.push(G[s].hand.pop());
+        for (let i = G[s].deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [G[s].deck[i], G[s].deck[j]] = [G[s].deck[j], G[s].deck[i]];
+        }
+        for (let d = 0; d < 4 && G[s].deck.length; d++) G[s].hand.push(G[s].deck.pop());
+      });
+      addLog("Mystery Blender flipped! Both players shuffled their hands and drew 4 cards!");
+    } else if (card.id === "m65") { // Trap-Jaw Roach: Pop 1 face-up opp Fable
+      const targetIdx = G[opp].mon.findIndex(m => m && !m.faceDown);
+      if (targetIdx !== -1) {
+        const dead = G[opp].mon[targetIdx];
+        cleanupEquips(opp, dead.uid); sendToGY(opp, dead); G[opp].mon[targetIdx] = null;
+        addLog(G[side].name + "'s Trap-Jaw Roach destroyed " + dead.name + "!");
+      }
+    }
+  }
+
   function summonMonster(card, handIdx, faceDown, tribSlots) {
     if (!G || G.active !== "p1" || G.phase === "Battle" || G.summonUsed) return;
     (tribSlots || []).forEach(s => {
@@ -1694,17 +1792,66 @@
     }
   }
 
+  function checkFusionMaterials(fusionId, canSubFor300LP) {
+    const req = (FUSION_RECIPES[fusionId] || []).slice();
+    if (!req.length) return { ok: false, missing: 99, used: [] };
+
+    const available = [];
+    G.p1.hand.forEach((c, i) => { if (c.type === "monster") available.push({ loc: "hand", i, c }); });
+    G.p1.mon.forEach((c, i) => { if (c) available.push({ loc: "mon", i, c }); });
+
+    const used = [];
+    const remaining = req.slice();
+
+    for (let r = remaining.length - 1; r >= 0; r--) {
+      const idx = available.findIndex(a => !used.includes(a) && a.c.id === remaining[r]);
+      if (idx !== -1) { used.push(available[idx]); remaining.splice(r, 1); }
+    }
+    if (remaining.length > 0) {
+      const subIdx = available.findIndex(a => !used.includes(a) && a.c.id === "m122");
+      if (subIdx !== -1) { used.push(available[subIdx]); remaining.pop(); }
+    }
+    const missing = remaining.length;
+    const ok = missing === 0 || (canSubFor300LP && missing === 1 && G.p1.lp > 300);
+    return { ok, missing, used };
+  }
+
   function openFusionSummon(spellCard, fromHand, idx) {
-    const slot = G.p1.mon.findIndex(x => !x);
-    if (slot === -1) return modal("Board Full", "Free up a Fable Zone before Fusion Summoning.");
-    const fusions = CARDS.filter(c => c.type === "fusion");
+    const canSub = spellCard.id === "s4";
+    const fusions = CARDS.filter(c => c.type === "fusion").map(fc => ({ fc, check: checkFusionMaterials(fc.id, canSub) }));
+    const summonable = fusions.filter(x => x.check.ok);
+
+    if (!summonable.length) {
+      return modal("No Valid Fusion", "You don't have the required materials in your hand or on your field" + (canSub ? " (even with Comic Mashup's 1-material substitute for 300 LP)." : "."));
+    }
+
     const wrap = document.createElement("div"); wrap.className = "gy-list";
-    fusions.forEach(fc => {
-      wrap.appendChild(makePickRow(fc.name + " (" + fc.atk + "/" + fc.def + ")", fc, null, "Summon", "ok", () => {
+    summonable.forEach(({ fc, check }) => {
+      const subNote = check.missing === 1 ? " [-300 LP Sub]" : "";
+      wrap.appendChild(makePickRow(fc.name + " (" + fc.atk + "/" + fc.def + ")" + subNote, fc, null, "Summon", "ok", () => {
         $("modal").classList.remove("open");
         placeOrActivateSpell(spellCard, fromHand, idx, null);
+
+        check.used
+          .filter(u => u.loc === "hand")
+          .sort((a, b) => b.i - a.i)
+          .forEach(u => { sendToGY("p1", G.p1.hand.splice(u.i, 1)[0]); });
+        check.used
+          .filter(u => u.loc === "mon")
+          .forEach(u => {
+            const dead = G.p1.mon[u.i];
+            if (dead) { cleanupEquips("p1", dead.uid); sendToGY("p1", dead); G.p1.mon[u.i] = null; }
+          });
+
+        if (check.missing === 1) {
+          G.p1.lp = Math.max(0, G.p1.lp - 300);
+          addLog(G.p1.name + " paid 300 LP to substitute 1 missing material with Comic Mashup!");
+        }
+
+        const openSlot = G.p1.mon.findIndex(x => !x);
+        if (openSlot === -1) return;
         const fObj = Object.assign({}, fc, { uid: Math.random().toString(36).slice(2, 9), faceDown: false, pos: "atk", attacked: false, summonedTurn: G.turn, switchedTurn: G.turn, equippedUid: null });
-        G.p1.mon[slot] = fObj;
+        G.p1.mon[openSlot] = fObj;
         triggerAnim("lay", fObj.uid); triggerAnim("fx", fObj.uid);
         addLog(G.p1.name + " activated " + spellCard.name + " and Fusion Summoned " + fc.name + "!");
         showPhaseBanner("FUSION SUMMON", fc.name.toUpperCase());
@@ -1712,7 +1859,7 @@
         renderDuel();
       }, true));
     });
-    modal("Fusion Summon (" + spellCard.name + ")", "Pick a Fusion Fable from your Extra Deck:", wrap, true);
+    modal("Fusion Summon (" + spellCard.name + ")", "Pick a Fusion Fable you have materials for:", wrap, true);
   }
 
   function activateSpellCard(card, fromHand, idx) {
@@ -1914,7 +2061,12 @@
     } else {
       const defC = G.p2.mon[defIdx];
       triggerAnim("hit", defC.uid); anims.push({ kind: "hit", uid: defC.uid });
-      if (defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid }); }
+      if (defC.faceDown) {
+        defC.faceDown = false;
+        triggerAnim("flip", defC.uid);
+        anims.push({ kind: "flip", uid: defC.uid });
+        triggerFlipEffect("p2", defC);
+      }
       const defStats = getLiveStats("p2", defC);
       if (defC.pos === "def") {
         if (atkVal > defStats.def) {
@@ -2232,7 +2384,11 @@
     } else {
       const defC = G.p1.mon[defIdx];
       triggerAnim("hit", defC.uid);
-      if (defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); }
+      if (defC.faceDown) {
+        defC.faceDown = false;
+        triggerAnim("flip", defC.uid);
+        triggerFlipEffect("p1", defC);
+      }
       const defStats = getLiveStats("p1", defC);
       if (defC.pos === "def") {
         if (atkVal > defStats.def) {
@@ -2377,7 +2533,9 @@
           c.switchedTurn = G.turn;
           triggerAnim("flip", c.uid);
           addLog(G.p1.name + (wasFaceDown ? (" Flip Summoned " + c.name + "!") : (" switched " + c.name + " to " + c.pos.toUpperCase() + ".")));
-          selField = null; sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel();
+          selField = null;
+          if (wasFaceDown) triggerFlipEffect("p1", c);
+          sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel();
         };
         acts.append(bp);
       }
