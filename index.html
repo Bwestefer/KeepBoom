@@ -136,6 +136,19 @@
     background: #f3eadb; color: #1b130e; border-radius: 6px; padding: 12px;
     font-size: 0.88rem; margin: 10px 0; line-height: 1.4; flex: 1;
   }
+  .card-art {
+    width: 100%; height: 132px; object-fit: contain;
+    background: radial-gradient(circle at 50% 65%, rgba(240,192,90,0.18), rgba(14,10,7,0.92));
+    border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px;
+  }
+  .tile-art {
+    width: 30px; height: 30px; object-fit: contain;
+    float: right; margin-left: 4px;
+  }
+  .vm-art {
+    width: 120px; height: 120px; object-fit: contain;
+    display: block; margin: 0 auto 8px;
+  }
   .viewer-mod {
     background: #14222b; border: 1px solid var(--eff-blue); color: #bceeff;
     border-radius: 6px; padding: 8px; font-size: 0.78rem; margin-bottom: 8px; text-align: left;
@@ -637,6 +650,7 @@
 <div id="view-modal" class="modal-bg" style="z-index:130;">
   <div class="modal-card">
     <h3 id="vm-title">Card</h3>
+    <img id="vm-art" class="vm-art" alt="" style="display:none;" />
     <div id="vm-mods" class="viewer-mod" style="display:none;"></div>
     <div id="vm-body" class="muted" style="white-space:pre-line;margin:8px 0;"></div>
     <div class="row" style="justify-content:center;margin-top:12px;">
@@ -784,7 +798,7 @@
     M("m62","Cinder Hatchling","Dragon",4,1750,1100,"Fierce young fire-breather.", false),
     M("m63","Bone-Scale Drake","Dragon",5,2200,1500,"1 Tribute. Armored winged reptile.", false),
     M("m64","Ash Wyvern","Dragon",4,1650,1200,"Dives through smoky skies.", false),
-    M("m65","Trap-Jaw Roach","Beast",2,450,600,"FLIP: Destroy 1 face-up opp Fable OR bounce 1 set opp S/T."),
+    M("m65","Trap-Jaw Roach","Beast",2,450,600,"FLIP: Choose 1 face-up opp Fable to destroy OR 1 set opp S/T to bounce."),
     M("m66","Thunder Lizard","Beast",4,1700,1300,"Crackling prehistoric powerhouse.", false),
     M("m67","Sewer Croc","Beast",4,1600,1400,"Lurks beneath the city streets.", false),
     M("m68","Alley Cat Bruiser","Beast",3,1400,800,"Fights dirty and swings first.", false),
@@ -818,7 +832,7 @@
     M("m94","Jetpack Raider","Military",4,1700,1000,"Strikes over front walls.", false),
     M("m95","Air-Strike Officer","Military",6,2350,1600,"1 Tribute. Calls down heavy fire.", false),
     M("m96","Flashbang Rookie","Military",2,700,800,"Blinding entry decoy.", false),
-    M("m97","Demolition Expert","Military",4,1500,1200,"When destroyed, deals 400 burn damage."),
+    M("m97","Demolition Expert","Military",4,1500,1200,"When destroyed, deals 400 burn damage.", false),
     M("m98","Supply Runner","Military",1,300,500,"Quick Tribute support.", false),
     M("m99","Hazmat Guard","Military",4,1400,1750,"Built to endure long duels.", false),
     M("m100","Stealth Operative","Military",5,2000,1800,"1 Tribute. Unseen strike unit.", false),
@@ -1020,6 +1034,8 @@
   };
 
   const byId = id => CARDS.find(c => c.id === id);
+  const SPRITES = { m3: "Sprites/m1.webp" }; // Bucket Head Knight
+  const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c || c.id === "m42" ? 99 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
   const STARTERS = [
@@ -1049,7 +1065,7 @@
   const allDecks = () => STARTERS.concat(customDecks);
 
   // App state
-  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m1";
+  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m3";
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
   let myRps = null, oppRps = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
@@ -1188,6 +1204,10 @@
 
   function viewCardPopup(c, sideForStats) {
     if (!c) return;
+    const vmArt = $("vm-art");
+    const artUrl = cardSprite(c.id);
+    if (artUrl) { vmArt.src = artUrl; vmArt.alt = c.name; vmArt.style.display = "block"; }
+    else { vmArt.style.display = "none"; vmArt.src = ""; }
     let body = c.type === "monster" ? ("FABLE • " + c.cardClass + (c.isEffect ? " (Effect)" : " (Non-Effect)")) : c.type === "fusion" ? ("FUSION • " + c.cardClass) : (c.cardClass || c.type || "").toUpperCase();
     const modsEl = $("vm-mods");
     if (c.type === "monster" || c.type === "fusion") {
@@ -1254,6 +1274,12 @@
   // ---------------- DECK BUILDER ----------------
   function inspectCard(id) {
     viewId = id; const c = byId(id); if (!c) return;
+    const oldArt = document.querySelector(".viewer-box .card-art");
+    if (oldArt) oldArt.remove();
+    const artUrl = cardSprite(c.id);
+    if (artUrl) {
+      $("v-desc").insertAdjacentHTML("beforebegin", '<img class="card-art" src="' + artUrl + '" alt="' + c.name + '">');
+    }
     const d = allDecks()[dbSlot], copies = d.cards.filter(x => x === id).length;
     $("v-name").textContent = c.name;
     $("v-type").textContent = c.type === "fusion" ? "FUSION" : c.type === "monster" ? (c.isEffect ? "EFFECT FABLE" : "FABLE") : (c.subtype ? (c.subtype.toUpperCase() + " " + c.type.toUpperCase()) : c.type.toUpperCase());
@@ -1526,6 +1552,7 @@
         const wrap = document.createElement("div"); wrap.className = "gy-list";
         spells.forEach(s => wrap.appendChild(makePickRow(s.c.name, s.c, null, "Top of Deck", "ok", () => { $("modal").classList.remove("open"); G.p1.deck.push(ensureGY("p1").splice(s.i, 1)[0]); addLog("Rune Librarian returned " + s.c.name + " to top of deck!", actor); sync(); renderDuel(); }, true)));
         modal("FLIP: Rune Librarian", "Pick 1 Spell from your GY to place on top of your deck:", wrap, false);
+        return true;
       } else { G.p2.deck.push(ensureGY("p2").splice(spells[0].i, 1)[0]); addLog("Rune Librarian returned a Spell to top of deck.", actor); }
       return false;
     }
@@ -1538,7 +1565,8 @@
         const wrap = document.createElement("div"); wrap.className = "gy-list";
         mons.forEach(t => wrap.appendChild(makePickRow("Destroy " + t.m.name, t.m, opp, "Destroy", "primary", () => { $("modal").classList.remove("open"); cleanupEquips(opp, t.m.uid); sendToGY(opp, t.m); G[opp].mon[t.i] = null; triggerAnim("hit", t.m.uid); addLog("Trap-Jaw Roach destroyed " + t.m.name + "!", actor); sync(null, [{ kind: "hit", uid: t.m.uid }]); renderDuel(); }, true)));
         sts.forEach(t => wrap.appendChild(makePickRow("Bounce Set S/T (Slot " + (t.i + 1) + ")", t.s, null, "Return", "ok", () => { $("modal").classList.remove("open"); G[opp].hand.push(G[opp].st[t.i]); G[opp].st[t.i] = null; addLog("Trap-Jaw Roach returned a set S/T to hand!", actor); sync(); renderDuel(); }, false)));
-        modal("FLIP: Trap-Jaw Roach", "Choose 1 target:", wrap, false);
+        modal("FLIP: Trap-Jaw Roach", "Choose 1 target card:", wrap, false);
+        return true;
       } else if (mons.length) {
         const t = mons[0]; cleanupEquips(opp, t.m.uid); sendToGY(opp, t.m); G[opp].mon[t.i] = null; triggerAnim("hit", t.m.uid); addLog("Trap-Jaw Roach destroyed " + t.m.name + "!", actor);
       }
@@ -1991,7 +2019,9 @@
           const st = getLiveStats(side, c), posLabel = c.pos === "atk" ? "ATK" : "FACE UP DEF";
           const atkTxt = st.atkBonus ? ('<span class="boosted">' + st.atk + "</span>") : st.atk;
           const defTxt = st.defBonus ? ('<span class="boosted">' + st.def + "</span>") : st.def;
-          z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + animCls + '"><div><strong>' + c.name + "</strong></div><div>" + posLabel + " • " + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : "") + "</div></div>";
+          const art = cardSprite(c.id);
+          const artImg = art ? '<img class="tile-art" src="' + art + '" alt="">' : "";
+          z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + animCls + '">' + artImg + '<div><strong>' + c.name + "</strong></div><div>" + posLabel + " • " + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : "") + "</div></div>";
         } else z.innerHTML = '<div class="c-tile c-' + c.type + animCls + '"><div><strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
         z.onclick = () => {
           if (G.over || waitingForTrap) return;
