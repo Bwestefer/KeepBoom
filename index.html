@@ -25,6 +25,7 @@
   }
   button.primary { background: linear-gradient(180deg, #9c2929, #611515); color: #fff1cc; }
   button.ok { background: var(--ok); color: #fff; border-color: #6ee09f; }
+  button.small { padding: 4px 8px; font-size: 0.72rem; }
   button:disabled { opacity: 0.42; cursor: not-allowed; }
   input, select {
     background: #100b08; border: 1px solid var(--line); color: var(--text);
@@ -89,20 +90,11 @@
   .viewer-box {
     border: 2px solid var(--gold);
     background: linear-gradient(180deg, #261b14, #140e0b);
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 460px;
+    display: flex; flex-direction: column; height: 100%; min-height: 460px;
   }
   .viewer-desc {
-    background: #f3eadb;
-    color: #1b130e;
-    border-radius: 6px;
-    padding: 12px;
-    font-size: 0.9rem;
-    margin: 10px 0;
-    line-height: 1.4;
-    flex: 1;
+    background: #f3eadb; color: #1b130e; border-radius: 6px; padding: 12px;
+    font-size: 0.9rem; margin: 10px 0; line-height: 1.4; flex: 1;
   }
 
   /* DECK DECIDER / RPS */
@@ -118,7 +110,7 @@
   /* DUEL BOARD */
   .duel-wrap { max-width: 980px; margin: 0 auto; }
   .lp-bar {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     background: var(--panel); border: 2px solid var(--line); border-radius: 8px; padding: 6px 12px; margin-bottom: 6px;
   }
   .lp-bar.active-turn { border-color: var(--gold); box-shadow: 0 0 12px rgba(240,192,90,0.4); }
@@ -127,19 +119,22 @@
   .zrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 5px; }
   .zrow:last-child { margin-bottom: 0; }
   .zone {
-    height: 76px; border: 2px dashed #4f3b24; border-radius: 7px; background: rgba(255,255,255,0.02);
+    height: 78px; border: 2px dashed #4f3b24; border-radius: 7px; background: rgba(255,255,255,0.02);
     display: flex; align-items: center; justify-content: center; font-size: 0.62rem; color: var(--muted);
     padding: 2px; cursor: pointer; position: relative; overflow: hidden;
   }
   .zone .c-tile { width: 100%; height: 100%; min-height: 0; padding: 3px 4px; font-size: 0.56rem; }
   .zone.def .c-tile { border-style: dashed; border-color: #7ef2b0; }
-  .zone.target-ok { border-color: var(--gold); background: rgba(240,192,90,0.22); }
+  .zone.target-ok { border-color: var(--gold); background: rgba(240,192,90,0.25); }
   .zone.sel { outline: 2px solid #7ef2b0; }
   .hand-bar { display: flex; gap: 6px; overflow-x: auto; min-height: 98px; padding: 6px 2px; }
-  .hand-bar .c-tile { min-width: 108px; max-width: 108px; height: 92px; }
+  .hand-bar .c-tile { min-width: 112px; max-width: 112px; height: 92px; }
   .status-line {
     background: #140e0b; border: 1px solid var(--line); border-radius: 8px;
-    padding: 6px 10px; font-size: 0.82rem; color: var(--gold); margin-bottom: 6px;
+    padding: 7px 10px; font-size: 0.85rem; color: var(--gold); margin-bottom: 6px;
+  }
+  .gy-list {
+    display: flex; flex-direction: column; gap: 5px; max-height: 45dvh; overflow-y: auto; text-align: left; margin-top: 8px;
   }
   .modal-bg {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
@@ -148,7 +143,7 @@
   .modal-bg.open { display: flex; }
   .modal-card {
     background: var(--panel); border: 2px solid var(--gold); border-radius: 12px;
-    padding: 18px; max-width: 420px; width: 100%; text-align: center;
+    padding: 18px; max-width: 440px; width: 100%; text-align: center;
   }
 </style>
 </head>
@@ -297,7 +292,11 @@
       </div>
 
       <div class="lp-bar" id="p2-bar">
-        <div><strong id="p2-name">Opponent</strong> <span class="pill" id="p2-meta">Hand 5 • Deck 35 • GY 0</span></div>
+        <div class="row">
+          <strong id="p2-name">Opponent</strong>
+          <span class="pill" id="p2-meta">Hand 5 • Deck 35</span>
+          <button class="small" id="btn-p2-gy">GY (0)</button>
+        </div>
         <div class="lp-val" id="p2-lp">8000 LP</div>
       </div>
 
@@ -312,7 +311,11 @@
       </div>
 
       <div class="lp-bar" id="p1-bar">
-        <div><strong id="p1-name">You</strong> <span class="pill" id="p1-meta">Hand 5 • Deck 35 • GY 0</span></div>
+        <div class="row">
+          <strong id="p1-name">You</strong>
+          <span class="pill" id="p1-meta">Hand 5 • Deck 35</span>
+          <button class="small" id="btn-p1-gy">GY (0)</button>
+        </div>
         <div class="lp-val" id="p1-lp">8000 LP</div>
       </div>
 
@@ -379,15 +382,15 @@
     }
 
     const spellDefs = [
-      ["atk_all", 300, "Boost all your monsters' ATK by +300."],
-      ["atk_all", 500, "Boost all your monsters' ATK by +500."],
+      ["atk_all", 300, "Boost all your face-up monsters' ATK by +300."],
+      ["atk_all", 500, "Boost all your face-up monsters' ATK by +500."],
       ["heal", 600, "Gain +600 LP."],
       ["heal", 1000, "Gain +1000 LP."],
       ["burn", 400, "Deal 400 damage to your opponent's LP."],
       ["burn", 700, "Deal 700 damage to your opponent's LP."],
       ["draw", 1, "Draw 1 card."],
       ["pop", 1, "Destroy 1 opponent monster."],
-      ["atk_all", 400, "Boost all your monsters' ATK by +400."]
+      ["atk_all", 400, "Boost all your face-up monsters' ATK by +400."]
     ];
     const spellNames = [
       "Battle Cry", "Sunbeam", "Mana Surge", "Iron Tonic", "Firebolt",
@@ -461,7 +464,7 @@
   let dbSlot = 0, dbFilter = "all", dbSearch = "", viewId = "m1";
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
   let myRps = null, oppRps = null;
-  let G = null, selHand = null, selField = null, selAtk = null;
+  let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
 
   function show(id) {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -478,6 +481,27 @@
     $("modal").classList.add("open");
   }
   $("m-ok").onclick = () => $("modal").classList.remove("open");
+
+  function openGY(side) {
+    if (!G) return;
+    const list = G[side].gy || [];
+    const wrap = document.createElement("div");
+    wrap.className = "gy-list";
+    if (!list.length) {
+      wrap.innerHTML = `<div class="muted" style="text-align:center;">No cards in this Graveyard yet.</div>`;
+    } else {
+      list.slice().reverse().forEach(c => {
+        const row = document.createElement("div");
+        row.className = "deck-row";
+        row.innerHTML = `<span><strong>${c.name}</strong></span><span class="muted">${c.type === "monster" ? `Lv${c.lv} ${c.atk}/${c.def}` : c.type.toUpperCase()}</span>`;
+        row.onclick = () => modal(c.name, `${c.type.toUpperCase()}${c.lv ? ` • Lv ${c.lv} ${c.cardClass}\nATK ${c.atk} / DEF ${c.def}` : ""}\n${c.desc}`);
+        wrap.appendChild(row);
+      });
+    }
+    modal(`${G[side].name}'s Graveyard (${list.length})`, "Tap any card to inspect it.", wrap);
+  }
+  $("btn-p1-gy").onclick = () => openGY("p1");
+  $("btn-p2-gy").onclick = () => openGY("p2");
 
   // ---------------- DECK BUILDER ----------------
   function inspectCard(id) {
@@ -583,7 +607,7 @@
   let matchTopic = "";
   let presenceTimer = null;
   let pruneTimer = null;
-  let lobbyPeers = {}; // id -> { name, seen, inMatch }
+  let lobbyPeers = {};
 
   function stopTimers() {
     if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
@@ -618,6 +642,7 @@
       phase: state.phase,
       summonUsed: state.summonUsed,
       over: state.over,
+      lastLog: state.lastLog,
       p1: state.p2,
       p2: state.p1
     };
@@ -674,18 +699,15 @@
       renderLobbyPlayers();
     } else if (msg.type === "challenge" && msg.to === myClientId && !activeMatchId) {
       const wrap = document.createElement("div");
-      wrap.className = "row";
-      wrap.style.justifyContent = "center";
+      wrap.className = "row"; wrap.style.justifyContent = "center";
       const acc = document.createElement("button");
-      acc.className = "ok";
-      acc.textContent = "Accept Duel";
+      acc.className = "ok"; acc.textContent = "Accept Duel";
       acc.onclick = () => {
         pubLobby({ type: "challenge_accept", to: from, matchId: msg.matchId });
         enterMatch(msg.matchId, false, from, name);
       };
       const dec = document.createElement("button");
-      dec.className = "primary";
-      dec.textContent = "Decline";
+      dec.className = "primary"; dec.textContent = "Decline";
       dec.onclick = () => {
         pubLobby({ type: "challenge_decline", to: from });
         $("modal").classList.remove("open");
@@ -712,7 +734,7 @@
       initDuel(msg.firstIsHost, msg.hostName, msg.guestName, msg.hostDeckIdx, msg.guestDeckIdx);
     } else if (msg.type === "state" && msg.G) {
       G = msg.G;
-      selHand = null; selField = null; selAtk = null;
+      selHand = null; selField = null; selFieldST = null; selAtk = null;
       renderDuel();
     } else if (msg.type === "opponent_left") {
       modal("Opponent Left", `${oppName} left the duel.`);
@@ -724,10 +746,7 @@
     if (mqttClient && matchTopic) {
       try { mqttClient.unsubscribe(matchTopic); } catch (_) {}
     }
-    matchTopic = "";
-    activeMatchId = "";
-    oppId = null;
-    G = null;
+    matchTopic = ""; activeMatchId = ""; oppId = null; G = null;
     if (mqttClient && mqttClient.connected) pubLobby({ type: "presence", inMatch: false });
     show("s-lobby");
   }
@@ -892,7 +911,15 @@
       const j = Math.floor(Math.random() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
     }
-    return a.map(id => ({ ...byId(id), uid: Math.random().toString(36).slice(2, 9), faceDown: false, pos: "atk", attacked: false, switchedTurn: 0 }));
+    return a.map(id => ({
+      ...byId(id),
+      uid: Math.random().toString(36).slice(2, 9),
+      faceDown: false,
+      pos: "atk",
+      attacked: false,
+      summonedTurn: 0,
+      switchedTurn: 0
+    }));
   }
 
   function initDuel(firstIsHost, hName, gName, hDeckIdx, gDeckIdx) {
@@ -909,18 +936,24 @@
       phase: "Main 1",
       summonUsed: false,
       over: false,
-      p1: { name: isHost ? hName : gName, lp: 8000, deck: p1Deck, hand: p1Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: 0 },
-      p2: { name: isHost ? gName : hName, lp: 8000, deck: p2Deck, hand: p2Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: 0 }
+      lastLog: myTurnFirst ? "Duel started! It's your turn." : `Duel started! Waiting for ${oppName}.`,
+      p1: { name: isHost ? hName : gName, lp: 8000, deck: p1Deck, hand: p1Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [] },
+      p2: { name: isHost ? gName : hName, lp: 8000, deck: p2Deck, hand: p2Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [] }
     };
-    selHand = null; selField = null; selAtk = null;
+    selHand = null; selField = null; selFieldST = null; selAtk = null;
     $("duel-room-pill").textContent = `VS ${oppName}`;
     show("s-duel");
     renderDuel();
   }
 
+  function sendToGY(side, card) {
+    if (!card) return;
+    G[side].gy.push({ ...card });
+  }
+
   function summonMonster(card, handIdx, faceDown, tribSlots = []) {
     if (!G || G.active !== "p1" || G.phase === "Battle" || G.summonUsed) return;
-    tribSlots.forEach(s => { G.p1.mon[s] = null; G.p1.gy++; });
+    tribSlots.forEach(s => { sendToGY("p1", G.p1.mon[s]); G.p1.mon[s] = null; });
     const slot = G.p1.mon.findIndex(x => !x);
     if (slot === -1) return modal("Board Full", "All 5 Monster Zones are full.");
     G.p1.hand.splice(handIdx, 1);
@@ -928,9 +961,58 @@
     card.faceDown = !!faceDown;
     card.pos = faceDown ? "def" : "atk";
     card.attacked = false;
+    card.summonedTurn = G.turn;
     card.switchedTurn = G.turn;
     G.p1.mon[slot] = card;
     G.summonUsed = true;
+    G.lastLog = `${G.p1.name} ${faceDown ? "set a monster face-down" : `summoned ${card.name} in ATK`}.`;
+    sync(); renderDuel();
+  }
+
+  function activateSpellCard(card, fromHand, idx) {
+    if (card.eff === "atk_all" && !G.p1.mon.some(m => m && !m.faceDown)) {
+      return modal("No Valid Target", "You need at least 1 face-up monster on your field to boost ATK.");
+    }
+    if (card.eff === "pop" && !G.p2.mon.some(Boolean)) {
+      return modal("No Valid Target", "Your opponent has no monsters on the field to destroy.");
+    }
+
+    if (fromHand) {
+      G.p1.hand.splice(idx, 1);
+      selHand = null;
+    } else {
+      G.p1.st[idx] = null;
+      selFieldST = null;
+    }
+    sendToGY("p1", card);
+
+    if (card.eff === "atk_all") {
+      G.p1.mon.forEach(m => { if (m && !m.faceDown) m.atk += card.val; });
+      G.lastLog = `${G.p1.name} activated ${card.name}: all face-up monsters gained +${card.val} ATK!`;
+    } else if (card.eff === "heal") {
+      G.p1.lp += card.val;
+      G.lastLog = `${G.p1.name} activated ${card.name}: gained +${card.val} LP!`;
+    } else if (card.eff === "burn") {
+      G.p2.lp = Math.max(0, G.p2.lp - card.val);
+      G.lastLog = `${G.p1.name} activated ${card.name}: dealt ${card.val} damage to ${G.p2.name}!`;
+    } else if (card.eff === "draw") {
+      if (G.p1.deck.length) {
+        G.p1.hand.push(G.p1.deck.pop());
+        G.lastLog = `${G.p1.name} activated ${card.name}: drew 1 card!`;
+      } else {
+        G.lastLog = `${G.p1.name} activated ${card.name}, but the deck is empty.`;
+      }
+    } else if (card.eff === "pop") {
+      const targetIdx = G.p2.mon.findIndex(Boolean);
+      if (targetIdx !== -1) {
+        const dead = G.p2.mon[targetIdx];
+        sendToGY("p2", dead);
+        G.p2.mon[targetIdx] = null;
+        G.lastLog = `${G.p1.name} activated ${card.name}: destroyed ${dead.name}!`;
+      }
+    }
+
+    if (G.p2.lp <= 0) { G.over = true; modal("Victory!", "You won the duel!"); }
     sync(); renderDuel();
   }
 
@@ -970,27 +1052,63 @@
     const trapIdx = G.p2.st.findIndex(t => t && t.type === "trap");
     if (trapIdx !== -1) {
       const tr = G.p2.st[trapIdx];
-      G.p2.st[trapIdx] = null; G.p2.gy++;
-      if (tr.eff === "negate_burn") { G.p1.lp = Math.max(0, G.p1.lp - tr.val); }
-      else if (tr.eff === "negate_heal") { G.p2.lp += tr.val; }
-      else if (tr.eff === "destroy_atk") { G.p1.mon[atkIdx] = null; G.p1.gy++; }
-      else if (tr.eff === "reflect") { G.p1.lp = Math.max(0, G.p1.lp - atkC.atk); }
-      $("duel-status").textContent = `${oppName}'s Trap "${tr.name}" triggered!`;
+      sendToGY("p2", tr);
+      G.p2.st[trapIdx] = null;
+      if (tr.eff === "negate_burn") {
+        G.p1.lp = Math.max(0, G.p1.lp - tr.val);
+        G.lastLog = `${G.p2.name}'s Trap "${tr.name}" negated ${atkC.name}'s attack and dealt ${tr.val} damage!`;
+      } else if (tr.eff === "negate_heal") {
+        G.p2.lp += tr.val;
+        G.lastLog = `${G.p2.name}'s Trap "${tr.name}" negated ${atkC.name}'s attack and healed ${tr.val} LP!`;
+      } else if (tr.eff === "destroy_atk") {
+        sendToGY("p1", atkC);
+        G.p1.mon[atkIdx] = null;
+        G.lastLog = `${G.p2.name}'s Trap "${tr.name}" destroyed ${atkC.name}!`;
+      } else if (tr.eff === "reflect") {
+        G.p1.lp = Math.max(0, G.p1.lp - atkC.atk);
+        G.lastLog = `${G.p2.name}'s Trap "${tr.name}" reflected ${atkC.atk} damage back to ${G.p1.name}!`;
+      }
+      modal("Trap Triggered!", G.lastLog);
     } else if (defIdx === -1) {
       G.p2.lp = Math.max(0, G.p2.lp - atkC.atk);
-      $("duel-status").textContent = `${atkC.name} attacks directly for ${atkC.atk}!`;
+      G.lastLog = `${atkC.name} attacked directly for ${atkC.atk} damage!`;
     } else {
       const defC = G.p2.mon[defIdx];
+      const wasSet = defC.faceDown;
       defC.faceDown = false;
       if (defC.pos === "def") {
-        if (atkC.atk > defC.def) { G.p2.mon[defIdx] = null; G.p2.gy++; }
-        else if (defC.def > atkC.atk) { G.p1.lp = Math.max(0, G.p1.lp - (defC.def - atkC.atk)); }
+        if (atkC.atk > defC.def) {
+          sendToGY("p2", defC);
+          G.p2.mon[defIdx] = null;
+          G.lastLog = `${atkC.name} (${atkC.atk} ATK) destroyed ${wasSet ? "face-down " : ""}${defC.name} (${defC.def} DEF)!`;
+        } else if (defC.def > atkC.atk) {
+          const diff = defC.def - atkC.atk;
+          G.p1.lp = Math.max(0, G.p1.lp - diff);
+          G.lastLog = `${defC.name} (${defC.def} DEF) blocked ${atkC.name} (${atkC.atk} ATK)! ${G.p1.name} took ${diff} damage.`;
+        } else {
+          G.lastLog = `${atkC.name} (${atkC.atk} ATK) tied ${defC.name} (${defC.def} DEF). No monster destroyed.`;
+        }
       } else {
-        if (atkC.atk > defC.atk) { G.p2.mon[defIdx] = null; G.p2.gy++; G.p2.lp = Math.max(0, G.p2.lp - (atkC.atk - defC.atk)); }
-        else if (defC.atk > atkC.atk) { G.p1.mon[atkIdx] = null; G.p1.gy++; G.p1.lp = Math.max(0, G.p1.lp - (defC.atk - atkC.atk)); }
-        else { G.p1.mon[atkIdx] = null; G.p1.gy++; G.p2.mon[defIdx] = null; G.p2.gy++; }
+        if (atkC.atk > defC.atk) {
+          const diff = atkC.atk - defC.atk;
+          sendToGY("p2", defC);
+          G.p2.mon[defIdx] = null;
+          G.p2.lp = Math.max(0, G.p2.lp - diff);
+          G.lastLog = `${atkC.name} destroyed ${defC.name} and dealt ${diff} damage!`;
+        } else if (defC.atk > atkC.atk) {
+          const diff = defC.atk - atkC.atk;
+          sendToGY("p1", atkC);
+          G.p1.mon[atkIdx] = null;
+          G.p1.lp = Math.max(0, G.p1.lp - diff);
+          G.lastLog = `${defC.name} beat ${atkC.name} and dealt ${diff} damage to ${G.p1.name}!`;
+        } else {
+          sendToGY("p1", atkC); G.p1.mon[atkIdx] = null;
+          sendToGY("p2", defC); G.p2.mon[defIdx] = null;
+          G.lastLog = `${atkC.name} and ${defC.name} destroyed each other!`;
+        }
       }
     }
+
     if (G.p2.lp <= 0) { G.over = true; modal("Victory!", "You won the duel!"); }
     else if (G.p1.lp <= 0) { G.over = true; modal("Defeat", `${oppName} won the duel.`); }
     sync(); renderDuel();
@@ -1003,10 +1121,13 @@
     $("p2-name").textContent = G.p2.name;
     $("p1-lp").textContent = `${G.p1.lp} LP`;
     $("p2-lp").textContent = `${G.p2.lp} LP`;
-    $("p1-meta").textContent = `Hand ${G.p1.hand.length} • Deck ${G.p1.deck.length} • GY ${G.p1.gy}`;
-    $("p2-meta").textContent = `Hand ${G.p2.hand.length} • Deck ${G.p2.deck.length} • GY ${G.p2.gy}`;
+    $("p1-meta").textContent = `Hand ${G.p1.hand.length} • Deck ${G.p1.deck.length}`;
+    $("p2-meta").textContent = `Hand ${G.p2.hand.length} • Deck ${G.p2.deck.length}`;
+    $("btn-p1-gy").textContent = `GY (${G.p1.gy.length})`;
+    $("btn-p2-gy").textContent = `GY (${G.p2.gy.length})`;
     $("d-turn").textContent = G.turn;
     $("d-phase").textContent = G.phase;
+    $("duel-status").textContent = G.lastLog || "";
     $("p1-bar").classList.toggle("active-turn", mine);
     $("p2-bar").classList.toggle("active-turn", !mine);
 
@@ -1020,7 +1141,10 @@
       arr.forEach((c, i) => {
         const z = document.createElement("div");
         const hi = mine && G.phase === "Battle" && side === "p2" && isMon && selAtk !== null;
-        const isSel = side === "p1" && isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i));
+        const isSel = side === "p1" && (
+          (isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) ||
+          (!isMon && selFieldST === i)
+        );
         z.className = "zone" + (c && c.pos === "def" ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
         if (!c) {
           z.textContent = isMon ? "MON" : "S/T";
@@ -1029,20 +1153,23 @@
         } else {
           z.innerHTML = `<div class="c-tile c-${c.type}">
             <div><strong>${c.name}${c.faceDown ? " (SET)" : ""}</strong></div>
-            <div>${c.type === "monster" ? `${c.pos.toUpperCase()} ${c.atk}/${c.def}` : c.type.toUpperCase()}</div>
+            <div>${c.type === "monster" ? `${c.pos.toUpperCase()} ${c.atk}/${c.def}${c.attacked ? " • ATKED" : ""}` : c.type.toUpperCase()}</div>
           </div>`;
         }
         z.onclick = () => {
           if (G.over) return;
           if (mine && G.phase === "Battle" && isMon) {
             if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) {
-              selAtk = i; renderDuel(); return;
+              selAtk = i; selHand = null; selField = null; selFieldST = null;
+              G.lastLog = `Selected ${c.name} to attack. Tap an opponent monster${G.p2.mon.some(Boolean) ? "" : " or hit Direct Attack!"}.`;
+              renderDuel(); return;
             }
             if (side === "p2" && selAtk !== null) {
               resolveAttack(selAtk, c ? i : -1); return;
             }
           }
-          if (side === "p1" && isMon && c) { selHand = null; selField = i; renderDuel(); return; }
+          if (side === "p1" && isMon && c) { selHand = null; selFieldST = null; selField = i; renderDuel(); return; }
+          if (side === "p1" && !isMon && c) { selHand = null; selField = null; selFieldST = i; renderDuel(); return; }
           if (c && (!c.faceDown || side === "p1")) {
             modal(c.name, `${c.type.toUpperCase()}${c.lv ? ` • Lv ${c.lv} ${c.cardClass}` : ""}\n${c.type === "monster" ? `ATK ${c.atk} / DEF ${c.def}\n` : ""}${c.desc}`);
           }
@@ -1061,11 +1188,13 @@
       div.className = `c-tile c-${c.type}` + (selHand === i ? " selected" : "");
       div.innerHTML = `<div><strong>${c.name}</strong><br>${c.type === "monster" ? `Lv${c.lv} ${c.cardClass}` : c.type.toUpperCase()}</div>
         <div style="font-weight:900;color:#ffe69e">${c.type === "monster" ? `${c.atk}/${c.def}` : "VIEW"}</div>`;
-      div.onclick = () => { selField = null; selHand = selHand === i ? null : i; renderDuel(); };
+      div.onclick = () => { selField = null; selFieldST = null; selHand = selHand === i ? null : i; renderDuel(); };
       hr.appendChild(div);
     });
 
     const acts = $("my-actions"); acts.innerHTML = "";
+
+    // Selected monster on field
     if (selField !== null && G.p1.mon[selField]) {
       const c = G.p1.mon[selField];
       const bv = document.createElement("button"); bv.textContent = "View";
@@ -1074,14 +1203,32 @@
       if (mine && G.phase !== "Battle" && !G.over) {
         const bp = document.createElement("button");
         bp.textContent = c.faceDown ? "Flip Summon (ATK)" : (c.pos === "atk" ? "Switch to DEF" : "Switch to ATK");
-        bp.disabled = c.switchedTurn === G.turn;
+        const cantSwitch = c.switchedTurn === G.turn || c.summonedTurn === G.turn || c.attacked;
+        bp.disabled = cantSwitch;
         bp.onclick = () => {
-          c.faceDown = false; c.pos = c.pos === "atk" ? "def" : "atk"; c.switchedTurn = G.turn;
+          c.faceDown = false;
+          c.pos = c.pos === "atk" ? "def" : "atk";
+          c.switchedTurn = G.turn;
+          G.lastLog = `${G.p1.name} switched ${c.name} to ${c.pos.toUpperCase()}.`;
           selField = null; sync(); renderDuel();
         };
         acts.append(bp);
       }
-    } else if (selHand !== null && G.p1.hand[selHand]) {
+    }
+    // Selected Spell/Trap on field
+    else if (selFieldST !== null && G.p1.st[selFieldST]) {
+      const c = G.p1.st[selFieldST], idx = selFieldST;
+      const bv = document.createElement("button"); bv.textContent = "View";
+      bv.onclick = () => modal(c.name, `${c.type.toUpperCase()}\n${c.desc}`);
+      acts.append(bv);
+      if (mine && G.phase !== "Battle" && !G.over && c.type === "spell") {
+        const ba = document.createElement("button"); ba.className = "ok"; ba.textContent = "Activate Spell";
+        ba.onclick = () => activateSpellCard(c, false, idx);
+        acts.append(ba);
+      }
+    }
+    // Selected card in hand
+    else if (selHand !== null && G.p1.hand[selHand]) {
       const c = G.p1.hand[selHand], i = selHand;
       const canAct = mine && G.phase !== "Battle" && !G.over;
       const bv = document.createElement("button"); bv.textContent = "View";
@@ -1102,20 +1249,17 @@
       } else if (c.type === "spell") {
         const b1 = document.createElement("button"); b1.className = "ok"; b1.textContent = "Activate Spell";
         b1.disabled = !canAct;
-        b1.onclick = () => {
-          G.p1.hand.splice(i, 1); G.p1.gy++; selHand = null;
-          if (c.eff === "atk_all") G.p1.mon.forEach(m => { if (m) m.atk += c.val; });
-          else if (c.eff === "heal") G.p1.lp += c.val;
-          else if (c.eff === "burn") G.p2.lp = Math.max(0, G.p2.lp - c.val);
-          else if (c.eff === "draw" && G.p1.deck.length) G.p1.hand.push(G.p1.deck.pop());
-          else if (c.eff === "pop") {
-            const idx = G.p2.mon.findIndex(Boolean);
-            if (idx !== -1) { G.p2.mon[idx] = null; G.p2.gy++; }
-          }
-          if (G.p2.lp <= 0) { G.over = true; modal("Victory!", "You won the duel!"); }
+        b1.onclick = () => activateSpellCard(c, true, i);
+        const b2 = document.createElement("button"); b2.textContent = "Set Spell";
+        b2.disabled = !canAct;
+        b2.onclick = () => {
+          const s = G.p1.st.findIndex(x => !x);
+          if (s === -1) return modal("Full", "All 5 Spell/Trap zones are full.");
+          G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c;
+          G.lastLog = `${G.p1.name} set a card face-down.`;
           sync(); renderDuel();
         };
-        acts.append(b1);
+        acts.append(b1, b2);
       } else {
         const b1 = document.createElement("button"); b1.className = "primary"; b1.textContent = "Set Trap";
         b1.disabled = !canAct;
@@ -1123,6 +1267,7 @@
           const s = G.p1.st.findIndex(x => !x);
           if (s === -1) return modal("Full", "All 5 Spell/Trap zones are full.");
           G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c;
+          G.lastLog = `${G.p1.name} set a card face-down.`;
           sync(); renderDuel();
         };
         acts.append(b1);
@@ -1137,15 +1282,25 @@
     }
   }
 
-  $("btn-battle").onclick = () => { if (!G || G.active !== "p1" || G.turn === 1) return; G.phase = "Battle"; selHand = null; selField = null; sync(); renderDuel(); };
-  $("btn-main2").onclick = () => { if (!G || G.active !== "p1" || G.phase !== "Battle") return; G.phase = "Main 2"; selAtk = null; sync(); renderDuel(); };
+  $("btn-battle").onclick = () => {
+    if (!G || G.active !== "p1" || G.turn === 1) return;
+    G.phase = "Battle"; selHand = null; selField = null; selFieldST = null;
+    G.lastLog = `${G.p1.name} entered Battle Phase! Tap an ATK monster to attack.`;
+    sync(); renderDuel();
+  };
+  $("btn-main2").onclick = () => {
+    if (!G || G.active !== "p1" || G.phase !== "Battle") return;
+    G.phase = "Main 2"; selAtk = null;
+    G.lastLog = `${G.p1.name} entered Main Phase 2.`;
+    sync(); renderDuel();
+  };
   $("btn-end").onclick = () => {
     if (!G || G.active !== "p1" || G.over) return;
-    selHand = null; selField = null; selAtk = null;
+    selHand = null; selField = null; selFieldST = null; selAtk = null;
     G.turn++; G.active = "p2"; G.phase = "Main 1"; G.summonUsed = false;
     G.p2.mon.forEach(m => { if (m) m.attacked = false; });
     if (G.p2.deck.length) G.p2.hand.push(G.p2.deck.pop());
-    $("duel-status").textContent = `Waiting for ${oppName}'s turn...`;
+    G.lastLog = `${G.p2.name}'s turn!`;
     sync(); renderDuel();
   };
   $("btn-leave").onclick = () => {
