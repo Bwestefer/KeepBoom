@@ -52,6 +52,19 @@
   .menu-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
   .menu-btns button { padding: 14px; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
 
+  /* 3-SERVER LOBBY */
+  .srv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .srv-btn {
+    padding: 12px 8px; text-align: center; background: var(--panel2); border: 2px solid var(--line);
+    border-radius: 10px; font-size: 0.9rem;
+  }
+  .srv-btn.active-srv { border-color: var(--gold); background: #3b2919; color: #fff1cc; }
+  .player-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; min-height: 70px; }
+  .player-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px;
+  }
+
   /* DECK BUILDER */
   .db-grid { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: stretch; }
   @media (min-width: 960px) { .db-grid { grid-template-columns: 200px 1fr 250px 260px; } }
@@ -92,7 +105,7 @@
     flex: 1;
   }
 
-  /* 2P LOBBY / DECK DECIDER / RPS */
+  /* DECK DECIDER / RPS */
   .center-card { max-width: 620px; margin: 18px auto; }
   .deck-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 10px 0; }
   .deck-opt {
@@ -155,21 +168,32 @@
     </div>
   </section>
 
-  <!-- 2P CODE LOBBY -->
+  <!-- 3-SERVER LOBBY -->
   <section id="s-lobby" class="screen">
     <div class="panel center-card">
-      <button class="back-menu">← Menu</button>
-      <h2 style="margin-top:10px;">2P Room Code</h2>
-      <p class="muted">Host hits <strong>Create Room (Host)</strong> to auto-generate a code. Player 2 types that same code on their device and hits <strong>Join Room</strong>.</p>
+      <div class="row between">
+        <button class="back-menu">← Menu</button>
+        <span class="pill" id="srv-pill">NOT CONNECTED</span>
+      </div>
+      <h2 style="margin-top:10px;">Pick a Server</h2>
+      <p class="muted">Enter your name and tap the same server as your opponent. You'll see everyone in the room and can challenge anyone to a duel.</p>
+
       <div class="row" style="margin:10px 0;">
-        <input id="p-name" placeholder="Your Name" value="Duelist" style="flex:1 1 160px;" />
-        <input id="room-code" placeholder="Enter Room Code (to Join)" style="flex:1 1 180px; text-transform:uppercase;" />
+        <input id="p-name" placeholder="Your Duelist Name" value="Duelist" style="flex:1 1 200px;" />
       </div>
-      <div class="row">
-        <button class="primary" id="btn-create">Create Room (Host)</button>
-        <button id="btn-join">Join Room</button>
+
+      <div class="srv-grid">
+        <button class="srv-btn" data-srv="0"><strong>Server 1</strong><br><span class="muted">EMQX</span></button>
+        <button class="srv-btn" data-srv="1"><strong>Server 2</strong><br><span class="muted">HiveMQ</span></button>
+        <button class="srv-btn" data-srv="2"><strong>Server 3</strong><br><span class="muted">Mosquitto</span></button>
       </div>
-      <div class="status-line" id="lobby-status" style="margin-top:12px;">Click Create Room to generate a code, or enter one to join.</div>
+
+      <div class="status-line" id="lobby-status" style="margin-top:10px;">Pick Server 1, 2, or 3 to join the lobby.</div>
+
+      <h3 style="margin-top:12px;">Players in Lobby</h3>
+      <div class="player-list" id="lobby-players">
+        <div class="muted">Join a server to see other players here.</div>
+      </div>
     </div>
   </section>
 
@@ -178,7 +202,7 @@
     <div class="panel center-card">
       <div class="row between">
         <h2 style="margin:0;">Choose Your Deck</h2>
-        <span class="pill" id="pick-room-pill">ROOM</span>
+        <span class="pill" id="pick-room-pill">MATCH</span>
       </div>
       <div class="status-line" id="pick-status" style="margin-top:8px;">Select a 40–60 card deck and confirm.</div>
       <div class="deck-pick-grid" id="pick-grid"></div>
@@ -261,7 +285,7 @@
     <div class="duel-wrap">
       <div class="row between" style="margin-bottom:6px;">
         <div class="row">
-          <span class="pill" id="duel-room-pill">ROOM</span>
+          <span class="pill" id="duel-room-pill">DUEL</span>
           <span class="muted">Turn <strong id="d-turn" style="color:var(--gold);">1</strong> • <strong id="d-phase" style="color:var(--gold);">Main 1</strong></span>
         </div>
         <div class="row">
@@ -330,7 +354,6 @@
     ];
     const monNouns = ["Squire", "Knight", "Lancer", "Drake", "Golem", "Warden"];
 
-    // 120 Monsters (20 prefixes x 6 classes)
     let mId = 1;
     for (let p = 0; p < 20; p++) {
       for (let c = 0; c < 6; c++) {
@@ -355,7 +378,6 @@
       }
     }
 
-    // 45 Spells
     const spellDefs = [
       ["atk_all", 300, "Boost all your monsters' ATK by +300."],
       ["atk_all", 500, "Boost all your monsters' ATK by +500."],
@@ -390,7 +412,6 @@
       });
     }
 
-    // 35 Traps
     const trapDefs = [
       ["negate_burn", 500, "When attacked: negate attack & deal 500 damage."],
       ["negate_heal", 600, "When attacked: negate attack & gain 600 LP."],
@@ -418,7 +439,6 @@
         eff, val, desc: txt
       });
     }
-
     return cards;
   }
 
@@ -449,11 +469,12 @@
     if (id === "s-db") renderDB();
     if (id === "s-pick") renderPicker();
   }
-  function modal(title, body, extraEl = null) {
+  function modal(title, body, extraEl = null, showOk = true) {
     $("m-title").textContent = title;
     $("m-body").textContent = body;
     const ex = $("m-extra"); ex.innerHTML = "";
     if (extraEl) ex.appendChild(extraEl);
+    $("m-ok").style.display = showOk ? "inline-block" : "none";
     $("modal").classList.add("open");
   }
   $("m-ok").onclick = () => $("modal").classList.remove("open");
@@ -544,43 +565,50 @@
     modal("Saved", `Saved "${d.name}" (${d.cards.length} cards).`);
   };
 
-  // ---------------- NETWORKING (MQTT: EMQX FIRST + 4s TIMEOUT FALLBACK) ----------------
-  const MQTT_BROKERS = [
-    "wss://broker.emqx.io:8084/mqtt",
-    "wss://broker.hivemq.com:8884/mqtt"
+  // ---------------- 3-SERVER LOBBY (MQTT) ----------------
+  const SERVERS = [
+    { name: "Server 1 (EMQX)",      url: "wss://broker.emqx.io:8084/mqtt" },
+    { name: "Server 2 (HiveMQ)",    url: "wss://broker.hivemq.com:8884/mqtt" },
+    { name: "Server 3 (Mosquitto)", url: "wss://test.mosquitto.org:8081/mqtt" }
   ];
-  let brokerIdx = 0;
-  let mqttClient = null, role = "host", roomCode = "", myName = "Duelist", oppName = "Opponent";
+  let currentSrv = -1;
+  let mqttClient = null;
   let myClientId = "kb_" + Math.random().toString(36).slice(2, 10);
-  let roomTopic = "";
-  let joinPingTimer = null;
-  let connectTimeoutTimer = null;
+  let myName = "Duelist";
+  let oppName = "Opponent";
+  let oppId = null;
+  let role = "host";
+  let activeMatchId = "";
+  let lobbyTopic = "";
+  let matchTopic = "";
+  let presenceTimer = null;
+  let pruneTimer = null;
+  let lobbyPeers = {}; // id -> { name, seen, inMatch }
 
-  function genCode() {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let out = "";
-    for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
-    return out;
+  function stopTimers() {
+    if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+    if (pruneTimer) { clearInterval(pruneTimer); pruneTimer = null; }
   }
 
-  function stopJoinPing() {
-    if (joinPingTimer) { clearInterval(joinPingTimer); joinPingTimer = null; }
-  }
-  function stopConnectTimeout() {
-    if (connectTimeoutTimer) { clearTimeout(connectTimeoutTimer); connectTimeoutTimer = null; }
-  }
-
-  function teardown() {
-    stopJoinPing();
-    stopConnectTimeout();
+  function disconnectAll() {
+    stopTimers();
     try { if (mqttClient) mqttClient.end(true); } catch (_) {}
     mqttClient = null;
-    roomTopic = "";
+    lobbyPeers = {};
+    matchTopic = "";
+    activeMatchId = "";
+    oppId = null;
+    renderLobbyPlayers();
+  }
+
+  function pubLobby(msg) {
+    if (!mqttClient || !mqttClient.connected || !lobbyTopic) return;
+    mqttClient.publish(lobbyTopic, JSON.stringify({ from: myClientId, name: myName, msg }));
   }
 
   function send(msg) {
-    if (!mqttClient || !mqttClient.connected || !roomTopic) return;
-    mqttClient.publish(roomTopic, JSON.stringify({ from: myClientId, msg }));
+    if (!mqttClient || !mqttClient.connected || !matchTopic) return;
+    mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg }));
   }
 
   function mirror(state) {
@@ -596,127 +624,187 @@
   }
   function sync() { send({ type: "state", G: mirror(G) }); }
 
-  function handleMsg(msg) {
+  function renderLobbyPlayers() {
+    const el = $("lobby-players");
+    el.innerHTML = "";
+    const ids = Object.keys(lobbyPeers);
+    if (!ids.length) {
+      el.innerHTML = `<div class="muted">${currentSrv === -1 ? "Join a server to see other players here." : "Waiting for another player to join this server..."}</div>`;
+      return;
+    }
+    ids.forEach(id => {
+      const p = lobbyPeers[id];
+      const row = document.createElement("div");
+      row.className = "player-row";
+      const info = document.createElement("div");
+      info.innerHTML = `<strong>${p.name}</strong> <span class="pill">${p.inMatch ? "IN DUEL" : "ONLINE"}</span>`;
+      const btn = document.createElement("button");
+      btn.className = "primary";
+      btn.textContent = p.inMatch ? "Busy" : "Challenge";
+      btn.disabled = !!p.inMatch;
+      btn.onclick = () => {
+        const mId = "m_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        pubLobby({ type: "challenge", to: id, matchId: mId });
+        $("lobby-status").textContent = `Sent duel request to ${p.name}... waiting for them to accept.`;
+      };
+      row.append(info, btn);
+      el.appendChild(row);
+    });
+  }
+
+  function enterMatch(newMatchId, isHost, opponentId, opponentName) {
+    activeMatchId = newMatchId;
+    role = isHost ? "host" : "guest";
+    oppId = opponentId;
+    oppName = opponentName || "Opponent";
+    myDeckOk = oppDeckOk = false;
+    myRps = oppRps = null;
+    matchTopic = `keepboom200/match/${newMatchId}`;
+    mqttClient.subscribe(matchTopic, () => {
+      pubLobby({ type: "presence", inMatch: true });
+      $("modal").classList.remove("open");
+      show("s-pick");
+    });
+  }
+
+  function handleLobbyMsg(from, name, msg) {
     if (!msg || !msg.type) return;
-    if (msg.type === "join_hello" && role === "host") {
-      oppName = msg.name || "Player 2";
-      send({ type: "host_welcome", name: myName });
-      show("s-pick");
-    } else if (msg.type === "host_welcome" && role === "guest") {
-      stopJoinPing();
-      oppName = msg.name || "Host";
-      show("s-pick");
-    } else if (msg.type === "deck_confirm") {
+    if (msg.type === "presence") {
+      lobbyPeers[from] = { name: name || "Duelist", seen: Date.now(), inMatch: !!msg.inMatch };
+      renderLobbyPlayers();
+    } else if (msg.type === "challenge" && msg.to === myClientId && !activeMatchId) {
+      const wrap = document.createElement("div");
+      wrap.className = "row";
+      wrap.style.justifyContent = "center";
+      const acc = document.createElement("button");
+      acc.className = "ok";
+      acc.textContent = "Accept Duel";
+      acc.onclick = () => {
+        pubLobby({ type: "challenge_accept", to: from, matchId: msg.matchId });
+        enterMatch(msg.matchId, false, from, name);
+      };
+      const dec = document.createElement("button");
+      dec.className = "primary";
+      dec.textContent = "Decline";
+      dec.onclick = () => {
+        pubLobby({ type: "challenge_decline", to: from });
+        $("modal").classList.remove("open");
+      };
+      wrap.append(acc, dec);
+      modal("Duel Challenge!", `${name || "A player"} wants to duel you!`, wrap, false);
+    } else if (msg.type === "challenge_accept" && msg.to === myClientId && !activeMatchId) {
+      enterMatch(msg.matchId, true, from, name);
+    } else if (msg.type === "challenge_decline" && msg.to === myClientId) {
+      $("lobby-status").textContent = `${name || "Player"} declined your duel request.`;
+    }
+  }
+
+  function handleMatchMsg(msg) {
+    if (!msg || !msg.type) return;
+    if (msg.type === "deck_confirm") {
       oppDeckOk = true; oppDeckIdx = msg.deckIdx || 0;
       renderPicker();
       if (myDeckOk && oppDeckOk) goToRPS();
     } else if (msg.type === "rps_throw") {
       oppRps = msg.throw;
       checkRpsResult();
-    } else if (msg.type === "rps_reset") {
-      myRps = null; oppRps = null;
-      $("rps-choose-area").style.display = "none";
-      $("rps-throw-area").style.display = "grid";
-      $("rps-status").textContent = "Tie! Throw again!";
     } else if (msg.type === "start_match") {
       initDuel(msg.firstIsHost, msg.hostName, msg.guestName, msg.hostDeckIdx, msg.guestDeckIdx);
     } else if (msg.type === "state" && msg.G) {
       G = msg.G;
       selHand = null; selField = null; selAtk = null;
       renderDuel();
+    } else if (msg.type === "opponent_left") {
+      modal("Opponent Left", `${oppName} left the duel.`);
+      returnToLobby();
     }
   }
 
-  function connectRoom(code, isHost) {
-    teardown();
-    role = isHost ? "host" : "guest";
-    roomCode = code;
-    roomTopic = "keepboom200/room/" + code;
-    myName = $("p-name").value.trim() || (isHost ? "Host" : "Player 2");
-    myDeckOk = oppDeckOk = false; myRps = oppRps = null;
+  function returnToLobby() {
+    if (mqttClient && matchTopic) {
+      try { mqttClient.unsubscribe(matchTopic); } catch (_) {}
+    }
+    matchTopic = "";
+    activeMatchId = "";
+    oppId = null;
+    G = null;
+    if (mqttClient && mqttClient.connected) pubLobby({ type: "presence", inMatch: false });
+    show("s-lobby");
+  }
+
+  function connectServer(idx) {
+    disconnectAll();
+    currentSrv = idx;
+    const srv = SERVERS[idx];
+    myName = $("p-name").value.trim() || "Duelist";
+    lobbyTopic = `keepboom200/lobby/s${idx + 1}`;
+
+    document.querySelectorAll(".srv-btn").forEach((b, i) => b.classList.toggle("active-srv", i === idx));
+    $("srv-pill").textContent = "CONNECTING...";
+    $("lobby-status").textContent = `Connecting to ${srv.name}...`;
 
     if (typeof mqtt === "undefined") {
-      $("lobby-status").textContent = "ERROR: mqtt.min.js did not load. Check internet / open in Chrome or Safari.";
+      $("srv-pill").textContent = "ERROR";
+      $("lobby-status").textContent = "mqtt.min.js did not load. Check internet and open in Chrome or Safari.";
       return;
     }
 
-    const url = MQTT_BROKERS[brokerIdx % MQTT_BROKERS.length];
-    $("lobby-status").textContent = isHost
-      ? `Opening room "${code}" on server ${brokerIdx + 1}...`
-      : `Joining room "${code}" on server ${brokerIdx + 1}...`;
-
-    let switched = false;
-    const tryNextBroker = (reason) => {
-      if (switched) return;
-      switched = true;
-      teardown();
-      if (brokerIdx < MQTT_BROKERS.length - 1) {
-        brokerIdx++;
-        connectRoom(code, isHost);
-      } else {
-        brokerIdx = 0;
-        $("lobby-status").textContent = `FAILED: ${reason || "Could not connect to server"}. Open in Chrome/Safari with internet.`;
-      }
-    };
-
-    connectTimeoutTimer = setTimeout(() => {
-      tryNextBroker("Connection timed out");
-    }, 4000);
-
-    mqttClient = mqtt.connect(url, {
+    mqttClient = mqtt.connect(srv.url, {
       clientId: myClientId + "_" + Math.floor(Math.random() * 9999),
       clean: true,
-      connectTimeout: 4000,
+      connectTimeout: 6000,
       reconnectPeriod: 0
     });
 
     mqttClient.on("connect", () => {
-      stopConnectTimeout();
-      mqttClient.subscribe(roomTopic, err => {
+      mqttClient.subscribe(lobbyTopic, err => {
         if (err) {
-          $("lobby-status").textContent = "ERROR: Subscribing to room failed.";
+          $("srv-pill").textContent = "ERROR";
+          $("lobby-status").textContent = `Could not join ${srv.name} lobby.`;
           return;
         }
-        if (isHost) {
-          $("lobby-status").textContent = `Room "${code}" is OPEN! Have Player 2 enter "${code}" and hit Join Room.`;
-        } else {
-          $("lobby-status").textContent = `Connected to server! Pinging host in "${code}"...`;
-          send({ type: "join_hello", name: myName });
-          joinPingTimer = setInterval(() => {
-            send({ type: "join_hello", name: myName });
-          }, 2000);
-        }
+        $("srv-pill").textContent = `SERVER ${idx + 1} ONLINE`;
+        $("lobby-status").textContent = `Connected to ${srv.name}! You'll see anyone else on Server ${idx + 1} below.`;
+        pubLobby({ type: "presence", inMatch: false });
+        presenceTimer = setInterval(() => {
+          pubLobby({ type: "presence", inMatch: !!activeMatchId });
+        }, 2000);
+        pruneTimer = setInterval(() => {
+          const now = Date.now();
+          let changed = false;
+          Object.keys(lobbyPeers).forEach(id => {
+            if (now - lobbyPeers[id].seen > 7000) { delete lobbyPeers[id]; changed = true; }
+          });
+          if (changed) renderLobbyPlayers();
+        }, 3000);
       });
     });
 
     mqttClient.on("message", (topic, payload) => {
-      if (topic !== roomTopic) return;
       let data;
       try { data = JSON.parse(payload.toString()); } catch (_) { return; }
       if (!data || data.from === myClientId) return;
-      handleMsg(data.msg);
+      if (topic === lobbyTopic) handleLobbyMsg(data.from, data.name, data.msg);
+      else if (matchTopic && topic === matchTopic) handleMatchMsg(data.msg);
     });
 
     mqttClient.on("error", err => {
-      tryNextBroker(err && err.message ? err.message : "Network error");
+      $("srv-pill").textContent = "FAILED";
+      $("lobby-status").textContent = `${srv.name} failed (${err && err.message ? err.message : "blocked/timeout"}). Try another server button above.`;
+      stopTimers();
     });
   }
 
-  $("btn-create").onclick = () => {
-    const code = genCode();
-    $("room-code").value = code;
-    connectRoom(code, true);
-  };
-
-  $("btn-join").onclick = () => {
-    const code = $("room-code").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-    if (!code) return $("lobby-status").textContent = "Please enter the host's room code.";
-    connectRoom(code, false);
+  document.querySelectorAll(".srv-btn").forEach(btn => {
+    btn.onclick = () => connectServer(Number(btn.dataset.srv));
+  });
+  $("p-name").oninput = () => {
+    myName = $("p-name").value.trim() || "Duelist";
   };
 
   // ---------------- DECK DECIDER ----------------
   function renderPicker() {
-    $("pick-room-pill").textContent = `ROOM ${roomCode}`;
+    $("pick-room-pill").textContent = `VS ${oppName}`;
     $("pick-status").textContent = `You: ${myDeckOk ? "CONFIRMED" : "Picking"} • ${oppName}: ${oppDeckOk ? "CONFIRMED" : "Picking"}`;
     $("btn-confirm-deck").disabled = myDeckOk;
     const grid = $("pick-grid"); grid.innerHTML = "";
@@ -825,7 +913,7 @@
       p2: { name: isHost ? gName : hName, lp: 8000, deck: p2Deck, hand: p2Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: 0 }
     };
     selHand = null; selField = null; selAtk = null;
-    $("duel-room-pill").textContent = `ROOM ${roomCode}`;
+    $("duel-room-pill").textContent = `VS ${oppName}`;
     show("s-duel");
     renderDuel();
   }
@@ -1060,12 +1148,21 @@
     $("duel-status").textContent = `Waiting for ${oppName}'s turn...`;
     sync(); renderDuel();
   };
-  $("btn-leave").onclick = () => { teardown(); G = null; show("s-menu"); };
+  $("btn-leave").onclick = () => {
+    send({ type: "opponent_left" });
+    returnToLobby();
+  };
 
   // Navigation
   $("go-2p").onclick = () => show("s-lobby");
   $("go-db").onclick = () => show("s-db");
-  document.querySelectorAll(".back-menu").forEach(b => b.onclick = () => show("s-menu"));
+  document.querySelectorAll(".back-menu").forEach(b => b.onclick = () => {
+    disconnectAll();
+    currentSrv = -1;
+    $("srv-pill").textContent = "NOT CONNECTED";
+    document.querySelectorAll(".srv-btn").forEach(x => x.classList.remove("active-srv"));
+    show("s-menu");
+  });
 })();
 </script>
 </body>
