@@ -214,24 +214,24 @@
     100% { opacity: 0; transform: translateY(-34px) scale(1); }
   }
 
-  /* EFFECT CALLOUT POPUP */
+  /* EFFECT CALLOUT POPUP (docked upper-left so board stays clear) */
   .fx-callout {
-    position: fixed; left: 50%; top: 22%; transform: translateX(-50%);
+    position: fixed; left: 18px; top: 88px;
     z-index: 125; pointer-events: none;
     background: rgba(16, 24, 34, 0.96); border: 2px solid var(--eff-blue);
-    color: #dff7ff; border-radius: 999px; padding: 10px 22px;
-    font-size: 1rem; font-weight: 900; letter-spacing: 0.5px;
-    box-shadow: 0 0 28px rgba(102, 217, 255, 0.75);
-    animation: fxPop 2.1s ease-out forwards;
+    color: #dff7ff; border-radius: 10px; padding: 9px 16px;
+    font-size: 0.92rem; font-weight: 900; letter-spacing: 0.4px;
+    box-shadow: 0 0 24px rgba(102, 217, 255, 0.65);
+    animation: fxSlide 2.0s ease-out forwards;
   }
-  @keyframes fxPop {
-    0%   { opacity: 0; transform: translateX(-50%) translateY(14px) scale(0.85); }
-    14%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.12); }
-    78%  { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1); }
-    100% { opacity: 0; transform: translateX(-50%) translateY(-20px) scale(0.95); }
+  @keyframes fxSlide {
+    0%   { opacity: 0; transform: translateX(-28px); }
+    14%  { opacity: 1; transform: translateX(0); }
+    80%  { opacity: 1; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(-18px); }
   }
 
-  /* BATTLE CLASH BEAM + POP RING */
+  /* BATTLE CLASH BEAM */
   .clash-beam {
     position: fixed; left: 50%; top: 48%; width: 260px; height: 12px;
     transform: translate(-50%, -50%) rotate(-12deg) scaleX(0);
@@ -332,31 +332,30 @@
     background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; width: 100%;
   }
 
-  /* PHASE / TURN POPUP BANNER */
+  /* SIDE-DOCKED PHASE / TURN BANNER (never blocks center board) */
   .banner-overlay {
-    pointer-events: none; position: fixed; inset: 0; z-index: 120;
-    display: flex; align-items: center; justify-content: center; opacity: 0;
+    pointer-events: none; position: fixed; right: 18px; top: 76px; z-index: 120;
+    display: flex; justify-content: flex-end; opacity: 0;
   }
-  .banner-overlay.show { animation: bannerPop 1.85s ease-out forwards; }
+  .banner-overlay.show { animation: sideBannerPop 1.6s ease-out forwards; }
   .banner-box {
-    background: linear-gradient(90deg, transparent, rgba(20,12,8,0.95) 18%, rgba(20,12,8,0.95) 82%, transparent);
-    border-top: 3px solid var(--gold); border-bottom: 3px solid var(--gold);
-    width: 100%; padding: 20px 16px; text-align: center;
-    box-shadow: 0 0 42px rgba(0,0,0,0.9);
+    background: linear-gradient(135deg, rgba(28,18,12,0.97), rgba(15,10,7,0.97));
+    border: 2px solid var(--gold); border-left: 6px solid var(--gold);
+    border-radius: 10px; padding: 12px 18px; text-align: right; min-width: 220px; max-width: 340px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.85);
   }
   .banner-title {
-    font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 900; letter-spacing: 3px;
-    color: var(--gold); text-transform: uppercase; text-shadow: 0 2px 12px rgba(0,0,0,0.95);
+    font-size: clamp(1.1rem, 2.4vw, 1.55rem); font-weight: 900; letter-spacing: 2px;
+    color: var(--gold); text-transform: uppercase;
   }
   .banner-sub {
-    font-size: 1rem; font-weight: 700; color: #f6ede0; margin-top: 4px; letter-spacing: 1px;
+    font-size: 0.82rem; font-weight: 700; color: #f6ede0; margin-top: 2px; letter-spacing: 0.5px;
   }
-  @keyframes bannerPop {
-    0%   { opacity: 0; transform: scale(0.84); }
-    16%  { opacity: 1; transform: scale(1.06); }
-    28%  { opacity: 1; transform: scale(1); }
-    80%  { opacity: 1; transform: scale(1); }
-    100% { opacity: 0; transform: scale(1.08); }
+  @keyframes sideBannerPop {
+    0%   { opacity: 0; transform: translateX(48px); }
+    16%  { opacity: 1; transform: translateX(0); }
+    82%  { opacity: 1; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(36px); }
   }
 
   .modal-bg {
@@ -432,7 +431,7 @@
         </div>
         <div class="guide-card">
           <h3>FLIP Effects</h3>
-          <p>FLIP effects trigger when revealed by an attack or effect unless negated, and cards like <strong>Trap-Jaw Roach</strong> let you pick your target.</p>
+          <p>FLIP effects trigger when revealed by an attack or effect unless negated, and <strong>Trap-Jaw Roach</strong> always lets you choose your target.</p>
         </div>
       </div>
       <div id="gtab-strat" class="guide-body" style="display:none;">
@@ -654,7 +653,7 @@
 
 </div>
 
-<!-- TURN / PHASE BANNER -->
+<!-- SIDE-DOCKED TURN / PHASE BANNER -->
 <div id="phase-banner" class="banner-overlay">
   <div class="banner-box">
     <div class="banner-title" id="pb-title">TURN 1</div>
@@ -702,16 +701,23 @@
     if (id === "s-solo") renderSoloSetup();
   }
 
-  let bannerTimer = null;
-  function showPhaseBanner(title, sub) {
+  let bannerTimer = null, bannerLock = false;
+  function showPhaseBanner(title, sub, onComplete) {
     const ov = $("phase-banner");
     $("pb-title").textContent = title;
     $("pb-sub").textContent = sub || "";
     ov.classList.remove("show");
     void ov.offsetWidth;
     ov.classList.add("show");
+    bannerLock = true;
+    if (typeof renderDuel === "function" && G) renderDuel();
     if (bannerTimer) clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(() => ov.classList.remove("show"), 1850);
+    bannerTimer = setTimeout(() => {
+      ov.classList.remove("show");
+      bannerLock = false;
+      if (typeof renderDuel === "function" && G) renderDuel();
+      if (onComplete) onComplete();
+    }, 1550);
   }
 
   function showFXCallout(text) {
@@ -720,7 +726,7 @@
     el.className = "fx-callout";
     el.textContent = text;
     document.body.appendChild(el);
-    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 2100);
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 2000);
   }
 
   function showClashBeam(kind) {
@@ -755,7 +761,6 @@
     };
   });
 
-  // ---------------- FULL 275-CARD POOL ----------------
   const M = (id, name, cardClass, lv, atk, def, desc, isEffect = true) => ({ id, name, type: "monster", cardClass, lv, atk, def, desc, isEffect });
   const F = (id, name, cardClass, lv, atk, def, desc) => ({ id, name, type: "fusion", cardClass, lv, atk, def, desc, isEffect: true });
   const S = (id, name, subtype, eff, val, desc, targetClass = "all") => ({ id, name, type: "spell", subtype, cardClass: subtype + " Spell", lv: 0, atk: 0, def: 0, eff, val, desc, targetClass });
@@ -1401,7 +1406,7 @@
   let presenceTimer = null, pruneTimer = null, lobbyPeers = {};
 
   function stopTimers() { if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; } if (pruneTimer) { clearInterval(pruneTimer); pruneTimer = null; } }
-  function disconnectAll() { stopTimers(); try { if (mqttClient) mqttClient.end(true); } catch (_) {} mqttClient = null; lobbyPeers = {}; matchTopic = ""; activeMatchId = ""; oppId = null; waitingForTrap = false; pendingFlipPause = false; renderLobbyPlayers(); }
+  function disconnectAll() { stopTimers(); try { if (mqttClient) mqttClient.end(true); } catch (_) {} mqttClient = null; lobbyPeers = {}; matchTopic = ""; activeMatchId = ""; oppId = null; waitingForTrap = false; pendingFlipPause = false; bannerLock = false; renderLobbyPlayers(); }
   function pubLobby(msg) { if (isSolo || !mqttClient || !mqttClient.connected || !lobbyTopic) return; mqttClient.publish(lobbyTopic, JSON.stringify({ from: myClientId, name: myName, msg })); }
   function send(msg) { if (isSolo || !mqttClient || !mqttClient.connected || !matchTopic) return; mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg })); }
   function mirror(state) { return { turn: state.turn, active: state.active === "p1" ? "p2" : "p1", phase: state.phase, summonUsed: state.summonUsed, over: state.over, lastLog: state.lastLog, log: state.log || [], p1: state.p2, p2: state.p1 }; }
@@ -1545,8 +1550,9 @@
     };
     prevLP = { p1: 8000, p2: 8000 }; selHand = selField = selFieldST = selAtk = null; waitingForTrap = false; pendingFlipPause = false;
     $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
-    showPhaseBanner("TURN 1", myTurnFirst ? "YOUR TURN • MAIN PHASE 1" : (oppName.toUpperCase() + "'S TURN • MAIN PHASE 1"));
-    if (isSolo && !myTurnFirst) scheduleAITurn();
+    showPhaseBanner("TURN 1", myTurnFirst ? "YOUR TURN • MAIN PHASE 1" : (oppName.toUpperCase() + "'S TURN • MAIN PHASE 1"), () => {
+      if (isSolo && G && !G.over && G.active === "p2") scheduleAITurn();
+    });
   }
 
   function sendToGY(side, card) { if (card) ensureGY(side).push(Object.assign({}, card)); }
@@ -1615,8 +1621,8 @@
       const sts = G[opp].st.map((s, i) => (s && s.faceDown) ? { s, i } : null).filter(Boolean);
       showFXCallout("FLIP: Trap-Jaw Roach");
       if (!mons.length && !sts.length) { addLog("Trap-Jaw Roach FLIP: no valid target.", actor); if (onDone) onDone(false); return false; }
-      const canChooseManually = side === "p1" || (options.source === "attack" && side === "p1");
-      if (canChooseManually) {
+      // Let you choose manually whenever your Trap-Jaw Roach flips (or in Solo when resolving your m65)
+      if (side === "p1") {
         pendingFlipPause = true;
         const wrap = document.createElement("div"); wrap.className = "gy-list";
         mons.forEach(t => wrap.appendChild(makePickRow("Destroy Fable: " + t.m.name, t.m, opp, "Destroy", "primary", () => {
@@ -1689,55 +1695,54 @@
   }
 
   function resolveBattlePair(atkSide, atkIdx, defSide, defIdx, anims) {
-    const defSideName = defSide, atkSideName = atkSide;
-    const atkC = G[atkSideName].mon[atkIdx];
-    const defC = G[defSideName].mon[defIdx];
+    const atkC = G[atkSide].mon[atkIdx];
+    const defC = G[defSide].mon[defIdx];
     if (!atkC || !defC) return;
-    const atkStats = getLiveStats(atkSideName, atkC);
-    const defStats = getLiveStats(defSideName, defC);
+    const atkStats = getLiveStats(atkSide, atkC);
+    const defStats = getLiveStats(defSide, defC);
 
     if (defC.pos === "def") {
       if (atkStats.atk > defStats.def) {
-        cleanupEquips(defSideName, defC.uid); sendToGY(defSideName, defC); G[defSideName].mon[defIdx] = null;
+        cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null;
         showFXCallout("DEF BROKEN: " + defC.name + " DESTROYED");
-        addLog(atkC.name + " destroyed " + defC.name + " in FACE UP DEF (0 LP dmg)!", G[atkSideName].name);
+        addLog(atkC.name + " destroyed " + defC.name + " in FACE UP DEF (0 LP dmg)!", G[atkSide].name);
       } else if (atkStats.atk < defStats.def) {
         const diff = defStats.def - atkStats.atk;
-        G[atkSideName].lp = Math.max(0, G[atkSideName].lp - diff);
+        G[atkSide].lp = Math.max(0, G[atkSide].lp - diff);
         showFXCallout("WALL HELD: -" + diff + " LP");
-        addLog(defC.name + " held in FACE UP DEF (" + atkC.name + " survives; -" + diff + " LP to " + G[atkSideName].name + ").", G[defSideName].name);
+        addLog(defC.name + " held in FACE UP DEF (" + atkC.name + " survives; -" + diff + " LP to " + G[atkSide].name + ").", G[defSide].name);
       } else {
         showFXCallout("STALEMATE (ATK = DEF)");
-        addLog("ATK = DEF (" + atkStats.atk + "): nothing happens!", G[atkSideName].name);
+        addLog("ATK = DEF (" + atkStats.atk + "): nothing happens!", G[atkSide].name);
       }
     } else {
       if (atkStats.atk > defStats.atk) {
         const diff = atkStats.atk - defStats.atk;
-        cleanupEquips(defSideName, defC.uid); sendToGY(defSideName, defC); G[defSideName].mon[defIdx] = null;
-        G[defSideName].lp = Math.max(0, G[defSideName].lp - diff);
+        cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null;
+        G[defSide].lp = Math.max(0, G[defSide].lp - diff);
         triggerAnim("hit", defC.uid); if (anims) anims.push({ kind: "hit", uid: defC.uid });
         showFXCallout(atkC.name + " WINS (-" + diff + " LP)");
-        addLog(atkC.name + " (" + atkStats.atk + ") destroyed " + defC.name + " (" + defStats.atk + ") (-" + diff + " LP)!", G[atkSideName].name);
+        addLog(atkC.name + " (" + atkStats.atk + ") destroyed " + defC.name + " (" + defStats.atk + ") (-" + diff + " LP)!", G[atkSide].name);
       } else if (atkStats.atk < defStats.atk) {
         const diff = defStats.atk - atkStats.atk;
-        cleanupEquips(atkSideName, atkC.uid); sendToGY(atkSideName, atkC); G[atkSideName].mon[atkIdx] = null;
-        G[atkSideName].lp = Math.max(0, G[atkSideName].lp - diff);
+        cleanupEquips(atkSide, atkC.uid); sendToGY(atkSide, atkC); G[atkSide].mon[atkIdx] = null;
+        G[atkSide].lp = Math.max(0, G[atkSide].lp - diff);
         triggerAnim("hit", atkC.uid); if (anims) anims.push({ kind: "hit", uid: atkC.uid });
         showFXCallout(defC.name + " WINS (-" + diff + " LP)");
-        addLog(atkC.name + " (" + atkStats.atk + ") lost to " + defC.name + " (" + defStats.atk + ") — attacker destroyed (-" + diff + " LP)!", G[atkSideName].name);
+        addLog(atkC.name + " (" + atkStats.atk + ") lost to " + defC.name + " (" + defStats.atk + ") — attacker destroyed (-" + diff + " LP)!", G[atkSide].name);
       } else {
-        cleanupEquips(atkSideName, atkC.uid); sendToGY(atkSideName, atkC); G[atkSideName].mon[atkIdx] = null;
-        cleanupEquips(defSideName, defC.uid); sendToGY(defSideName, defC); G[defSideName].mon[defIdx] = null;
+        cleanupEquips(atkSide, atkC.uid); sendToGY(atkSide, atkC); G[atkSide].mon[atkIdx] = null;
+        cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null;
         triggerAnim("hit", atkC.uid); triggerAnim("hit", defC.uid);
         if (anims) { anims.push({ kind: "hit", uid: atkC.uid }, { kind: "hit", uid: defC.uid }); }
         showFXCallout("DOUBLE KO • 0 LP DMG");
-        addLog("ATK = DEF (" + atkStats.atk + "): both " + atkC.name + " and " + defC.name + " were destroyed (0 LP dmg)!", G[atkSideName].name);
+        addLog("ATK = DEF (" + atkStats.atk + "): both " + atkC.name + " and " + defC.name + " were destroyed (0 LP dmg)!", G[atkSide].name);
       }
     }
   }
 
   function summonMonster(card, handIdx, faceDown, tribSlots) {
-    if (!G || G.active !== "p1" || G.phase === "Battle" || G.summonUsed) return;
+    if (!G || G.active !== "p1" || G.phase === "Battle" || G.summonUsed || bannerLock) return;
     if (card.id === "m42") return modal("Special Summon Only", "Solar-Eclipse Paragon must be Special Summoned by banishing 1 Arcane + 1 Undead from GY.");
     (tribSlots || []).forEach(s => { const dead = G.p1.mon[s]; if (dead) { cleanupEquips("p1", dead.uid); sendToGY("p1", dead); } G.p1.mon[s] = null; });
     const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "All 5 Fable Zones are full.");
@@ -1952,7 +1957,7 @@
   }
 
   function declareAttack(atkIdx, defIdx) {
-    if (waitingForTrap || pendingFlipPause) return;
+    if (waitingForTrap || pendingFlipPause || bannerLock) return;
     const atkC = G.p1.mon[atkIdx]; if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked) return;
     const liveAtk = getLiveStats("p1", atkC).atk;
     if (isSolo) { finalizeAttack(atkIdx, defIdx, chooseCPUTrap("attack", liveAtk)); return; }
@@ -2008,9 +2013,11 @@
     const anims = [];
     if (G.p2.deck.length) { const dr = G.p2.deck.pop(); G.p2.hand.push(dr); anims.push({ kind: "draw", uid: dr.uid }); }
     addLog("Draw Phase • drew a card.", G.p2.name);
-    showPhaseBanner("TURN " + G.turn, G.p2.name.toUpperCase() + " • DRAW & MAIN PHASE 1");
-    sync({ title: "TURN " + G.turn, sub: "YOUR TURN • DRAW & MAIN PHASE 1" }, anims); renderDuel();
-    if (isSolo && !G.over) scheduleAITurn();
+    sync({ title: "TURN " + G.turn, sub: "YOUR TURN • DRAW & MAIN PHASE 1" }, anims);
+    renderDuel();
+    showPhaseBanner("TURN " + G.turn, G.p2.name.toUpperCase() + " • DRAW & MAIN PHASE 1", () => {
+      if (isSolo && G && !G.over) scheduleAITurn();
+    });
   }
 
   function openDiscardModal() {
@@ -2036,10 +2043,10 @@
     return false;
   }
 
-  function scheduleAITurn() { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAIMain, 1200); }
+  function scheduleAITurn() { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAIMain, 850); }
 
   function runAIMain() {
-    if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause) return;
+    if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause || bannerLock) return;
     const cpu = G.p2, opp = G.p1, freeMon = cpu.mon.findIndex(x => !x);
     if (!G.summonUsed && freeMon !== -1) {
       const lv4 = cpu.hand.map((c, i) => ({ c, i })).filter(x => x.c.type === "monster" && tribReq(x.c) <= 0);
@@ -2056,19 +2063,21 @@
       else if (c.type === "spell" && c.eff === "burn" && soloDiff !== "easy") { cpu.hand.splice(i, 1); sendToGY("p2", c); opp.lp = Math.max(0, opp.lp - c.val); showClashBeam("fx"); showFXCallout("-" + c.val + " LP"); addLog("activated " + c.name + " (-" + c.val + " LP)!", cpu.name); if (checkSoloEnd()) { renderDuel(); return; } }
     }
     renderDuel();
-    aiTimer = setTimeout(G.turn > 1 ? runAIBattle : endAITurn, 1150);
+    aiTimer = setTimeout(G.turn > 1 ? runAIBattle : endAITurn, 900);
   }
 
   function runAIBattle() {
     if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause) return;
-    G.phase = "Battle"; showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p2.name.toUpperCase());
-    addLog("entered Battle Phase.", G.p2.name); renderDuel(); aiTimer = setTimeout(stepAIAttack, 1150);
+    G.phase = "Battle"; addLog("entered Battle Phase.", G.p2.name); renderDuel();
+    showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p2.name.toUpperCase(), () => {
+      if (isSolo && G && !G.over && G.active === "p2" && !pendingFlipPause) aiTimer = setTimeout(stepAIAttack, 500);
+    });
   }
 
   function stepAIAttack() {
-    if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause) return;
+    if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause || bannerLock) return;
     const cpu = G.p2, opp = G.p1, atkIdx = cpu.mon.findIndex(m => m && !m.faceDown && m.pos === "atk" && !m.attacked);
-    if (atkIdx === -1) { aiTimer = setTimeout(endAITurn, 950); return; }
+    if (atkIdx === -1) { aiTimer = setTimeout(endAITurn, 700); return; }
     const atkC = cpu.mon[atkIdx], atkVal = getLiveStats("p2", atkC).atk;
     const oppMons = opp.mon.map((m, i) => m ? { m, i } : null).filter(Boolean);
     const defIdx = oppMons.length ? oppMons[0].i : -1;
@@ -2084,11 +2093,11 @@
 
   function resolveAIAttack(atkIdx, defIdx, playerTrapIdx) {
     if (!G || G.over) return;
-    const atkC = G.p2.mon[atkIdx]; if (!atkC) { aiTimer = setTimeout(stepAIAttack, 900); return; }
+    const atkC = G.p2.mon[atkIdx]; if (!atkC) { aiTimer = setTimeout(stepAIAttack, 700); return; }
     const atkVal = getLiveStats("p2", atkC).atk; atkC.attacked = true; triggerAnim("atk", atkC.uid); showClashBeam("atk");
     const afterAttack = () => {
       renderDuel();
-      if (!checkSoloEnd() && !pendingFlipPause) aiTimer = setTimeout(stepAIAttack, 1350);
+      if (!checkSoloEnd() && !pendingFlipPause) aiTimer = setTimeout(stepAIAttack, 1250);
     };
     if (playerTrapIdx >= 0 && G.p1.st[playerTrapIdx]) {
       const tr = G.p1.st[playerTrapIdx]; sendToGY("p1", tr); G.p1.st[playerTrapIdx] = null; showFXCallout("TRAP: " + tr.name);
@@ -2124,7 +2133,8 @@
     G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false;
     G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; } });
     if (G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); }
-    addLog("Draw Phase • drew a card.", G.p1.name); showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1"); renderDuel();
+    addLog("Draw Phase • drew a card.", G.p1.name); renderDuel();
+    showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1");
   }
 
   function renderDuel() {
@@ -2145,7 +2155,7 @@
     const lbl = document.createElement("span"); lbl.className = "muted"; lbl.style.marginRight = "6px"; lbl.textContent = G.p2.name + "'s Hand (" + count + "):"; oppHandEl.appendChild(lbl);
     for (let i = 0; i < count; i++) { const b = document.createElement("div"); b.className = "opp-card-back"; oppHandEl.appendChild(b); }
 
-    const locked = G.over || waitingForTrap || pendingFlipPause;
+    const locked = G.over || waitingForTrap || pendingFlipPause || bannerLock;
     $("btn-battle").disabled = !mine || G.turn === 1 || G.phase === "Battle" || locked;
     $("btn-main2").disabled = !mine || G.phase !== "Battle" || locked;
     $("btn-end").disabled = !mine || locked;
@@ -2249,9 +2259,9 @@
     }
   }
 
-  $("btn-battle").onclick = () => { if (!G || G.active !== "p1" || G.turn === 1 || waitingForTrap || pendingFlipPause) return; G.phase = "Battle"; selHand = selField = selFieldST = null; addLog("entered Battle Phase.", G.p1.name); showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p1.name.toUpperCase()); sync({ title: "BATTLE PHASE", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel(); };
-  $("btn-main2").onclick = () => { if (!G || G.active !== "p1" || G.phase !== "Battle" || waitingForTrap || pendingFlipPause) return; G.phase = "Main 2"; selAtk = null; addLog("entered Main Phase 2.", G.p1.name); showPhaseBanner("MAIN PHASE 2", "TURN " + G.turn + " • " + G.p1.name.toUpperCase()); sync({ title: "MAIN PHASE 2", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel(); };
-  $("btn-end").onclick = () => { if (!G || G.active !== "p1" || G.over || waitingForTrap || pendingFlipPause) return; if (G.p1.hand.length > 6) { openDiscardModal(); return; } finishEndTurn(); };
+  $("btn-battle").onclick = () => { if (!G || G.active !== "p1" || G.turn === 1 || waitingForTrap || pendingFlipPause || bannerLock) return; G.phase = "Battle"; selHand = selField = selFieldST = null; addLog("entered Battle Phase.", G.p1.name); sync({ title: "BATTLE PHASE", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel(); showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p1.name.toUpperCase()); };
+  $("btn-main2").onclick = () => { if (!G || G.active !== "p1" || G.phase !== "Battle" || waitingForTrap || pendingFlipPause || bannerLock) return; G.phase = "Main 2"; selAtk = null; addLog("entered Main Phase 2.", G.p1.name); sync({ title: "MAIN PHASE 2", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel(); showPhaseBanner("MAIN PHASE 2", "TURN " + G.turn + " • " + G.p1.name.toUpperCase()); };
+  $("btn-end").onclick = () => { if (!G || G.active !== "p1" || G.over || waitingForTrap || pendingFlipPause || bannerLock) return; if (G.p1.hand.length > 6) { openDiscardModal(); return; } finishEndTurn(); };
   $("btn-surrender").onclick = () => {
     if (!G) return;
     const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
