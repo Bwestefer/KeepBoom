@@ -146,6 +146,13 @@
   .boosted { color: #7ef2b0; font-weight: 900; }
   .hand-bar { display: flex; gap: 6px; overflow-x: auto; min-height: 98px; padding: 6px 2px; }
   .hand-bar .c-tile { min-width: 112px; max-width: 112px; height: 92px; }
+  .c-tile.just-drawn {
+    animation: drawSlide 0.65s ease-out;
+  }
+  @keyframes drawSlide {
+    0%   { opacity: 0; transform: translateX(48px) translateY(-28px) scale(0.8); }
+    100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
+  }
   .status-line {
     background: #140e0b; border: 1px solid var(--line); border-radius: 8px;
     padding: 7px 10px; font-size: 0.85rem; color: var(--gold); margin-bottom: 6px;
@@ -345,7 +352,6 @@
         <div class="lp-val" id="p2-lp">8000 LP</div>
       </div>
 
-      <!-- Visual Opponent Hand -->
       <div class="opp-hand-bar" id="p2-hand-visual"></div>
 
       <div class="board-half">
@@ -469,7 +475,6 @@
       }
     }
 
-    // Spells: Normal, Continuous, Equip, and S/T destruction
     const spellDefs = [
       ["atk_all",   300, "Continuous", "Continuous Spell: While face-up, all your face-up monsters gain +300 ATK."],
       ["atk_all",   500, "Continuous", "Continuous Spell: While face-up, all your face-up monsters gain +500 ATK."],
@@ -558,6 +563,7 @@
   let myRps = null, oppRps = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
   let waitingForTrap = false;
+  let lastDrawnUid = null;
 
   function ensureGY(side) {
     if (!G || !G[side]) return [];
@@ -565,7 +571,6 @@
     return G[side].gy;
   }
 
-  // Live stat recalculation from base stats + active face-up Continuous/Equip Spells
   function getLiveStats(side, m) {
     if (!m || !G || !G[side]) return { atk: 0, def: 0, atkBonus: 0, defBonus: 0 };
     let atkBonus = 0;
@@ -586,7 +591,6 @@
     };
   }
 
-  // Destroy any Equip Spells attached to a monster that just left the field
   function cleanupEquips(side, deadMonUid) {
     if (!deadMonUid || !G || !G[side]) return;
     G[side].st.forEach((s, idx) => {
@@ -780,8 +784,8 @@
       p2: state.p1
     };
   }
-  function sync(extraBanner) {
-    send({ type: "state", G: mirror(G), banner: extraBanner || null });
+  function sync(extraBanner, drawnUid) {
+    send({ type: "state", G: mirror(G), banner: extraBanner || null, drawnUid: drawnUid || null });
   }
 
   function renderLobbyPlayers() {
@@ -910,10 +914,14 @@
       ensureGY("p1");
       ensureGY("p2");
       selHand = null; selField = null; selFieldST = null; selAtk = null;
+      lastDrawnUid = msg.drawnUid || null;
       if (msg.banner && msg.banner.title) {
         showPhaseBanner(msg.banner.title, msg.banner.sub);
       }
       renderDuel();
+      if (lastDrawnUid) {
+        setTimeout(() => { lastDrawnUid = null; }, 750);
+      }
     } else if (msg.type === "opponent_left") {
       modal("Opponent Left", oppName + " left the duel.");
       returnToLobby();
@@ -1118,7 +1126,7 @@
       p1: { name: isHost ? hName : gName, lp: 8000, deck: p1Deck, hand: p1Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [] },
       p2: { name: isHost ? gName : hName, lp: 8000, deck: p2Deck, hand: p2Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [] }
     };
-    selHand = null; selField = null; selFieldST = null; selAtk = null; waitingForTrap = false;
+    selHand = null; selField = null; selFieldST = null; selAtk = null; waitingForTrap = false; lastDrawnUid = null;
     $("duel-room-pill").textContent = "VS " + oppName;
     show("s-duel");
     renderDuel();
@@ -1181,7 +1189,6 @@
   }
 
   function activateSpellCard(card, fromHand, idx) {
-    // Continuous Spell stays face-up in S/T zone and boosts all face-up monsters
     if (card.eff === "atk_all") {
       placeOrActivateSpell(card, fromHand, idx, null);
       G.lastLog = G.p1.name + " activated Continuous Spell " + card.name + " (+" + card.val + " ATK to all face-up monsters)!";
@@ -1189,7 +1196,6 @@
       return;
     }
 
-    // Equip Spell asks you to pick 1 face-up monster on your field
     if (card.eff === "equip_atk" || card.eff === "equip_def") {
       const targets = G.p1.mon.map((m, i) => (m && !m.faceDown) ? { m, i } : null).filter(Boolean);
       if (!targets.length) {
@@ -1214,7 +1220,6 @@
       return;
     }
 
-    // Destroy 1 opponent Spell/Trap card
     if (card.eff === "pop_st") {
       const targets = G.p2.st.map((s, i) => s ? { s, i } : null).filter(Boolean);
       if (!targets.length) {
@@ -1240,7 +1245,6 @@
       return;
     }
 
-    // Destroy 1 opponent monster
     if (card.eff === "pop") {
       const targets = G.p2.mon.map((m, i) => m ? { m, i } : null).filter(Boolean);
       if (!targets.length) {
@@ -1267,7 +1271,6 @@
       return;
     }
 
-    // Normal one-shot Spells
     placeOrActivateSpell(card, fromHand, idx, null);
     if (card.eff === "heal") {
       G.p1.lp += card.val;
@@ -1277,7 +1280,10 @@
       G.lastLog = G.p1.name + " activated " + card.name + ": dealt " + card.val + " damage to " + G.p2.name + "!";
     } else if (card.eff === "draw") {
       if (G.p1.deck.length) {
-        G.p1.hand.push(G.p1.deck.pop());
+        const drawn = G.p1.deck.pop();
+        G.p1.hand.push(drawn);
+        lastDrawnUid = drawn.uid;
+        setTimeout(() => { lastDrawnUid = null; }, 750);
         G.lastLog = G.p1.name + " activated " + card.name + ": drew 1 card!";
       } else {
         G.lastLog = G.p1.name + " activated " + card.name + ", but the deck is empty.";
@@ -1412,6 +1418,57 @@
     sync(); renderDuel();
   }
 
+  function finishEndTurn() {
+    selHand = null; selField = null; selFieldST = null; selAtk = null;
+    G.turn++;
+    G.active = "p2";
+    G.phase = "Main 1";
+    G.summonUsed = false;
+    G.p2.mon.forEach(m => { if (m) m.attacked = false; });
+    let drawnUid = null;
+    if (G.p2.deck.length) {
+      const drawn = G.p2.deck.pop();
+      G.p2.hand.push(drawn);
+      drawnUid = drawn.uid;
+    }
+    G.lastLog = G.p2.name + "'s Draw Phase • " + G.p2.name + " drew a card!";
+    showPhaseBanner("DRAW PHASE", "TURN " + G.turn + " • " + G.p2.name.toUpperCase() + "'S TURN");
+    sync({ title: "DRAW PHASE", sub: "TURN " + G.turn + " • YOU DREW A CARD!" }, drawnUid);
+    renderDuel();
+  }
+
+  function openDiscardModal() {
+    const need = G.p1.hand.length - 6;
+    if (need <= 0) { finishEndTurn(); return; }
+    const wrap = document.createElement("div");
+    wrap.className = "gy-list";
+    G.p1.hand.forEach((c, idx) => {
+      const row = document.createElement("div");
+      row.className = "deck-row";
+      const stats = c.type === "monster" ? ("Lv" + c.lv + " • " + c.atk + "/" + c.def) : (c.subtype || c.type).toUpperCase();
+      row.innerHTML = "<span><strong>" + c.name + "</strong></span><span class=\"muted\">" + stats + " • Discard</span>";
+      row.onclick = () => {
+        const discarded = G.p1.hand.splice(idx, 1)[0];
+        sendToGY("p1", discarded);
+        G.lastLog = G.p1.name + " discarded " + discarded.name + " to the Graveyard.";
+        renderDuel();
+        if (G.p1.hand.length > 6) {
+          openDiscardModal();
+        } else {
+          $("modal").classList.remove("open");
+          finishEndTurn();
+        }
+      };
+      wrap.appendChild(row);
+    });
+    modal(
+      "Hand Limit (Max 6 Cards)",
+      "You have " + G.p1.hand.length + " cards. Discard " + need + " more card" + (need === 1 ? "" : "s") + " to your Graveyard to end your turn:",
+      wrap,
+      false
+    );
+  }
+
   function renderDuel() {
     if (!G) return;
     const mine = G.active === "p1";
@@ -1516,7 +1573,8 @@
     const hr = $("my-hand"); hr.innerHTML = "";
     G.p1.hand.forEach((c, i) => {
       const div = document.createElement("div");
-      div.className = "c-tile c-" + c.type + (selHand === i ? " selected" : "");
+      const drawnCls = (lastDrawnUid && c.uid === lastDrawnUid) ? " just-drawn" : "";
+      div.className = "c-tile c-" + c.type + (selHand === i ? " selected" : "") + drawnCls;
       div.innerHTML = "<div><strong>" + c.name + "</strong><br>" + (c.type === "monster" ? ("Lv" + c.lv + " " + c.cardClass) : (c.subtype || c.type).toUpperCase()) + '</div><div style="font-weight:900;color:#ffe69e">' + (c.type === "monster" ? (c.atk + "/" + c.def) : "VIEW") + "</div>";
       div.onclick = () => { selField = null; selFieldST = null; selHand = selHand === i ? null : i; renderDuel(); };
       hr.appendChild(div);
@@ -1626,14 +1684,11 @@
   };
   $("btn-end").onclick = () => {
     if (!G || G.active !== "p1" || G.over || waitingForTrap) return;
-    selHand = null; selField = null; selFieldST = null; selAtk = null;
-    G.turn++; G.active = "p2"; G.phase = "Main 1"; G.summonUsed = false;
-    G.p2.mon.forEach(m => { if (m) m.attacked = false; });
-    if (G.p2.deck.length) G.p2.hand.push(G.p2.deck.pop());
-    G.lastLog = G.p2.name + "'s turn!";
-    showPhaseBanner("TURN " + G.turn, G.p2.name.toUpperCase() + "'S TURN • MAIN PHASE 1");
-    sync({ title: "TURN " + G.turn, sub: "YOUR TURN • MAIN PHASE 1" });
-    renderDuel();
+    if (G.p1.hand.length > 6) {
+      openDiscardModal();
+      return;
+    }
+    finishEndTurn();
   };
   $("btn-leave").onclick = () => {
     send({ type: "opponent_left" });
