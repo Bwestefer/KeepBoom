@@ -28,6 +28,7 @@
   button.small { padding: 5px 10px; font-size: 0.78rem; }
   button.gy-btn { background: #2b1d2e; border-color: #b78ce0; color: #f1e3ff; }
   button.ex-btn { background: #32184a; border-color: #c595f5; color: #f4e6ff; }
+  button.surr-btn { background: #4a1212; border-color: #ff6b6b; color: #ffd9d9; }
   button:disabled { opacity: 0.42; cursor: not-allowed; }
   input, select {
     background: #100b08; border: 1px solid var(--line); color: var(--text);
@@ -128,11 +129,29 @@
   /* DUEL BOARD */
   .duel-wrap { max-width: 980px; margin: 0 auto; }
   .lp-bar {
+    position: relative;
     display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     background: var(--panel); border: 2px solid var(--line); border-radius: 8px; padding: 6px 12px; margin-bottom: 6px;
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
   .lp-bar.active-turn { border-color: var(--gold); box-shadow: 0 0 12px rgba(240,192,90,0.4); }
-  .lp-val { font-size: 1.15rem; font-weight: 900; color: var(--gold); }
+  .lp-val { font-size: 1.15rem; font-weight: 900; color: var(--gold); transition: color 0.2s, transform 0.2s; }
+  .lp-val.lp-dmg { color: #ff5b5b; transform: scale(1.18); }
+  .lp-val.lp-heal { color: #5ef29d; transform: scale(1.18); }
+  .lp-delta {
+    position: absolute; right: 16px; top: -10px; z-index: 30;
+    font-size: 1.2rem; font-weight: 900; pointer-events: none;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.95);
+    animation: lpFloat 1.2s ease-out forwards;
+  }
+  .lp-delta.dmg { color: #ff5b5b; }
+  .lp-delta.heal { color: #5ef29d; }
+  @keyframes lpFloat {
+    0%   { opacity: 0; transform: translateY(8px) scale(0.8); }
+    18%  { opacity: 1; transform: translateY(-4px) scale(1.2); }
+    100% { opacity: 0; transform: translateY(-30px) scale(1); }
+  }
+
   .opp-hand-bar {
     display: flex; gap: 5px; justify-content: center; align-items: center; flex-wrap: wrap;
     min-height: 36px; margin-bottom: 6px; padding: 4px 8px;
@@ -160,7 +179,7 @@
   .hand-bar { display: flex; gap: 6px; overflow-x: auto; min-height: 98px; padding: 6px 2px; }
   .hand-bar .c-tile { min-width: 112px; max-width: 112px; height: 92px; }
 
-  /* CARD ANIMATIONS */
+  /* CARD & COMBAT ANIMATIONS */
   .c-tile.just-drawn { animation: drawSlide 0.65s ease-out; }
   @keyframes drawSlide {
     0%   { opacity: 0; transform: translateX(48px) translateY(-28px) scale(0.8); }
@@ -177,6 +196,25 @@
     0%   { transform: rotateY(90deg) scale(1.12); opacity: 0.5; }
     55%  { transform: rotateY(-12deg) scale(1.06); opacity: 1; }
     100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+  }
+  .c-tile.atk-lunge { animation: atkLunge 0.52s ease-in-out; }
+  @keyframes atkLunge {
+    0%   { transform: translateY(0) scale(1); }
+    35%  { transform: translateY(-14px) scale(1.14); box-shadow: 0 0 18px rgba(255,100,60,0.95); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  .hit-shake { animation: hitShake 0.45s ease-in-out; box-shadow: 0 0 18px rgba(255,60,60,0.85) !important; }
+  @keyframes hitShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .c-tile.fx-glow { animation: fxGlow 0.7s ease-in-out; }
+  @keyframes fxGlow {
+    0%, 100% { box-shadow: none; }
+    50% { box-shadow: 0 0 22px 6px rgba(240,192,90,0.95); transform: scale(1.08); }
   }
 
   .status-line {
@@ -425,7 +463,7 @@
           <button type="button" id="btn-battle" class="primary">Battle</button>
           <button type="button" id="btn-main2">Main 2</button>
           <button type="button" id="btn-end" class="primary">End Turn</button>
-          <button type="button" id="btn-leave">Quit</button>
+          <button type="button" id="btn-surrender" class="surr-btn">Surrender</button>
         </div>
       </div>
 
@@ -516,18 +554,18 @@
     bannerTimer = setTimeout(() => ov.classList.remove("show"), 1500);
   }
 
+  function returnToMainMenu() {
+    disconnectAll();
+    currentSrv = -1;
+    $("srv-pill").textContent = "NOT CONNECTED";
+    document.querySelectorAll(".srv-btn").forEach(x => x.classList.remove("active-srv"));
+    show("s-menu");
+  }
+
   $("go-2p").onclick = () => show("s-lobby");
   $("go-db").onclick = () => show("s-db");
   $("go-guide").onclick = () => show("s-guide");
-  document.querySelectorAll(".back-menu").forEach(b => {
-    b.onclick = () => {
-      disconnectAll();
-      currentSrv = -1;
-      $("srv-pill").textContent = "NOT CONNECTED";
-      document.querySelectorAll(".srv-btn").forEach(x => x.classList.remove("active-srv"));
-      show("s-menu");
-    };
-  });
+  document.querySelectorAll(".back-menu").forEach(b => { b.onclick = returnToMainMenu; });
 
   document.querySelectorAll("[data-gtab]").forEach(btn => {
     btn.onclick = () => {
@@ -785,7 +823,7 @@
     S("s60","Plot Armor","Normal","heal",0,"1 face-up Fusion cannot be destroyed until end of opp's next turn."),
     S("s61","Crossover Express","Normal","fusion",1,"Fusion Summon from hand/field and draw 1 card."),
 
-    // Traps (t1-t56) — with proper trigger types ("attack", "summon", "other")
+    // Traps (t1-t56)
     T("t1","Blast Wave","Normal","destroy_atk",0,"Limit 1. When attacked, destroy opp face-up monsters with 1500+ ATK; rest to DEF.","attack",0),
     T("t2","Backfire Turret","Normal","reflect",0,"Negate attack, deal half attacker's ATK, draw 1.","attack",0),
     T("t3","Parry Stance","Normal","negate_heal",600,"Negate attack and gain +600 LP.","attack",0),
@@ -880,13 +918,64 @@
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
   let myRps = null, oppRps = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
-  let waitingForTrap = false, lastDrawnUid = null, lastLaidUid = null, lastFlippedUid = null;
+  let waitingForTrap = false;
+  let lastDrawnUid = null, lastLaidUid = null, lastFlippedUid = null;
+  let lastAtkUid = null, lastHitUid = null, lastFxUid = null;
+  let prevLP = { p1: 8000, p2: 8000 };
+  let modalOnOk = null;
 
   function triggerAnim(kind, uid) {
     if (!uid) return;
     if (kind === "draw") { lastDrawnUid = uid; setTimeout(() => { if (lastDrawnUid === uid) lastDrawnUid = null; }, 750); }
     if (kind === "lay")  { lastLaidUid = uid;  setTimeout(() => { if (lastLaidUid === uid) lastLaidUid = null; }, 650); }
     if (kind === "flip") { lastFlippedUid = uid; setTimeout(() => { if (lastFlippedUid === uid) lastFlippedUid = null; }, 650); }
+    if (kind === "atk")  { lastAtkUid = uid; setTimeout(() => { if (lastAtkUid === uid) lastAtkUid = null; }, 600); }
+    if (kind === "hit")  { lastHitUid = uid; setTimeout(() => { if (lastHitUid === uid) lastHitUid = null; }, 550); }
+    if (kind === "fx")   { lastFxUid = uid;  setTimeout(() => { if (lastFxUid === uid) lastFxUid = null; }, 750); }
+  }
+
+  function animateLPChange(side, newLP) {
+    const oldLP = prevLP[side];
+    if (oldLP === undefined || oldLP === newLP) {
+      $(side + "-lp").textContent = newLP + " LP";
+      return;
+    }
+    const diff = newLP - oldLP;
+    prevLP[side] = newLP;
+
+    const valEl = $(side + "-lp");
+    const barEl = $(side + "-bar");
+    const isDmg = diff < 0;
+
+    // Floating delta badge
+    const delta = document.createElement("div");
+    delta.className = "lp-delta " + (isDmg ? "dmg" : "heal");
+    delta.textContent = (diff > 0 ? "+" : "") + diff;
+    barEl.appendChild(delta);
+    setTimeout(() => { if (delta.parentNode) delta.parentNode.removeChild(delta); }, 1250);
+
+    // Shake bar on damage & flash text
+    if (isDmg) {
+      barEl.classList.remove("hit-shake");
+      void barEl.offsetWidth;
+      barEl.classList.add("hit-shake");
+      setTimeout(() => barEl.classList.remove("hit-shake"), 500);
+    }
+    valEl.classList.remove("lp-dmg", "lp-heal");
+    void valEl.offsetWidth;
+    valEl.classList.add(isDmg ? "lp-dmg" : "lp-heal");
+    setTimeout(() => valEl.classList.remove("lp-dmg", "lp-heal"), 750);
+
+    // Smooth number roll
+    const start = performance.now();
+    const dur = 480;
+    function step(now) {
+      const t = Math.min(1, (now - start) / dur);
+      const cur = Math.round(oldLP + (newLP - oldLP) * t);
+      valEl.textContent = cur + " LP";
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
 
   function ensureGY(side) {
@@ -920,8 +1009,9 @@
     });
   }
 
-  function modal(title, body, extraEl, showOk) {
+  function modal(title, body, extraEl, showOk, onOk) {
     if (showOk === undefined) showOk = true;
+    modalOnOk = onOk || null;
     $("m-title").textContent = title;
     $("m-body").textContent = body;
     const ex = $("m-extra"); ex.innerHTML = "";
@@ -929,7 +1019,12 @@
     $("m-ok").style.display = showOk ? "inline-block" : "none";
     $("modal").classList.add("open");
   }
-  $("m-ok").onclick = () => $("modal").classList.remove("open");
+  $("m-ok").onclick = () => {
+    $("modal").classList.remove("open");
+    const cb = modalOnOk;
+    modalOnOk = null;
+    if (cb) cb();
+  };
 
   function openGY(side) {
     if (!G) return;
@@ -1090,8 +1185,8 @@
       lastLog: state.lastLog, p1: state.p2, p2: state.p1
     };
   }
-  function sync(extraBanner, animInfo) {
-    send({ type: "state", G: mirror(G), banner: extraBanner || null, anim: animInfo || null });
+  function sync(extraBanner, animList) {
+    send({ type: "state", G: mirror(G), banner: extraBanner || null, anims: animList || [] });
   }
 
   function renderLobbyPlayers() {
@@ -1154,7 +1249,6 @@
     } else if (msg.type === "start_match") {
       initDuel(msg.firstIsHost, msg.hostName, msg.guestName, msg.hostDeckIdx, msg.guestDeckIdx);
     } else if (msg.type === "trap_prompt" && G) {
-      // Only show traps that actually match the event trigger ("attack" vs "summon") and ATK requirement
       const validTraps = G.p1.st.map((c, i) => {
         if (!c || c.type !== "trap") return null;
         if (msg.eventType === "attack" && c.trigger !== "attack") return null;
@@ -1195,19 +1289,18 @@
     } else if (msg.type === "state" && msg.G) {
       G = msg.G; ensureGY("p1"); ensureGY("p2");
       selHand = selField = selFieldST = selAtk = null;
-      if (msg.anim) triggerAnim(msg.anim.kind, msg.anim.uid);
+      if (Array.isArray(msg.anims)) msg.anims.forEach(a => triggerAnim(a.kind, a.uid));
       if (msg.banner && msg.banner.title) showPhaseBanner(msg.banner.title, msg.banner.sub);
       renderDuel();
+      if (G.over) {
+        const won = G.p2.lp <= 0;
+        modal(won ? "Victory!" : "Defeat", won ? "You won the duel! Returning to Main Menu." : (oppName + " won the duel. Returning to Main Menu."), null, true, returnToMainMenu);
+      }
+    } else if (msg.type === "surrender") {
+      modal("Victory!", oppName + " surrendered! Returning to Main Menu.", null, true, returnToMainMenu);
     } else if (msg.type === "opponent_left") {
-      modal("Opponent Left", oppName + " left the duel."); returnToLobby();
+      modal("Opponent Left", oppName + " left the duel. Returning to Main Menu.", null, true, returnToMainMenu);
     }
-  }
-
-  function returnToLobby() {
-    if (mqttClient && matchTopic) { try { mqttClient.unsubscribe(matchTopic); } catch (_) {} }
-    matchTopic = ""; activeMatchId = ""; oppId = null; G = null; waitingForTrap = false;
-    if (mqttClient && mqttClient.connected) pubLobby({ type: "presence", inMatch: false });
-    show("s-lobby");
   }
 
   function connectServer(idx) {
@@ -1338,8 +1431,9 @@
       p1: { name: isHost ? hName : gName, lp: 8000, deck: p1Deck, hand: p1Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [] },
       p2: { name: isHost ? gName : hName, lp: 8000, deck: p2Deck, hand: p2Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [] }
     };
+    prevLP = { p1: 8000, p2: 8000 };
     selHand = selField = selFieldST = selAtk = null; waitingForTrap = false;
-    lastDrawnUid = lastLaidUid = lastFlippedUid = null;
+    lastDrawnUid = lastLaidUid = lastFlippedUid = lastAtkUid = lastHitUid = lastFxUid = null;
     $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
     showPhaseBanner("TURN 1", myTurnFirst ? "YOUR TURN • MAIN PHASE 1" : (oppName.toUpperCase() + "'S TURN • MAIN PHASE 1"));
   }
@@ -1361,9 +1455,8 @@
     G.p1.mon[slot] = card; G.summonUsed = true;
     G.lastLog = G.p1.name + " " + (faceDown ? "set a monster face-down in DEF." : ("summoned " + card.name + " in ATK."));
     triggerAnim("lay", card.uid);
-    sync(null, { kind: "lay", uid: card.uid }); renderDuel();
+    sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel();
 
-    // Check if opponent has a Summon-response Trap (e.g. Pitfall for 1500+ ATK)
     if (!faceDown && G.p2.st.some(t => t && t.type === "trap" && t.trigger === "summon" && (t.minAtk || 0) <= card.atk)) {
       waitingForTrap = true;
       send({ type: "trap_prompt", eventType: "summon", monIdx: slot, atkName: card.name, atkVal: card.atk });
@@ -1373,9 +1466,11 @@
 
   function finalizeSummonTrap(monIdx, chosenTrapIdx) {
     const mon = G.p1.mon[monIdx];
+    const anims = [];
     if (chosenTrapIdx >= 0 && G.p2.st[chosenTrapIdx] && G.p2.st[chosenTrapIdx].type === "trap") {
       const tr = G.p2.st[chosenTrapIdx]; sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null;
       if (tr.eff === "destroy_atk" && mon) {
+        triggerAnim("hit", mon.uid); anims.push({ kind: "hit", uid: mon.uid });
         cleanupEquips("p1", mon.uid); sendToGY("p1", mon); G.p1.mon[monIdx] = null;
         G.lastLog = G.p2.name + ' activated "' + tr.name + '": destroyed ' + mon.name + "!";
       } else if (tr.eff === "negate_burn") {
@@ -1384,7 +1479,7 @@
       }
       modal("Trap Activated!", G.lastLog, null, true);
     }
-    sync(); renderDuel();
+    sync(null, anims); renderDuel();
   }
 
   function placeOrActivateSpell(card, fromHand, idx, equippedUid) {
@@ -1416,10 +1511,10 @@
         placeOrActivateSpell(spellCard, fromHand, idx, null);
         const fObj = Object.assign({}, fc, { uid: Math.random().toString(36).slice(2, 9), faceDown: false, pos: "atk", attacked: false, summonedTurn: G.turn, switchedTurn: G.turn, equippedUid: null });
         G.p1.mon[slot] = fObj;
-        triggerAnim("lay", fObj.uid);
+        triggerAnim("lay", fObj.uid); triggerAnim("fx", fObj.uid);
         G.lastLog = G.p1.name + " activated " + spellCard.name + " and Fusion Summoned " + fc.name + "!";
         showPhaseBanner("FUSION SUMMON", fc.name.toUpperCase());
-        sync({ title: "FUSION SUMMON", sub: fc.name.toUpperCase() }, { kind: "lay", uid: fObj.uid });
+        sync({ title: "FUSION SUMMON", sub: fc.name.toUpperCase() }, [{ kind: "lay", uid: fObj.uid }, { kind: "fx", uid: fObj.uid }]);
         renderDuel();
       };
       wrap.appendChild(row);
@@ -1431,8 +1526,8 @@
     if (card.eff === "fusion") { openFusionSummon(card, fromHand, idx); return; }
     if (card.eff === "flip_down") {
       const targets = [];
-      G.p1.mon.forEach((m, i) => { if (m && !m.faceDown) targets.push({ side: "p1", m, i, label: "Your " + m.name }); });
-      G.p2.mon.forEach((m, i) => { if (m && !m.faceDown) targets.push({ side: "p2", m, i, label: "Opp " + m.name }); });
+      G.p1.mon.forEach((m, i) => { if (m && !m.faceDown) targets.push({ m, label: "Your " + m.name }); });
+      G.p2.mon.forEach((m, i) => { if (m && !m.faceDown) targets.push({ m, label: "Opp " + m.name }); });
       if (!targets.length) return modal("No Valid Target", "No face-up monsters on the field to flip face-down.");
       const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
       targets.forEach(t => {
@@ -1441,9 +1536,9 @@
           $("modal").classList.remove("open");
           placeOrActivateSpell(card, fromHand, idx, null);
           t.m.faceDown = true; t.m.pos = "def";
-          triggerAnim("flip", t.m.uid);
+          triggerAnim("flip", t.m.uid); triggerAnim("fx", t.m.uid);
           G.lastLog = G.p1.name + " activated " + card.name + ": flipped " + t.m.name + " face-down in DEF!";
-          sync(null, { kind: "flip", uid: t.m.uid }); renderDuel();
+          sync(null, [{ kind: "flip", uid: t.m.uid }, { kind: "fx", uid: t.m.uid }]); renderDuel();
         };
         wrap.appendChild(b);
       });
@@ -1452,7 +1547,8 @@
     if (card.eff === "atk_all" || card.eff === "def_all") {
       placeOrActivateSpell(card, fromHand, idx, null);
       G.lastLog = G.p1.name + " activated Continuous Spell " + card.name + "!";
-      sync(null, { kind: "lay", uid: card.uid }); renderDuel(); return;
+      triggerAnim("fx", card.uid);
+      sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: card.uid }]); renderDuel(); return;
     }
     if (card.eff === "equip_atk" || card.eff === "equip_def") {
       const targets = G.p1.mon.map((m, i) => (m && !m.faceDown) ? { m, i } : null).filter(Boolean);
@@ -1462,8 +1558,9 @@
         const b = document.createElement("button"); b.type = "button"; b.className = "ok"; b.textContent = m.name;
         b.onclick = () => {
           $("modal").classList.remove("open"); placeOrActivateSpell(card, fromHand, idx, m.uid);
+          triggerAnim("fx", m.uid);
           G.lastLog = G.p1.name + " equipped " + card.name + " to " + m.name + "!";
-          sync(null, { kind: "lay", uid: card.uid }); renderDuel();
+          sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: m.uid }]); renderDuel();
         };
         wrap.appendChild(b);
       });
@@ -1502,6 +1599,7 @@
       modal("Destroy Monster", "Choose an opponent monster to destroy:", wrap, true); return;
     }
     placeOrActivateSpell(card, fromHand, idx, null);
+    const anims = [];
     if (card.eff === "heal" && card.val) {
       G.p1.lp += card.val; G.lastLog = G.p1.name + " activated " + card.name + ": gained +" + card.val + " LP!";
     } else if (card.eff === "burn" && card.val) {
@@ -1509,15 +1607,18 @@
     } else if (card.eff === "draw") {
       for (let d = 0; d < (card.val || 1); d++) {
         if (G.p1.deck.length) {
-          const drawn = G.p1.deck.pop(); G.p1.hand.push(drawn); triggerAnim("draw", drawn.uid);
+          const drawn = G.p1.deck.pop(); G.p1.hand.push(drawn); triggerAnim("draw", drawn.uid); anims.push({ kind: "draw", uid: drawn.uid });
         }
       }
       G.lastLog = G.p1.name + " activated " + card.name + ": drew " + (card.val || 1) + " card(s)!";
     } else {
       G.lastLog = G.p1.name + " activated " + card.name + "!";
     }
-    if (G.p2.lp <= 0) { G.over = true; modal("Victory!", "You won the duel!"); }
-    sync(); renderDuel();
+    if (G.p2.lp <= 0) {
+      G.over = true;
+      modal("Victory!", "You won the duel! Returning to Main Menu.", null, true, returnToMainMenu);
+    }
+    sync(null, anims); renderDuel();
   }
 
   function openTributePicker(card, handIdx, faceDown, req) {
@@ -1547,7 +1648,6 @@
     const atkC = G.p1.mon[atkIdx];
     if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked) return;
     const liveAtk = getLiveStats("p1", atkC).atk;
-    // Only prompt opponent for Attack Traps that meet their ATK requirement
     if (G.p2.st.some(t => t && t.type === "trap" && t.trigger === "attack" && (t.minAtk || 0) <= liveAtk)) {
       waitingForTrap = true; selAtk = null;
       send({ type: "trap_prompt", eventType: "attack", atkIdx, defIdx, atkName: atkC.name, atkVal: liveAtk });
@@ -1560,7 +1660,8 @@
   function finalizeAttack(atkIdx, defIdx, chosenTrapIdx) {
     const atkC = G.p1.mon[atkIdx]; if (!atkC) return;
     const atkVal = getLiveStats("p1", atkC).atk; atkC.attacked = true; selAtk = null;
-    let flipAnimUid = null;
+    const anims = [{ kind: "atk", uid: atkC.uid }];
+    triggerAnim("atk", atkC.uid);
 
     if (chosenTrapIdx >= 0 && G.p2.st[chosenTrapIdx] && G.p2.st[chosenTrapIdx].type === "trap") {
       const tr = G.p2.st[chosenTrapIdx]; sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null;
@@ -1583,7 +1684,8 @@
       G.lastLog = atkC.name + " attacked directly for " + atkVal + " damage!";
     } else {
       const defC = G.p2.mon[defIdx];
-      if (defC.faceDown) { defC.faceDown = false; flipAnimUid = defC.uid; triggerAnim("flip", defC.uid); }
+      triggerAnim("hit", defC.uid); anims.push({ kind: "hit", uid: defC.uid });
+      if (defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid }); }
       const defStats = getLiveStats("p2", defC);
       if (defC.pos === "def") {
         if (atkVal > defStats.def) {
@@ -1611,20 +1713,28 @@
         }
       }
     }
-    if (G.p2.lp <= 0) { G.over = true; modal("Victory!", "You won the duel!", null, true); }
-    else if (G.p1.lp <= 0) { G.over = true; modal("Defeat", oppName + " won the duel.", null, true); }
-    sync(null, flipAnimUid ? { kind: "flip", uid: flipAnimUid } : null); renderDuel();
+    if (G.p2.lp <= 0) {
+      G.over = true;
+      modal("Victory!", "You won the duel! Returning to Main Menu.", null, true, returnToMainMenu);
+    } else if (G.p1.lp <= 0) {
+      G.over = true;
+      modal("Defeat", oppName + " won the duel. Returning to Main Menu.", null, true, returnToMainMenu);
+    }
+    sync(null, anims); renderDuel();
   }
 
   function finishEndTurn() {
     selHand = selField = selFieldST = selAtk = null;
     G.turn++; G.active = "p2"; G.phase = "Main 1"; G.summonUsed = false;
     G.p2.mon.forEach(m => { if (m) m.attacked = false; });
-    let drawnUid = null;
-    if (G.p2.deck.length) { const drawn = G.p2.deck.pop(); G.p2.hand.push(drawn); drawnUid = drawn.uid; }
+    const anims = [];
+    if (G.p2.deck.length) {
+      const drawn = G.p2.deck.pop(); G.p2.hand.push(drawn);
+      anims.push({ kind: "draw", uid: drawn.uid });
+    }
     G.lastLog = G.p2.name + "'s Draw Phase • " + G.p2.name + " drew a card!";
     showPhaseBanner("DRAW PHASE", "TURN " + G.turn + " • " + G.p2.name.toUpperCase() + "'S TURN");
-    sync({ title: "DRAW PHASE", sub: "TURN " + G.turn + " • YOU DREW A CARD!" }, drawnUid ? { kind: "draw", uid: drawnUid } : null);
+    sync({ title: "DRAW PHASE", sub: "TURN " + G.turn + " • YOU DREW A CARD!" }, anims);
     renderDuel();
   }
 
@@ -1650,7 +1760,8 @@
     if (!G) return;
     const mine = G.active === "p1";
     $("p1-name").textContent = G.p1.name; $("p2-name").textContent = G.p2.name;
-    $("p1-lp").textContent = G.p1.lp + " LP"; $("p2-lp").textContent = G.p2.lp + " LP";
+    animateLPChange("p1", G.p1.lp);
+    animateLPChange("p2", G.p2.lp);
     $("p1-meta").textContent = "Hand " + G.p1.hand.length + " • Deck " + G.p1.deck.length;
     $("p2-meta").textContent = "Hand " + G.p2.hand.length + " • Deck " + G.p2.deck.length;
     $("btn-p1-gy").textContent = "My GY (" + ensureGY("p1").length + ")";
@@ -1677,7 +1788,13 @@
         const hi = mine && G.phase === "Battle" && side === "p2" && isMon && selAtk !== null;
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         z.className = "zone" + (c && c.pos === "def" ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
-        const animCls = c ? ((c.uid === lastLaidUid ? " just-laid" : "") + (c.uid === lastFlippedUid ? " just-flipped" : "")) : "";
+        const animCls = c ? (
+          (c.uid === lastLaidUid ? " just-laid" : "") +
+          (c.uid === lastFlippedUid ? " just-flipped" : "") +
+          (c.uid === lastAtkUid ? " atk-lunge" : "") +
+          (c.uid === lastHitUid ? " hit-shake" : "") +
+          (c.uid === lastFxUid ? " fx-glow" : "")
+        ) : "";
         if (!c) z.textContent = isMon ? "MON" : "S/T";
         else if (c.faceDown && side === "p2") z.innerHTML = '<div class="c-tile c-back' + animCls + '">SET</div>';
         else if (c.faceDown && side === "p1") z.innerHTML = '<div class="c-tile c-own-facedown' + animCls + '"><div><strong style="color:#7ef2b0;">' + (isMon ? "SET DEF" : "SET S/T") + "</strong></div><div>" + c.name + "</div></div>";
@@ -1721,7 +1838,6 @@
       bv.onclick = () => modal(c.name, "Lv " + c.lv + " " + c.cardClass + "\nATK " + st.atk + " / DEF " + st.def + "\n" + c.desc);
       acts.append(bv);
       if (mine && G.phase !== "Battle" && !G.over && !waitingForTrap) {
-        // Strictly allow only Face-Down DEF -> Face-Up ATK (Flip Summon) or Face-Up ATK <-> Face-Up DEF
         const bp = document.createElement("button"); bp.type = "button";
         bp.textContent = c.faceDown ? "Flip Summon (ATK)" : (c.pos === "atk" ? "Switch to Face-Up DEF" : "Switch to Face-Up ATK");
         bp.disabled = c.switchedTurn === G.turn || c.summonedTurn === G.turn || c.attacked;
@@ -1732,7 +1848,7 @@
           c.switchedTurn = G.turn;
           triggerAnim("flip", c.uid);
           G.lastLog = G.p1.name + (wasFaceDown ? (" Flip Summoned " + c.name + "!") : (" switched " + c.name + " to " + c.pos.toUpperCase() + "."));
-          selField = null; sync(null, { kind: "flip", uid: c.uid }); renderDuel();
+          selField = null; sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel();
         };
         acts.append(bp);
       }
@@ -1768,7 +1884,7 @@
           const s = G.p1.st.findIndex(x => !x); if (s === -1) return modal("Full", "All 5 S/T zones are full.");
           G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c;
           triggerAnim("lay", c.uid);
-          sync(null, { kind: "lay", uid: c.uid }); renderDuel();
+          sync(null, [{ kind: "lay", uid: c.uid }]); renderDuel();
         };
         acts.append(b1, b2);
       } else {
@@ -1777,7 +1893,7 @@
           const s = G.p1.st.findIndex(x => !x); if (s === -1) return modal("Full", "All 5 S/T zones are full.");
           G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c;
           triggerAnim("lay", c.uid);
-          sync(null, { kind: "lay", uid: c.uid }); renderDuel();
+          sync(null, [{ kind: "lay", uid: c.uid }]); renderDuel();
         };
         acts.append(b1);
       }
@@ -1807,7 +1923,20 @@
     if (G.p1.hand.length > 6) { openDiscardModal(); return; }
     finishEndTurn();
   };
-  $("btn-leave").onclick = () => { send({ type: "opponent_left" }); returnToLobby(); };
+  $("btn-surrender").onclick = () => {
+    if (!G) return;
+    const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
+    const yes = document.createElement("button"); yes.type = "button"; yes.className = "surr-btn"; yes.textContent = "Yes, Surrender";
+    yes.onclick = () => {
+      $("modal").classList.remove("open");
+      send({ type: "surrender" });
+      modal("Defeat", "You surrendered the duel. Returning to Main Menu.", null, true, returnToMainMenu);
+    };
+    const no = document.createElement("button"); no.type = "button"; no.textContent = "Keep Playing";
+    no.onclick = () => $("modal").classList.remove("open");
+    wrap.append(yes, no);
+    modal("Surrender?", "Are you sure you want to end the match and surrender?", wrap, false);
+  };
 })();
 </script>
 </body>
