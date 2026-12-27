@@ -544,16 +544,17 @@
     modal("Saved", `Saved "${d.name}" (${d.cards.length} cards).`);
   };
 
-  // ---------------- NETWORKING (MQTT WITH RETRY HANDSHAKE) ----------------
+  // ---------------- NETWORKING (MQTT: EMQX FIRST + 4s TIMEOUT FALLBACK) ----------------
   const MQTT_BROKERS = [
-    "wss://broker.hivemq.com:8884/mqtt",
-    "wss://broker.emqx.io:8084/mqtt"
+    "wss://broker.emqx.io:8084/mqtt",
+    "wss://broker.hivemq.com:8884/mqtt"
   ];
   let brokerIdx = 0;
   let mqttClient = null, role = "host", roomCode = "", myName = "Duelist", oppName = "Opponent";
   let myClientId = "kb_" + Math.random().toString(36).slice(2, 10);
   let roomTopic = "";
   let joinPingTimer = null;
+  let connectTimeoutTimer = null;
 
   function genCode() {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -565,9 +566,13 @@
   function stopJoinPing() {
     if (joinPingTimer) { clearInterval(joinPingTimer); joinPingTimer = null; }
   }
+  function stopConnectTimeout() {
+    if (connectTimeoutTimer) { clearTimeout(connectTimeoutTimer); connectTimeoutTimer = null; }
+  }
 
   function teardown() {
     stopJoinPing();
+    stopConnectTimeout();
     try { if (mqttClient) mqttClient.end(true); } catch (_) {}
     mqttClient = null;
     roomTopic = "";
@@ -640,14 +645,33 @@
       ? `Opening room "${code}" on server ${brokerIdx + 1}...`
       : `Joining room "${code}" on server ${brokerIdx + 1}...`;
 
+    let switched = false;
+    const tryNextBroker = (reason) => {
+      if (switched) return;
+      switched = true;
+      teardown();
+      if (brokerIdx < MQTT_BROKERS.length - 1) {
+        brokerIdx++;
+        connectRoom(code, isHost);
+      } else {
+        brokerIdx = 0;
+        $("lobby-status").textContent = `FAILED: ${reason || "Could not connect to server"}. Open in Chrome/Safari with internet.`;
+      }
+    };
+
+    connectTimeoutTimer = setTimeout(() => {
+      tryNextBroker("Connection timed out");
+    }, 4000);
+
     mqttClient = mqtt.connect(url, {
       clientId: myClientId + "_" + Math.floor(Math.random() * 9999),
       clean: true,
-      connectTimeout: 7000,
+      connectTimeout: 4000,
       reconnectPeriod: 0
     });
 
     mqttClient.on("connect", () => {
+      stopConnectTimeout();
       mqttClient.subscribe(roomTopic, err => {
         if (err) {
           $("lobby-status").textContent = "ERROR: Subscribing to room failed.";
@@ -674,14 +698,7 @@
     });
 
     mqttClient.on("error", err => {
-      teardown();
-      if (brokerIdx < MQTT_BROKERS.length - 1) {
-        brokerIdx++;
-        connectRoom(code, isHost);
-      } else {
-        brokerIdx = 0;
-        $("lobby-status").textContent = `FAILED: ${err && err.message ? err.message : "Could not connect to server"}. Open this file in Chrome/Safari with internet.`;
-      }
+      tryNextBroker(err && err.message ? err.message : "Network error");
     });
   }
 
