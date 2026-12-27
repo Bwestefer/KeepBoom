@@ -121,6 +121,16 @@
   }
   .lp-bar.active-turn { border-color: var(--gold); box-shadow: 0 0 12px rgba(240,192,90,0.4); }
   .lp-val { font-size: 1.15rem; font-weight: 900; color: var(--gold); }
+  .opp-hand-bar {
+    display: flex; gap: 5px; justify-content: center; align-items: center; flex-wrap: wrap;
+    min-height: 36px; margin-bottom: 6px; padding: 4px 8px;
+    background: rgba(20,14,10,0.75); border: 1px solid #4d3821; border-radius: 8px;
+  }
+  .opp-card-back {
+    width: 24px; height: 34px; border-radius: 4px;
+    background: linear-gradient(145deg, #3b2416, #140e0b);
+    border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
   .board-half { background: #140f0c; border: 2px solid #4d3821; border-radius: 10px; padding: 6px; margin-bottom: 6px; }
   .zrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 5px; }
   .zrow:last-child { margin-bottom: 0; }
@@ -142,6 +152,34 @@
   .gy-list {
     display: flex; flex-direction: column; gap: 5px; max-height: 45dvh; overflow-y: auto; text-align: left; margin-top: 8px;
   }
+
+  /* PHASE / TURN POPUP BANNER */
+  .banner-overlay {
+    pointer-events: none; position: fixed; inset: 0; z-index: 120;
+    display: flex; align-items: center; justify-content: center; opacity: 0;
+  }
+  .banner-overlay.show { animation: bannerPop 1.45s ease-out forwards; }
+  .banner-box {
+    background: linear-gradient(90deg, transparent, rgba(20,12,8,0.94) 18%, rgba(20,12,8,0.94) 82%, transparent);
+    border-top: 3px solid var(--gold); border-bottom: 3px solid var(--gold);
+    width: 100%; padding: 18px 16px; text-align: center;
+    box-shadow: 0 0 36px rgba(0,0,0,0.85);
+  }
+  .banner-title {
+    font-size: clamp(1.5rem, 5vw, 2.5rem); font-weight: 900; letter-spacing: 3px;
+    color: var(--gold); text-transform: uppercase; text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+  }
+  .banner-sub {
+    font-size: 0.95rem; font-weight: 700; color: #f6ede0; margin-top: 4px; letter-spacing: 1px;
+  }
+  @keyframes bannerPop {
+    0%   { opacity: 0; transform: scale(0.88); }
+    16%  { opacity: 1; transform: scale(1.03); }
+    26%  { opacity: 1; transform: scale(1); }
+    78%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.05); }
+  }
+
   .modal-bg {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
     align-items: center; justify-content: center; z-index: 99; padding: 14px;
@@ -306,6 +344,9 @@
         <div class="lp-val" id="p2-lp">8000 LP</div>
       </div>
 
+      <!-- Visual Opponent Hand -->
+      <div class="opp-hand-bar" id="p2-hand-visual"></div>
+
       <div class="board-half">
         <div class="zrow" id="p2-st"></div>
         <div class="zrow" id="p2-mon"></div>
@@ -336,6 +377,14 @@
 
 </div>
 
+<!-- TURN / PHASE BANNER -->
+<div id="phase-banner" class="banner-overlay">
+  <div class="banner-box">
+    <div class="banner-title" id="pb-title">TURN 1</div>
+    <div class="banner-sub" id="pb-sub">MAIN PHASE 1</div>
+  </div>
+</div>
+
 <!-- MODAL -->
 <div id="modal" class="modal-bg">
   <div class="modal-card">
@@ -359,6 +408,18 @@
     if (el) el.classList.add("active");
     if (id === "s-db") renderDB();
     if (id === "s-pick") renderPicker();
+  }
+
+  let bannerTimer = null;
+  function showPhaseBanner(title, sub) {
+    const ov = $("phase-banner");
+    $("pb-title").textContent = title;
+    $("pb-sub").textContent = sub || "";
+    ov.classList.remove("show");
+    void ov.offsetWidth;
+    ov.classList.add("show");
+    if (bannerTimer) clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => ov.classList.remove("show"), 1500);
   }
 
   // Register main menu navigation FIRST so nothing can ever block it
@@ -685,7 +746,9 @@
       p2: state.p1
     };
   }
-  function sync() { send({ type: "state", G: mirror(G) }); }
+  function sync(extraBanner) {
+    send({ type: "state", G: mirror(G), banner: extraBanner || null });
+  }
 
   function renderLobbyPlayers() {
     const el = $("lobby-players");
@@ -813,6 +876,9 @@
       ensureGY("p1");
       ensureGY("p2");
       selHand = null; selField = null; selFieldST = null; selAtk = null;
+      if (msg.banner && msg.banner.title) {
+        showPhaseBanner(msg.banner.title, msg.banner.sub);
+      }
       renderDuel();
     } else if (msg.type === "opponent_left") {
       modal("Opponent Left", oppName + " left the duel.");
@@ -1021,6 +1087,7 @@
     $("duel-room-pill").textContent = "VS " + oppName;
     show("s-duel");
     renderDuel();
+    showPhaseBanner("TURN 1", myTurnFirst ? "YOUR TURN • MAIN PHASE 1" : (oppName.toUpperCase() + "'S TURN • MAIN PHASE 1"));
   }
 
   function sendToGY(side, card) {
@@ -1225,6 +1292,22 @@
     $("p1-bar").classList.toggle("active-turn", mine);
     $("p2-bar").classList.toggle("active-turn", !mine);
 
+    // Visual Opponent Hand (card backs + count)
+    const oppHandEl = $("p2-hand-visual");
+    oppHandEl.innerHTML = "";
+    const count = G.p2.hand ? G.p2.hand.length : 0;
+    const lbl = document.createElement("span");
+    lbl.className = "muted";
+    lbl.style.marginRight = "6px";
+    lbl.style.fontWeight = "700";
+    lbl.textContent = G.p2.name + "'s Hand (" + count + "):";
+    oppHandEl.appendChild(lbl);
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement("div");
+      b.className = "opp-card-back";
+      oppHandEl.appendChild(b);
+    }
+
     $("btn-battle").disabled = !mine || G.turn === 1 || G.phase === "Battle" || G.over || waitingForTrap;
     $("btn-main2").disabled = !mine || G.phase !== "Battle" || G.over || waitingForTrap;
     $("btn-end").disabled = !mine || G.over || waitingForTrap;
@@ -1377,13 +1460,17 @@
     if (!G || G.active !== "p1" || G.turn === 1 || waitingForTrap) return;
     G.phase = "Battle"; selHand = null; selField = null; selFieldST = null;
     G.lastLog = G.p1.name + " entered Battle Phase! Tap an ATK monster to attack.";
-    sync(); renderDuel();
+    showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p1.name.toUpperCase());
+    sync({ title: "BATTLE PHASE", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() });
+    renderDuel();
   };
   $("btn-main2").onclick = () => {
     if (!G || G.active !== "p1" || G.phase !== "Battle" || waitingForTrap) return;
     G.phase = "Main 2"; selAtk = null;
     G.lastLog = G.p1.name + " entered Main Phase 2.";
-    sync(); renderDuel();
+    showPhaseBanner("MAIN PHASE 2", "TURN " + G.turn + " • " + G.p1.name.toUpperCase());
+    sync({ title: "MAIN PHASE 2", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() });
+    renderDuel();
   };
   $("btn-end").onclick = () => {
     if (!G || G.active !== "p1" || G.over || waitingForTrap) return;
@@ -1392,7 +1479,9 @@
     G.p2.mon.forEach(m => { if (m) m.attacked = false; });
     if (G.p2.deck.length) G.p2.hand.push(G.p2.deck.pop());
     G.lastLog = G.p2.name + "'s turn!";
-    sync(); renderDuel();
+    showPhaseBanner("TURN " + G.turn, G.p2.name.toUpperCase() + "'S TURN • MAIN PHASE 1");
+    sync({ title: "TURN " + G.turn, sub: "YOUR TURN • MAIN PHASE 1" });
+    renderDuel();
   };
   $("btn-leave").onclick = () => {
     send({ type: "opponent_left" });
