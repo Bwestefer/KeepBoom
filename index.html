@@ -1092,12 +1092,14 @@
     initDuel(playerFirst, myName, oppName, myIdx, cpuIdx);
   };
 
-  function addLog(text) {
+  function addLog(text, actor) {
     if (!G) return;
     if (!Array.isArray(G.log)) G.log = [];
-    G.log.push({ turn: G.turn, text });
+    const who = actor || (G.active === "p1" ? G.p1.name : G.p2.name);
+    const entryText = text.startsWith(who) ? text : (who + ": " + text);
+    G.log.push({ turn: G.turn, text: entryText });
     if (G.log.length > 100) G.log.shift();
-    G.lastLog = text;
+    G.lastLog = entryText;
   }
 
   function renderLog() {
@@ -1653,10 +1655,11 @@
   function triggerFlipEffect(side, card) {
     if (!G || !card) return;
     const opp = side === "p1" ? "p2" : "p1";
+    const actor = G[side].name;
 
     if (card.id === "m25") { // Rune Librarian: Return 1 Spell from your GY to top of deck
       const spells = ensureGY(side).map((c, i) => (c && c.type === "spell") ? { c, i } : null).filter(Boolean);
-      if (!spells.length) { addLog(card.name + "'s FLIP activated, but no Spells were in the GY."); return; }
+      if (!spells.length) { addLog("Rune Librarian's FLIP activated, but no Spells were in the GY.", actor); return; }
       if (side === "p1") {
         const wrap = document.createElement("div"); wrap.className = "gy-list";
         spells.forEach(s => {
@@ -1664,7 +1667,7 @@
             $("modal").classList.remove("open");
             const chosen = ensureGY("p1").splice(s.i, 1)[0];
             G.p1.deck.push(chosen);
-            addLog(G.p1.name + "'s Rune Librarian returned " + chosen.name + " to the top of the deck!");
+            addLog("Rune Librarian returned " + chosen.name + " to the top of the deck!", actor);
             sync(); renderDuel();
           }, true));
         });
@@ -1672,37 +1675,37 @@
       } else {
         const chosen = ensureGY("p2").splice(spells[0].i, 1)[0];
         G.p2.deck.push(chosen);
-        addLog(G.p2.name + "'s Rune Librarian returned a Spell from GY to the top of their deck.");
+        addLog("Rune Librarian returned a Spell from GY to the top of their deck.", actor);
       }
     } else if (card.id === "m28") { // Star-Chart Scribe: Draw 1
       if (G[side].deck.length) {
         const drawn = G[side].deck.pop();
         G[side].hand.push(drawn);
         triggerAnim("draw", drawn.uid);
-        addLog(G[side].name + "'s Star-Chart Scribe drew 1 card!");
+        addLog("Star-Chart Scribe drew 1 card!", actor);
       }
     } else if (card.id === "m48") { // Coffin Creeper: Deal 500 burn
       G[opp].lp = Math.max(0, G[opp].lp - 500);
-      addLog(G[side].name + "'s Coffin Creeper dealt 500 burn damage!");
+      addLog("Coffin Creeper dealt 500 burn damage!", actor);
     } else if (card.id === "m89") { // Combat Medic: Gain +700 LP
       G[side].lp += 700;
-      addLog(G[side].name + "'s Combat Medic restored +700 LP!");
+      addLog("Combat Medic restored +700 LP!", actor);
     } else if (card.id === "m12") { // Blacksmith Apprentice: Add 1 Equip Spell from GY to hand
       const equips = ensureGY(side).map((c, i) => (c && c.subtype === "Equip") ? { c, i } : null).filter(Boolean);
       if (equips.length) {
         const chosen = ensureGY(side).splice(equips[0].i, 1)[0];
         G[side].hand.push(chosen);
-        addLog(G[side].name + "'s Blacksmith Apprentice recovered " + chosen.name + "!");
+        addLog("Blacksmith Apprentice recovered " + chosen.name + "!", actor);
       }
     } else if (card.id === "m121") { // Comic Inker: Add 1 Comic Mashup from deck or GY to hand
       const gyIdx = ensureGY(side).findIndex(c => c && c.id === "s4");
       const dkIdx = G[side].deck.findIndex(c => c && c.id === "s4");
       if (gyIdx !== -1) {
         G[side].hand.push(ensureGY(side).splice(gyIdx, 1)[0]);
-        addLog(G[side].name + "'s Comic Inker added Comic Mashup from the GY!");
+        addLog("Comic Inker added Comic Mashup from the GY!", actor);
       } else if (dkIdx !== -1) {
         G[side].hand.push(G[side].deck.splice(dkIdx, 1)[0]);
-        addLog(G[side].name + "'s Comic Inker searched Comic Mashup from the deck!");
+        addLog("Comic Inker searched Comic Mashup from the deck!", actor);
       }
     } else if (card.id === "m26") { // Mystery Blender: Both shuffle hand & draw 4
       ["p1", "p2"].forEach(s => {
@@ -1713,13 +1716,13 @@
         }
         for (let d = 0; d < 4 && G[s].deck.length; d++) G[s].hand.push(G[s].deck.pop());
       });
-      addLog("Mystery Blender flipped! Both players shuffled their hands and drew 4 cards!");
+      addLog("Mystery Blender flipped! Both players shuffled their hands and drew 4 cards!", actor);
     } else if (card.id === "m65") { // Trap-Jaw Roach: Pop 1 face-up opp Fable
       const targetIdx = G[opp].mon.findIndex(m => m && !m.faceDown);
       if (targetIdx !== -1) {
         const dead = G[opp].mon[targetIdx];
         cleanupEquips(opp, dead.uid); sendToGY(opp, dead); G[opp].mon[targetIdx] = null;
-        addLog(G[side].name + "'s Trap-Jaw Roach destroyed " + dead.name + "!");
+        addLog("Trap-Jaw Roach destroyed " + dead.name + "!", actor);
       }
     }
   }
@@ -1738,7 +1741,7 @@
     card.attacked = false; card.summonedTurn = G.turn; card.switchedTurn = G.turn;
     G.p1.mon[slot] = card; G.summonUsed = true;
     const liveAtk = getLiveStats("p1", card).atk;
-    addLog(G.p1.name + " " + (faceDown ? "set a Fable face-down in DEF." : ("summoned " + card.name + " (" + liveAtk + " ATK).")));
+    addLog(faceDown ? "set a Fable in FACE DOWN DEF." : ("summoned " + card.name + " (" + liveAtk + " ATK)."), G.p1.name);
     triggerAnim("lay", card.uid);
     sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel();
 
@@ -1765,10 +1768,10 @@
         if (tr.eff === "destroy_atk" && mon) {
           triggerAnim("hit", mon.uid); anims.push({ kind: "hit", uid: mon.uid });
           cleanupEquips("p1", mon.uid); sendToGY("p1", mon); G.p1.mon[monIdx] = null;
-          addLog(G.p2.name + ' activated "' + tr.name + '": destroyed ' + mon.name + "!");
+          addLog('activated "' + tr.name + '": destroyed ' + mon.name + "!", G.p2.name);
         } else if (tr.eff === "negate_burn") {
           G.p1.lp = Math.max(0, G.p1.lp - tr.val);
-          addLog(G.p2.name + ' activated "' + tr.name + '": dealt ' + tr.val + " damage!");
+          addLog('activated "' + tr.name + '": dealt ' + tr.val + " damage!", G.p2.name);
         }
         modal("Trap Activated!", G.lastLog, null, true);
       }
@@ -1845,7 +1848,7 @@
 
         if (check.missing === 1) {
           G.p1.lp = Math.max(0, G.p1.lp - 300);
-          addLog(G.p1.name + " paid 300 LP to substitute 1 missing material with Comic Mashup!");
+          addLog("paid 300 LP to substitute 1 missing material with Comic Mashup!", G.p1.name);
         }
 
         const openSlot = G.p1.mon.findIndex(x => !x);
@@ -1853,7 +1856,7 @@
         const fObj = Object.assign({}, fc, { uid: Math.random().toString(36).slice(2, 9), faceDown: false, pos: "atk", attacked: false, summonedTurn: G.turn, switchedTurn: G.turn, equippedUid: null });
         G.p1.mon[openSlot] = fObj;
         triggerAnim("lay", fObj.uid); triggerAnim("fx", fObj.uid);
-        addLog(G.p1.name + " activated " + spellCard.name + " and Fusion Summoned " + fc.name + "!");
+        addLog("activated " + spellCard.name + " and Fusion Summoned " + fc.name + "!", G.p1.name);
         showPhaseBanner("FUSION SUMMON", fc.name.toUpperCase());
         sync({ title: "FUSION SUMMON", sub: fc.name.toUpperCase() }, [{ kind: "lay", uid: fObj.uid }, { kind: "fx", uid: fObj.uid }]);
         renderDuel();
@@ -1886,7 +1889,7 @@
           G.p1.mon[slot] = revived;
           triggerAnim("lay", revived.uid);
           triggerAnim("fx", revived.uid);
-          addLog(G.p1.name + " activated Second Wind: revived " + revived.name + " in ATK (can't attack this turn)!");
+          addLog("activated Second Wind: revived " + revived.name + " in ATK (can't attack this turn)!", G.p1.name);
           sync(null, [{ kind: "lay", uid: revived.uid }, { kind: "fx", uid: revived.uid }]);
           renderDuel();
         }, true));
@@ -1906,7 +1909,7 @@
           placeOrActivateSpell(card, fromHand, idx, null);
           t.m.faceDown = true; t.m.pos = "def";
           triggerAnim("flip", t.m.uid); triggerAnim("fx", t.m.uid);
-          addLog(G.p1.name + " activated " + card.name + ": flipped " + t.m.name + " face-down in DEF!");
+          addLog("activated " + card.name + ": flipped " + t.m.name + " to FACE DOWN DEF!", G.p1.name);
           sync(null, [{ kind: "flip", uid: t.m.uid }, { kind: "fx", uid: t.m.uid }]); renderDuel();
         }, true));
       });
@@ -1914,7 +1917,7 @@
     }
     if (card.eff === "atk_all" || card.eff === "def_all") {
       placeOrActivateSpell(card, fromHand, idx, null);
-      addLog(G.p1.name + " activated Continuous Spell " + card.name + "!");
+      addLog("activated Continuous Spell " + card.name + "!", G.p1.name);
       triggerAnim("fx", card.uid);
       sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: card.uid }]); renderDuel(); return;
     }
@@ -1926,7 +1929,7 @@
         wrap.appendChild(makePickRow(m.name, m, "p1", "Equip", "ok", () => {
           $("modal").classList.remove("open"); placeOrActivateSpell(card, fromHand, idx, m.uid);
           triggerAnim("fx", m.uid);
-          addLog(G.p1.name + " equipped " + card.name + " to " + m.name + "!");
+          addLog("equipped " + card.name + " to " + m.name + "!", G.p1.name);
           sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: m.uid }]); renderDuel();
         }, true));
       });
@@ -1941,7 +1944,7 @@
         wrap.appendChild(makePickRow(label, s, null, "Destroy", "primary", () => {
           $("modal").classList.remove("open"); placeOrActivateSpell(card, fromHand, idx, null);
           sendToGY("p2", s); G.p2.st[i] = null;
-          addLog(G.p1.name + " activated " + card.name + ": destroyed opponent's " + s.name + "!");
+          addLog("activated " + card.name + ": destroyed opponent's " + s.name + "!", G.p1.name);
           sync(); renderDuel();
         }, !s.faceDown));
       });
@@ -1956,7 +1959,7 @@
         wrap.appendChild(makePickRow(label, m, "p2", "Destroy", "primary", () => {
           $("modal").classList.remove("open"); placeOrActivateSpell(card, fromHand, idx, null);
           cleanupEquips("p2", m.uid); sendToGY("p2", m); G.p2.mon[i] = null;
-          addLog(G.p1.name + " activated " + card.name + ": destroyed " + m.name + "!");
+          addLog("activated " + card.name + ": destroyed " + m.name + "!", G.p1.name);
           sync(); renderDuel();
         }, !m.faceDown));
       });
@@ -1965,18 +1968,18 @@
     placeOrActivateSpell(card, fromHand, idx, null);
     const anims = [];
     if (card.eff === "heal" && card.val) {
-      G.p1.lp += card.val; addLog(G.p1.name + " activated " + card.name + ": gained +" + card.val + " LP!");
+      G.p1.lp += card.val; addLog("activated " + card.name + ": gained +" + card.val + " LP!", G.p1.name);
     } else if (card.eff === "burn" && card.val) {
-      G.p2.lp = Math.max(0, G.p2.lp - card.val); addLog(G.p1.name + " activated " + card.name + ": dealt " + card.val + " damage!");
+      G.p2.lp = Math.max(0, G.p2.lp - card.val); addLog("activated " + card.name + ": dealt " + card.val + " damage!", G.p1.name);
     } else if (card.eff === "draw") {
       for (let d = 0; d < (card.val || 1); d++) {
         if (G.p1.deck.length) {
           const drawn = G.p1.deck.pop(); G.p1.hand.push(drawn); triggerAnim("draw", drawn.uid); anims.push({ kind: "draw", uid: drawn.uid });
         }
       }
-      addLog(G.p1.name + " activated " + card.name + ": drew " + (card.val || 1) + " card(s)!");
+      addLog("activated " + card.name + ": drew " + (card.val || 1) + " card(s)!", G.p1.name);
     } else {
-      addLog(G.p1.name + " activated " + card.name + "!");
+      addLog("activated " + card.name + "!", G.p1.name);
     }
     if (G.p2.lp <= 0) {
       G.over = true;
@@ -2043,21 +2046,21 @@
       const tr = G.p2.st[chosenTrapIdx]; sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null;
       if (tr.eff === "negate_burn") {
         G.p1.lp = Math.max(0, G.p1.lp - tr.val);
-        addLog(G.p2.name + ' activated "' + tr.name + '": negated ' + atkC.name + " & dealt " + tr.val + " dmg!");
+        addLog('activated "' + tr.name + '": negated ' + atkC.name + " & dealt " + tr.val + " dmg!", G.p2.name);
       } else if (tr.eff === "negate_heal") {
         G.p2.lp += tr.val;
-        addLog(G.p2.name + ' activated "' + tr.name + '": negated ' + atkC.name + (tr.val ? (" & healed " + tr.val + " LP!") : "!"));
+        addLog('activated "' + tr.name + '": negated ' + atkC.name + (tr.val ? (" & healed " + tr.val + " LP!") : "!"), G.p2.name);
       } else if (tr.eff === "destroy_atk") {
         cleanupEquips("p1", atkC.uid); sendToGY("p1", atkC); G.p1.mon[atkIdx] = null;
-        addLog(G.p2.name + ' activated "' + tr.name + '": destroyed ' + atkC.name + "!");
+        addLog('activated "' + tr.name + '": destroyed ' + atkC.name + "!", G.p2.name);
       } else if (tr.eff === "reflect") {
         G.p1.lp = Math.max(0, G.p1.lp - atkVal);
-        addLog(G.p2.name + ' activated "' + tr.name + '": reflected ' + atkVal + " damage!");
+        addLog('activated "' + tr.name + '": reflected ' + atkVal + " damage!", G.p2.name);
       }
       modal("Trap Activated!", G.lastLog, null, true);
     } else if (defIdx === -1) {
       G.p2.lp = Math.max(0, G.p2.lp - atkVal);
-      addLog(atkC.name + " attacked directly for " + atkVal + " damage!");
+      addLog("attacked directly with " + atkC.name + " for " + atkVal + " damage!", G.p1.name);
     } else {
       const defC = G.p2.mon[defIdx];
       triggerAnim("hit", defC.uid); anims.push({ kind: "hit", uid: defC.uid });
@@ -2071,26 +2074,26 @@
       if (defC.pos === "def") {
         if (atkVal > defStats.def) {
           cleanupEquips("p2", defC.uid); sendToGY("p2", defC); G.p2.mon[defIdx] = null;
-          addLog(atkC.name + " (" + atkVal + ") destroyed " + defC.name + " (" + defStats.def + " DEF)!");
+          addLog(atkC.name + " (" + atkVal + ") destroyed " + defC.name + " (" + defStats.def + " DEF)!", G.p1.name);
         } else if (defStats.def > atkVal) {
           const diff = defStats.def - atkVal; G.p1.lp = Math.max(0, G.p1.lp - diff);
-          addLog(defC.name + " blocked " + atkC.name + "! " + G.p1.name + " took " + diff + " damage.");
+          addLog(defC.name + " blocked " + atkC.name + "! " + G.p1.name + " took " + diff + " damage.", G.p2.name);
         } else {
-          addLog(atkC.name + " tied " + defC.name + " in DEF.");
+          addLog(atkC.name + " tied " + defC.name + " in DEF.", G.p1.name);
         }
       } else {
         if (atkVal > defStats.atk) {
           const diff = atkVal - defStats.atk; cleanupEquips("p2", defC.uid); sendToGY("p2", defC); G.p2.mon[defIdx] = null;
           G.p2.lp = Math.max(0, G.p2.lp - diff);
-          addLog(atkC.name + " destroyed " + defC.name + " and dealt " + diff + " damage!");
+          addLog(atkC.name + " destroyed " + defC.name + " and dealt " + diff + " damage!", G.p1.name);
         } else if (defStats.atk > atkVal) {
           const diff = defStats.atk - atkVal; cleanupEquips("p1", atkC.uid); sendToGY("p1", atkC); G.p1.mon[atkIdx] = null;
           G.p1.lp = Math.max(0, G.p1.lp - diff);
-          addLog(defC.name + " beat " + atkC.name + " and dealt " + diff + " damage!");
+          addLog(defC.name + " beat " + atkC.name + " and dealt " + diff + " damage!", G.p2.name);
         } else {
           cleanupEquips("p1", atkC.uid); sendToGY("p1", atkC); G.p1.mon[atkIdx] = null;
           cleanupEquips("p2", defC.uid); sendToGY("p2", defC); G.p2.mon[defIdx] = null;
-          addLog(atkC.name + " and " + defC.name + " destroyed each other!");
+          addLog(atkC.name + " and " + defC.name + " destroyed each other!", G.p1.name);
         }
       }
     }
@@ -2113,7 +2116,7 @@
       const drawn = G.p2.deck.pop(); G.p2.hand.push(drawn);
       anims.push({ kind: "draw", uid: drawn.uid });
     }
-    addLog(G.p2.name + "'s Draw Phase • " + G.p2.name + " drew a card.");
+    addLog("Draw Phase • drew a card.", G.p2.name);
     showPhaseBanner("DRAW PHASE", "TURN " + G.turn + " • " + G.p2.name.toUpperCase() + "'S TURN");
     sync({ title: "DRAW PHASE", sub: "TURN " + G.turn + " • YOU DREW A CARD!" }, anims);
     renderDuel();
@@ -2127,7 +2130,7 @@
     G.p1.hand.forEach((c, idx) => {
       wrap.appendChild(makePickRow(c.name, c, null, "Discard", "primary", () => {
         const discarded = G.p1.hand.splice(idx, 1)[0]; sendToGY("p1", discarded);
-        addLog(G.p1.name + " discarded " + discarded.name + "."); renderDuel();
+        addLog("discarded " + discarded.name + ".", G.p1.name); renderDuel();
         if (G.p1.hand.length > 6) openDiscardModal();
         else { $("modal").classList.remove("open"); finishEndTurn(); }
       }, true));
@@ -2194,7 +2197,7 @@
           bestBoss.c.summonedTurn = G.turn; bestBoss.c.switchedTurn = G.turn;
           cpu.mon[s] = bestBoss.c; G.summonUsed = true; didSummon = true;
           triggerAnim("lay", bestBoss.c.uid);
-          addLog(cpu.name + " Tribute Summoned " + bestBoss.c.name + " (" + bestBoss.c.atk + " ATK)!");
+          addLog("Tribute Summoned " + bestBoss.c.name + " (" + bestBoss.c.atk + " ATK)!", cpu.name);
         }
       } else if (isMed && lv5.length && liveSlots.length >= 1) {
         const best = lv5.sort((a, b) => b.c.atk - a.c.atk)[0];
@@ -2208,7 +2211,7 @@
           best.c.summonedTurn = G.turn; best.c.switchedTurn = G.turn;
           cpu.mon[s] = best.c; G.summonUsed = true; didSummon = true;
           triggerAnim("lay", best.c.uid);
-          addLog(cpu.name + " Tribute Summoned " + best.c.name + " (" + best.c.atk + " ATK)!");
+          addLog("Tribute Summoned " + best.c.name + " (" + best.c.atk + " ATK)!", cpu.name);
         }
       }
 
@@ -2221,7 +2224,7 @@
         c.attacked = false; c.summonedTurn = G.turn; c.switchedTurn = G.turn;
         cpu.mon[freeMon] = c; G.summonUsed = true;
         triggerAnim("lay", c.uid);
-        addLog(cpu.name + (setDef ? " set a Fable face-down in DEF." : (" summoned " + c.name + " (" + c.atk + " ATK).")));
+        addLog(setDef ? "set a Fable in FACE DOWN DEF." : ("summoned " + c.name + " (" + c.atk + " ATK)."), cpu.name);
       }
     }
 
@@ -2234,21 +2237,21 @@
           for (let d = 0; d < (c.val || 1); d++) {
             if (cpu.deck.length) cpu.hand.push(cpu.deck.pop());
           }
-          addLog(cpu.name + " activated " + c.name + "!");
+          addLog("activated " + c.name + "!", cpu.name);
         } else if (c.eff === "heal" && c.val && cpu.lp <= 6500) {
           cpu.hand.splice(i, 1); sendToGY("p2", c);
           cpu.lp += c.val;
-          addLog(cpu.name + " activated " + c.name + ": gained +" + c.val + " LP!");
+          addLog("activated " + c.name + ": gained +" + c.val + " LP!", cpu.name);
         } else if (c.eff === "burn" && c.val) {
           cpu.hand.splice(i, 1); sendToGY("p2", c);
           opp.lp = Math.max(0, opp.lp - c.val);
-          addLog(cpu.name + " activated " + c.name + ": dealt " + c.val + " damage!");
+          addLog("activated " + c.name + ": dealt " + c.val + " damage!", cpu.name);
           if (checkSoloEnd()) { renderDuel(); return; }
         } else if ((c.eff === "atk_all" || c.eff === "def_all") && cpu.st.some(x => !x)) {
           const s = cpu.st.findIndex(x => !x);
           cpu.hand.splice(i, 1); c.faceDown = false; c.equippedUid = null; cpu.st[s] = c;
           triggerAnim("lay", c.uid);
-          addLog(cpu.name + " activated " + c.name + "!");
+          addLog("activated " + c.name + "!", cpu.name);
         } else if ((c.eff === "equip_atk" || c.eff === "equip_def") && cpu.st.some(x => !x)) {
           const faceUp = cpu.mon.filter(m => m && !m.faceDown);
           if (faceUp.length) {
@@ -2256,20 +2259,20 @@
             const s = cpu.st.findIndex(x => !x);
             cpu.hand.splice(i, 1); c.faceDown = false; c.equippedUid = target.uid; cpu.st[s] = c;
             triggerAnim("lay", c.uid); triggerAnim("fx", target.uid);
-            addLog(cpu.name + " equipped " + c.name + " to " + target.name + "!");
+            addLog("equipped " + c.name + " to " + target.name + "!", cpu.name);
           }
         } else if (c.eff === "pop" && opp.mon.some(Boolean)) {
           const targets = opp.mon.map((m, idx) => m ? { m, idx } : null).filter(Boolean);
           const pick = targets.sort((a, b) => (b.m.faceDown ? 0 : b.m.atk) - (a.m.faceDown ? 0 : a.m.atk))[0];
           cpu.hand.splice(i, 1); sendToGY("p2", c);
           cleanupEquips("p1", pick.m.uid); sendToGY("p1", pick.m); opp.mon[pick.idx] = null;
-          addLog(cpu.name + " activated " + c.name + ": destroyed " + pick.m.name + "!");
+          addLog("activated " + c.name + ": destroyed " + pick.m.name + "!", cpu.name);
         } else if (c.eff === "pop_st" && isHard && opp.st.some(Boolean)) {
           const idx = opp.st.findIndex(Boolean);
           const target = opp.st[idx];
           cpu.hand.splice(i, 1); sendToGY("p2", c);
           sendToGY("p1", target); opp.st[idx] = null;
-          addLog(cpu.name + " activated " + c.name + ": destroyed " + target.name + "!");
+          addLog("activated " + c.name + ": destroyed " + target.name + "!", cpu.name);
         }
       }
     }
@@ -2282,7 +2285,7 @@
       if (c && c.type === "trap" && s !== -1) {
         cpu.hand.splice(i, 1); c.faceDown = true; cpu.st[s] = c; trapsSet++;
         triggerAnim("lay", c.uid);
-        addLog(cpu.name + " set a Spell/Trap card.");
+        addLog("set a Spell/Trap card.", cpu.name);
       }
     }
 
@@ -2298,7 +2301,7 @@
     if (!isSolo || !G || G.over || G.active !== "p2") return;
     G.phase = "Battle";
     showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p2.name.toUpperCase());
-    addLog(G.p2.name + " entered Battle Phase.");
+    addLog("entered Battle Phase.", G.p2.name);
     renderDuel();
     aiTimer = setTimeout(stepAIAttack, 750);
   }
@@ -2367,20 +2370,20 @@
       const tr = G.p1.st[playerTrapIdx]; sendToGY("p1", tr); G.p1.st[playerTrapIdx] = null;
       if (tr.eff === "negate_burn") {
         G.p2.lp = Math.max(0, G.p2.lp - tr.val);
-        addLog(G.p1.name + ' activated "' + tr.name + '": negated ' + atkC.name + " & dealt " + tr.val + " dmg!");
+        addLog('activated "' + tr.name + '": negated ' + atkC.name + " & dealt " + tr.val + " dmg!", G.p1.name);
       } else if (tr.eff === "negate_heal") {
         G.p1.lp += tr.val;
-        addLog(G.p1.name + ' activated "' + tr.name + '": negated ' + atkC.name + (tr.val ? (" & healed " + tr.val + " LP!") : "!"));
+        addLog('activated "' + tr.name + '": negated ' + atkC.name + (tr.val ? (" & healed " + tr.val + " LP!") : "!"), G.p1.name);
       } else if (tr.eff === "destroy_atk") {
         cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null;
-        addLog(G.p1.name + ' activated "' + tr.name + '": destroyed ' + atkC.name + "!");
+        addLog('activated "' + tr.name + '": destroyed ' + atkC.name + "!", G.p1.name);
       } else if (tr.eff === "reflect") {
         G.p2.lp = Math.max(0, G.p2.lp - atkVal);
-        addLog(G.p1.name + ' activated "' + tr.name + '": reflected ' + atkVal + " damage!");
+        addLog('activated "' + tr.name + '": reflected ' + atkVal + " damage!", G.p1.name);
       }
     } else if (defIdx === -1) {
       G.p1.lp = Math.max(0, G.p1.lp - atkVal);
-      addLog(atkC.name + " attacked you directly for " + atkVal + " damage!");
+      addLog("attacked " + G.p1.name + " directly with " + atkC.name + " for " + atkVal + " damage!", G.p2.name);
     } else {
       const defC = G.p1.mon[defIdx];
       triggerAnim("hit", defC.uid);
@@ -2393,26 +2396,26 @@
       if (defC.pos === "def") {
         if (atkVal > defStats.def) {
           cleanupEquips("p1", defC.uid); sendToGY("p1", defC); G.p1.mon[defIdx] = null;
-          addLog(atkC.name + " (" + atkVal + ") destroyed your " + defC.name + " (" + defStats.def + " DEF)!");
+          addLog(atkC.name + " (" + atkVal + ") destroyed " + G.p1.name + "'s " + defC.name + " (" + defStats.def + " DEF)!", G.p2.name);
         } else if (defStats.def > atkVal) {
           const diff = defStats.def - atkVal; G.p2.lp = Math.max(0, G.p2.lp - diff);
-          addLog("Your " + defC.name + " blocked " + atkC.name + "! CPU took " + diff + " damage.");
+          addLog("blocked " + atkC.name + "! " + G.p2.name + " took " + diff + " damage.", G.p1.name);
         } else {
-          addLog(atkC.name + " tied your " + defC.name + " in DEF.");
+          addLog(atkC.name + " tied " + G.p1.name + "'s " + defC.name + " in DEF.", G.p2.name);
         }
       } else {
         if (atkVal > defStats.atk) {
           const diff = atkVal - defStats.atk; cleanupEquips("p1", defC.uid); sendToGY("p1", defC); G.p1.mon[defIdx] = null;
           G.p1.lp = Math.max(0, G.p1.lp - diff);
-          addLog(atkC.name + " destroyed your " + defC.name + " and dealt " + diff + " damage!");
+          addLog(atkC.name + " destroyed " + G.p1.name + "'s " + defC.name + " and dealt " + diff + " damage!", G.p2.name);
         } else if (defStats.atk > atkVal) {
           const diff = defStats.atk - atkVal; cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null;
           G.p2.lp = Math.max(0, G.p2.lp - diff);
-          addLog("Your " + defC.name + " beat " + atkC.name + " and dealt " + diff + " damage!");
+          addLog("beat " + atkC.name + " and dealt " + diff + " damage!", G.p1.name);
         } else {
           cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null;
           cleanupEquips("p1", defC.uid); sendToGY("p1", defC); G.p1.mon[defIdx] = null;
-          addLog(atkC.name + " and your " + defC.name + " destroyed each other!");
+          addLog(atkC.name + " and " + defC.name + " destroyed each other!", G.p2.name);
         }
       }
     }
@@ -2427,7 +2430,7 @@
     while (G.p2.hand.length > 6) {
       const discarded = G.p2.hand.pop();
       sendToGY("p2", discarded);
-      addLog(G.p2.name + " discarded " + discarded.name + ".");
+      addLog("discarded " + discarded.name + ".", G.p2.name);
     }
     G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false;
     G.p1.mon.forEach(m => { if (m) m.attacked = false; });
@@ -2435,7 +2438,7 @@
       const drawn = G.p1.deck.pop(); G.p1.hand.push(drawn);
       triggerAnim("draw", drawn.uid);
     }
-    addLog("Your Draw Phase • You drew a card.");
+    addLog("Draw Phase • drew a card.", G.p1.name);
     showPhaseBanner("DRAW PHASE", "TURN " + G.turn + " • YOUR TURN");
     renderDuel();
   }
@@ -2481,13 +2484,18 @@
           (c.uid === lastFxUid ? " fx-glow" : "")
         ) : "";
         if (!c) z.textContent = isMon ? "FAB" : "S/T";
-        else if (c.faceDown && side === "p2") z.innerHTML = '<div class="c-tile c-back' + animCls + '">SET</div>';
-        else if (c.faceDown && side === "p1") z.innerHTML = '<div class="c-tile c-own-facedown' + animCls + '"><div><strong style="color:#7ef2b0;">' + (isMon ? "SET DEF" : "SET S/T") + "</strong></div><div>" + c.name + "</div></div>";
-        else if (c.type === "monster" || c.type === "fusion") {
+        else if (c.faceDown && side === "p2") {
+          const fdLabel = isMon ? "FACE DOWN DEF" : "SET S/T";
+          z.innerHTML = '<div class="c-tile c-back' + animCls + '">' + fdLabel + "</div>";
+        } else if (c.faceDown && side === "p1") {
+          const fdLabel = isMon ? "FACE DOWN DEF" : "SET S/T";
+          z.innerHTML = '<div class="c-tile c-own-facedown' + animCls + '"><div><strong style="color:#7ef2b0;">' + fdLabel + "</strong></div><div>" + c.name + "</div></div>";
+        } else if (c.type === "monster" || c.type === "fusion") {
           const st = getLiveStats(side, c);
+          const posLabel = c.pos === "atk" ? "ATK" : "FACE UP DEF";
           const atkTxt = st.atkBonus ? ('<span class="boosted">' + st.atk + "</span>") : st.atk;
           const defTxt = st.defBonus ? ('<span class="boosted">' + st.def + "</span>") : st.def;
-          z.innerHTML = '<div class="c-tile c-' + c.type + animCls + '"><div><strong>' + c.name + "</strong></div><div>" + c.pos.toUpperCase() + " " + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : "") + "</div></div>";
+          z.innerHTML = '<div class="c-tile c-' + c.type + animCls + '"><div><strong>' + c.name + "</strong></div><div>" + posLabel + " • " + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : "") + "</div></div>";
         } else {
           z.innerHTML = '<div class="c-tile c-' + c.type + animCls + '"><div><strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
         }
@@ -2532,7 +2540,7 @@
           else { c.pos = c.pos === "atk" ? "def" : "atk"; }
           c.switchedTurn = G.turn;
           triggerAnim("flip", c.uid);
-          addLog(G.p1.name + (wasFaceDown ? (" Flip Summoned " + c.name + "!") : (" switched " + c.name + " to " + c.pos.toUpperCase() + ".")));
+          addLog(wasFaceDown ? ("Flip Summoned " + c.name + " to ATK!") : ("switched " + c.name + " to " + (c.pos === "atk" ? "ATK" : "FACE UP DEF") + "."), G.p1.name);
           selField = null;
           if (wasFaceDown) triggerFlipEffect("p1", c);
           sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel();
@@ -2570,7 +2578,7 @@
         b2.onclick = () => {
           const s = G.p1.st.findIndex(x => !x); if (s === -1) return modal("Full", "All 5 S/T zones are full.");
           G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c;
-          addLog(G.p1.name + " set a Spell/Trap card.");
+          addLog("set a Spell/Trap card.", G.p1.name);
           triggerAnim("lay", c.uid);
           sync(null, [{ kind: "lay", uid: c.uid }]); renderDuel();
         };
@@ -2580,7 +2588,7 @@
         b1.onclick = () => {
           const s = G.p1.st.findIndex(x => !x); if (s === -1) return modal("Full", "All 5 S/T zones are full.");
           G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c;
-          addLog(G.p1.name + " set a Spell/Trap card.");
+          addLog("set a Spell/Trap card.", G.p1.name);
           triggerAnim("lay", c.uid);
           sync(null, [{ kind: "lay", uid: c.uid }]); renderDuel();
         };
@@ -2596,14 +2604,14 @@
   $("btn-battle").onclick = () => {
     if (!G || G.active !== "p1" || G.turn === 1 || waitingForTrap) return;
     G.phase = "Battle"; selHand = selField = selFieldST = null;
-    addLog(G.p1.name + " entered Battle Phase.");
+    addLog("entered Battle Phase.", G.p1.name);
     showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p1.name.toUpperCase());
     sync({ title: "BATTLE PHASE", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel();
   };
   $("btn-main2").onclick = () => {
     if (!G || G.active !== "p1" || G.phase !== "Battle" || waitingForTrap) return;
     G.phase = "Main 2"; selAtk = null;
-    addLog(G.p1.name + " entered Main Phase 2.");
+    addLog("entered Main Phase 2.", G.p1.name);
     showPhaseBanner("MAIN PHASE 2", "TURN " + G.turn + " • " + G.p1.name.toUpperCase());
     sync({ title: "MAIN PHASE 2", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel();
   };
