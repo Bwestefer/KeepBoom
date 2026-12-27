@@ -74,7 +74,7 @@
   }
   .guide-card h3 { font-size: 1rem; margin-bottom: 6px; }
 
-  /* LOBBY (SERVER 1 ONLY) */
+  /* LOBBY */
   .srv-btn {
     width: 100%; padding: 14px 12px; text-align: center; background: var(--panel2); border: 2px solid var(--line);
     border-radius: 10px; font-size: 0.95rem;
@@ -204,50 +204,51 @@
     position: absolute; right: 16px; top: -10px; z-index: 30;
     font-size: 1.2rem; font-weight: 900; pointer-events: none;
     text-shadow: 0 2px 6px rgba(0,0,0,0.95);
-    animation: lpFloat 1.2s ease-out forwards;
+    animation: lpFloat 1.5s ease-out forwards;
   }
   .lp-delta.dmg { color: #ff5b5b; }
   .lp-delta.heal { color: #5ef29d; }
   @keyframes lpFloat {
     0%   { opacity: 0; transform: translateY(8px) scale(0.8); }
-    18%  { opacity: 1; transform: translateY(-4px) scale(1.2); }
-    100% { opacity: 0; transform: translateY(-30px) scale(1); }
+    18%  { opacity: 1; transform: translateY(-4px) scale(1.25); }
+    100% { opacity: 0; transform: translateY(-34px) scale(1); }
   }
 
   /* EFFECT CALLOUT POPUP */
   .fx-callout {
-    position: fixed; left: 50%; top: 24%; transform: translateX(-50%);
+    position: fixed; left: 50%; top: 22%; transform: translateX(-50%);
     z-index: 125; pointer-events: none;
-    background: rgba(16, 24, 34, 0.94); border: 2px solid var(--eff-blue);
-    color: #dff7ff; border-radius: 999px; padding: 8px 18px;
-    font-size: 0.92rem; font-weight: 800; letter-spacing: 0.4px;
-    box-shadow: 0 0 22px rgba(102, 217, 255, 0.55);
-    animation: fxPop 1.65s ease-out forwards;
+    background: rgba(16, 24, 34, 0.96); border: 2px solid var(--eff-blue);
+    color: #dff7ff; border-radius: 999px; padding: 10px 22px;
+    font-size: 1rem; font-weight: 900; letter-spacing: 0.5px;
+    box-shadow: 0 0 28px rgba(102, 217, 255, 0.75);
+    animation: fxPop 2.1s ease-out forwards;
   }
   @keyframes fxPop {
-    0%   { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.92); }
-    14%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.06); }
-    82%  { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1); }
-    100% { opacity: 0; transform: translateX(-50%) translateY(-18px) scale(0.96); }
+    0%   { opacity: 0; transform: translateX(-50%) translateY(14px) scale(0.85); }
+    14%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.12); }
+    78%  { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-20px) scale(0.95); }
   }
 
-  /* BATTLE CLASH BEAM */
+  /* BATTLE CLASH BEAM + POP RING */
   .clash-beam {
-    position: fixed; left: 50%; top: 48%; width: 220px; height: 8px;
+    position: fixed; left: 50%; top: 48%; width: 260px; height: 12px;
     transform: translate(-50%, -50%) rotate(-12deg) scaleX(0);
     z-index: 124; pointer-events: none; border-radius: 999px;
-    background: linear-gradient(90deg, transparent, #ff6b4a, #fff0a8, #ff6b4a, transparent);
-    box-shadow: 0 0 24px rgba(255, 120, 60, 0.95);
-    animation: beamSweep 0.72s ease-out forwards;
+    background: linear-gradient(90deg, transparent, #ff6b4a, #fff3b0, #ff6b4a, transparent);
+    box-shadow: 0 0 32px rgba(255, 120, 60, 1);
+    animation: beamSweep 1.35s ease-out forwards;
   }
   .clash-beam.fx-beam {
     background: linear-gradient(90deg, transparent, #66d9ff, #e6fbff, #66d9ff, transparent);
-    box-shadow: 0 0 24px rgba(102, 217, 255, 0.95);
+    box-shadow: 0 0 32px rgba(102, 217, 255, 1);
   }
   @keyframes beamSweep {
     0%   { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scaleX(0.1); }
-    35%  { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scaleX(1.25); }
-    100% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scaleX(1.5); }
+    30%  { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scaleX(1.35); }
+    65%  { opacity: 0.9; transform: translate(-50%, -50%) rotate(-12deg) scaleX(1.55); }
+    100% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scaleX(1.85); }
   }
 
   .opp-hand-bar {
@@ -277,43 +278,46 @@
   .hand-bar { display: flex; gap: 6px; overflow-x: auto; min-height: 98px; padding: 6px 2px; }
   .hand-bar .c-tile { min-width: 112px; max-width: 112px; height: 92px; }
 
-  /* CARD & COMBAT ANIMATIONS */
-  .c-tile.just-drawn { animation: drawSlide 0.72s ease-out; }
+  /* LONGER POPPING CARD & COMBAT ANIMATIONS */
+  .c-tile.just-drawn { animation: drawSlide 0.9s ease-out; }
   @keyframes drawSlide {
-    0%   { opacity: 0; transform: translateX(56px) translateY(-32px) scale(0.75); }
+    0%   { opacity: 0; transform: translateX(64px) translateY(-36px) scale(0.72); }
     100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
   }
-  .c-tile.just-laid { animation: cardLay 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+  .c-tile.just-laid { animation: cardLay 0.95s cubic-bezier(0.22, 1, 0.36, 1); }
   @keyframes cardLay {
-    0%   { opacity: 0; transform: scale(1.5) translateY(28px); box-shadow: 0 0 26px rgba(240,192,90,0.95); }
-    65%  { opacity: 1; transform: scale(0.95) translateY(-2px); box-shadow: 0 0 12px rgba(240,192,90,0.55); }
+    0%   { opacity: 0; transform: scale(1.65) translateY(30px); box-shadow: 0 0 32px rgba(240,192,90,1); }
+    55%  { opacity: 1; transform: scale(0.92) translateY(-3px); box-shadow: 0 0 18px rgba(240,192,90,0.7); }
     100% { opacity: 1; transform: scale(1) translateY(0); box-shadow: none; }
   }
-  .c-tile.just-flipped { animation: cardFlip 0.75s ease-in-out; }
+  .c-tile.just-flipped { animation: cardFlip 1.25s ease-in-out; }
   @keyframes cardFlip {
-    0%   { transform: rotateY(90deg) scale(1.18); opacity: 0.4; box-shadow: 0 0 20px rgba(102,217,255,0.85); }
-    55%  { transform: rotateY(-16deg) scale(1.1); opacity: 1; box-shadow: 0 0 26px rgba(102,217,255,0.95); }
+    0%   { transform: rotateY(90deg) scale(1.25); opacity: 0.35; box-shadow: 0 0 28px rgba(102,217,255,1); }
+    45%  { transform: rotateY(-18deg) scale(1.22); opacity: 1; box-shadow: 0 0 36px rgba(102,217,255,1); }
     100% { transform: rotateY(0deg) scale(1); opacity: 1; box-shadow: none; }
   }
-  .c-tile.atk-lunge { animation: atkLunge 0.78s ease-in-out; }
+  .c-tile.atk-lunge { animation: atkLunge 1.45s ease-in-out; }
   @keyframes atkLunge {
     0%   { transform: translateY(0) scale(1); }
-    35%  { transform: translateY(-22px) scale(1.22); box-shadow: 0 0 28px rgba(255,100,60,1); }
-    65%  { transform: translateY(6px) scale(0.96); }
+    25%  { transform: translateY(-28px) scale(1.32); box-shadow: 0 0 38px rgba(255,115,50,1); }
+    55%  { transform: translateY(10px) scale(0.92); }
+    80%  { transform: translateY(-8px) scale(1.1); }
     100% { transform: translateY(0) scale(1); }
   }
-  .hit-shake { animation: hitShake 0.68s ease-in-out; box-shadow: 0 0 26px rgba(255,60,60,0.95) !important; }
+  .hit-shake { animation: hitShake 1.35s ease-in-out; box-shadow: 0 0 38px rgba(255,50,50,1) !important; }
   @keyframes hitShake {
     0%, 100% { transform: translateX(0) scale(1); }
-    18% { transform: translateX(-10px) scale(1.05); }
-    36% { transform: translateX(10px) scale(0.96); }
-    54% { transform: translateX(-7px) scale(1.03); }
-    72% { transform: translateX(7px) scale(0.98); }
+    14% { transform: translateX(-14px) scale(1.14); }
+    28% { transform: translateX(14px) scale(0.92); }
+    44% { transform: translateX(-11px) scale(1.09); }
+    60% { transform: translateX(11px) scale(0.95); }
+    78% { transform: translateX(-6px) scale(1.04); }
   }
-  .c-tile.fx-glow { animation: fxGlow 0.92s ease-in-out; }
+  .c-tile.fx-glow { animation: fxGlow 1.55s ease-in-out; }
   @keyframes fxGlow {
     0%, 100% { box-shadow: none; transform: scale(1); }
-    45% { box-shadow: 0 0 30px 9px rgba(102,217,255,1); transform: scale(1.14); }
+    35% { box-shadow: 0 0 36px 12px rgba(102,217,255,1); transform: scale(1.24); }
+    70% { box-shadow: 0 0 24px 7px rgba(240,192,90,0.95); transform: scale(1.12); }
   }
 
   .status-line {
@@ -333,30 +337,30 @@
     pointer-events: none; position: fixed; inset: 0; z-index: 120;
     display: flex; align-items: center; justify-content: center; opacity: 0;
   }
-  .banner-overlay.show { animation: bannerPop 1.55s ease-out forwards; }
+  .banner-overlay.show { animation: bannerPop 1.85s ease-out forwards; }
   .banner-box {
-    background: linear-gradient(90deg, transparent, rgba(20,12,8,0.94) 18%, rgba(20,12,8,0.94) 82%, transparent);
+    background: linear-gradient(90deg, transparent, rgba(20,12,8,0.95) 18%, rgba(20,12,8,0.95) 82%, transparent);
     border-top: 3px solid var(--gold); border-bottom: 3px solid var(--gold);
-    width: 100%; padding: 18px 16px; text-align: center;
-    box-shadow: 0 0 36px rgba(0,0,0,0.85);
+    width: 100%; padding: 20px 16px; text-align: center;
+    box-shadow: 0 0 42px rgba(0,0,0,0.9);
   }
   .banner-title {
-    font-size: clamp(1.5rem, 5vw, 2.5rem); font-weight: 900; letter-spacing: 3px;
-    color: var(--gold); text-transform: uppercase; text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+    font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 900; letter-spacing: 3px;
+    color: var(--gold); text-transform: uppercase; text-shadow: 0 2px 12px rgba(0,0,0,0.95);
   }
   .banner-sub {
-    font-size: 0.95rem; font-weight: 700; color: #f6ede0; margin-top: 4px; letter-spacing: 1px;
+    font-size: 1rem; font-weight: 700; color: #f6ede0; margin-top: 4px; letter-spacing: 1px;
   }
   @keyframes bannerPop {
-    0%   { opacity: 0; transform: scale(0.86); }
-    16%  { opacity: 1; transform: scale(1.04); }
-    26%  { opacity: 1; transform: scale(1); }
-    78%  { opacity: 1; transform: scale(1); }
-    100% { opacity: 0; transform: scale(1.06); }
+    0%   { opacity: 0; transform: scale(0.84); }
+    16%  { opacity: 1; transform: scale(1.06); }
+    28%  { opacity: 1; transform: scale(1); }
+    80%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.08); }
   }
 
   .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.84);
     align-items: center; justify-content: center; z-index: 99; padding: 14px;
   }
   .modal-bg.open { display: flex; }
@@ -423,12 +427,12 @@
           <p><strong>Draw Phase</strong> → <strong>Main Phase 1</strong> → <strong>Battle Phase</strong> (skip on Turn 1) → <strong>Main Phase 2</strong> → <strong>End Turn</strong> (hand limit <strong>6 cards</strong>).</p>
         </div>
         <div class="guide-card">
-          <h3>Fables, Extra Deck &amp; Positions</h3>
-          <p>Extra Deck is capped at <strong>2 Fusion Fables</strong> per duel. Flip Summons go to <strong>ATK</strong>; switching ATK ↔ DEF stays face-up (once per turn). FLIP effects activate when flipped by an attack or card effect unless negated.</p>
+          <h3>Combat Rules</h3>
+          <p><strong>ATK vs ATK:</strong> Lower ATK is destroyed and its owner loses the difference. Equal ATK destroys both with 0 LP damage. <strong>ATK vs DEF:</strong> Higher ATK destroys DEF with 0 LP damage; lower ATK leaves DEF alive and deals DEF − ATK to the attacker's owner; equal does nothing.</p>
         </div>
         <div class="guide-card">
-          <h3>Class Synergies &amp; Traps</h3>
-          <p>Equips and Continuous Spells reward specific classes (Arcane, Warrior, Dragon/Beast, Construct). Traps like <strong>Graveyard Anchor</strong> and <strong>Pitfall</strong> check their exact triggers.</p>
+          <h3>FLIP Effects</h3>
+          <p>FLIP effects trigger when revealed by an attack or effect unless negated, and cards like <strong>Trap-Jaw Roach</strong> let you pick your target.</p>
         </div>
       </div>
       <div id="gtab-strat" class="guide-body" style="display:none;">
@@ -707,7 +711,7 @@
     void ov.offsetWidth;
     ov.classList.add("show");
     if (bannerTimer) clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(() => ov.classList.remove("show"), 1550);
+    bannerTimer = setTimeout(() => ov.classList.remove("show"), 1850);
   }
 
   function showFXCallout(text) {
@@ -716,14 +720,14 @@
     el.className = "fx-callout";
     el.textContent = text;
     document.body.appendChild(el);
-    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1650);
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 2100);
   }
 
   function showClashBeam(kind) {
     const el = document.createElement("div");
     el.className = "clash-beam" + (kind === "fx" ? " fx-beam" : "");
     document.body.appendChild(el);
-    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 760);
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1350);
   }
 
   function returnToMainMenu() {
@@ -1089,7 +1093,7 @@
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
   let myRps = null, oppRps = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
-  let waitingForTrap = false;
+  let waitingForTrap = false, pendingFlipPause = false;
   let lastDrawnUid = null, lastLaidUid = null, lastFlippedUid = null, lastAtkUid = null, lastHitUid = null, lastFxUid = null;
   let prevLP = { p1: 8000, p2: 8000 };
   let modalOnOk = null;
@@ -1150,7 +1154,7 @@
 
   function triggerAnim(kind, uid) {
     if (!uid) return;
-    const map = { draw: [v => lastDrawnUid = v, 780], lay: [v => lastLaidUid = v, 700], flip: [v => lastFlippedUid = v, 780], atk: [v => lastAtkUid = v, 820], hit: [v => lastHitUid = v, 720], fx: [v => lastFxUid = v, 950] };
+    const map = { draw: [v => lastDrawnUid = v, 950], lay: [v => lastLaidUid = v, 1000], flip: [v => lastFlippedUid = v, 1300], atk: [v => lastAtkUid = v, 1500], hit: [v => lastHitUid = v, 1400], fx: [v => lastFxUid = v, 1600] };
     const cfg = map[kind]; if (!cfg) return;
     cfg[0](uid);
     setTimeout(() => {
@@ -1172,11 +1176,11 @@
     delta.className = "lp-delta " + (isDmg ? "dmg" : "heal");
     delta.textContent = (diff > 0 ? "+" : "") + diff;
     barEl.appendChild(delta);
-    setTimeout(() => { if (delta.parentNode) delta.parentNode.removeChild(delta); }, 1250);
-    if (isDmg) { barEl.classList.remove("hit-shake"); void barEl.offsetWidth; barEl.classList.add("hit-shake"); setTimeout(() => barEl.classList.remove("hit-shake"), 700); }
+    setTimeout(() => { if (delta.parentNode) delta.parentNode.removeChild(delta); }, 1500);
+    if (isDmg) { barEl.classList.remove("hit-shake"); void barEl.offsetWidth; barEl.classList.add("hit-shake"); setTimeout(() => barEl.classList.remove("hit-shake"), 1200); }
     valEl.classList.remove("lp-dmg", "lp-heal"); void valEl.offsetWidth; valEl.classList.add(isDmg ? "lp-dmg" : "lp-heal");
-    setTimeout(() => valEl.classList.remove("lp-dmg", "lp-heal"), 750);
-    const start = performance.now(), dur = 480;
+    setTimeout(() => valEl.classList.remove("lp-dmg", "lp-heal"), 1100);
+    const start = performance.now(), dur = 720;
     const step = now => { const t = Math.min(1, (now - start) / dur); valEl.textContent = Math.round(oldLP + (newLP - oldLP) * t) + " LP"; if (t < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
@@ -1397,7 +1401,7 @@
   let presenceTimer = null, pruneTimer = null, lobbyPeers = {};
 
   function stopTimers() { if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; } if (pruneTimer) { clearInterval(pruneTimer); pruneTimer = null; } }
-  function disconnectAll() { stopTimers(); try { if (mqttClient) mqttClient.end(true); } catch (_) {} mqttClient = null; lobbyPeers = {}; matchTopic = ""; activeMatchId = ""; oppId = null; waitingForTrap = false; renderLobbyPlayers(); }
+  function disconnectAll() { stopTimers(); try { if (mqttClient) mqttClient.end(true); } catch (_) {} mqttClient = null; lobbyPeers = {}; matchTopic = ""; activeMatchId = ""; oppId = null; waitingForTrap = false; pendingFlipPause = false; renderLobbyPlayers(); }
   function pubLobby(msg) { if (isSolo || !mqttClient || !mqttClient.connected || !lobbyTopic) return; mqttClient.publish(lobbyTopic, JSON.stringify({ from: myClientId, name: myName, msg })); }
   function send(msg) { if (isSolo || !mqttClient || !mqttClient.connected || !matchTopic) return; mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg })); }
   function mirror(state) { return { turn: state.turn, active: state.active === "p1" ? "p2" : "p1", phase: state.phase, summonUsed: state.summonUsed, over: state.over, lastLog: state.lastLog, log: state.log || [], p1: state.p2, p2: state.p1 }; }
@@ -1539,7 +1543,7 @@
       p1: { name: isHost ? hName : gName, lp: 8000, deck: isHost ? hCards : gCards, hand: (isHost ? hCards : gCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], fusionsUsed: 0 },
       p2: { name: isHost ? gName : hName, lp: 8000, deck: isHost ? gCards : hCards, hand: (isHost ? gCards : hCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], fusionsUsed: 0 }
     };
-    prevLP = { p1: 8000, p2: 8000 }; selHand = selField = selFieldST = selAtk = null; waitingForTrap = false;
+    prevLP = { p1: 8000, p2: 8000 }; selHand = selField = selFieldST = selAtk = null; waitingForTrap = false; pendingFlipPause = false;
     $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
     showPhaseBanner("TURN 1", myTurnFirst ? "YOUR TURN • MAIN PHASE 1" : (oppName.toUpperCase() + "'S TURN • MAIN PHASE 1"));
     if (isSolo && !myTurnFirst) scheduleAITurn();
@@ -1569,19 +1573,20 @@
     sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: card.uid }]); renderDuel();
   }
 
-  function triggerFlipOnReveal(side, card, opts) {
+  function triggerFlipOnReveal(side, card, opts, onDone) {
     const options = opts || {};
     const negated = !!(options.negateFlip || (card && card.negateFlipNext));
     if (card) card.negateFlipNext = false;
     if (negated) {
       if (card) addLog(card.name + "'s FLIP effect was negated!", G[side].name);
+      if (onDone) onDone(false);
       return false;
     }
-    return triggerFlipEffect(side, card, options);
+    return triggerFlipEffect(side, card, options, onDone);
   }
 
-  function triggerFlipEffect(side, card, opts) {
-    if (!G || !card) return false;
+  function triggerFlipEffect(side, card, opts, onDone) {
+    if (!G || !card) { if (onDone) onDone(false); return false; }
     const options = opts || {};
     const opp = side === "p1" ? "p2" : "p1", actor = G[side].name;
     triggerAnim("fx", card.uid); showClashBeam("fx");
@@ -1589,42 +1594,58 @@
     if (card.id === "m25") {
       const spells = ensureGY(side).map((c, i) => (c && c.type === "spell") ? { c, i } : null).filter(Boolean);
       showFXCallout("FLIP: Rune Librarian");
-      if (!spells.length) { addLog("Rune Librarian FLIP: no Spells in GY.", actor); return false; }
+      if (!spells.length) { addLog("Rune Librarian FLIP: no Spells in GY.", actor); if (onDone) onDone(false); return false; }
       if (side === "p1") {
+        pendingFlipPause = true;
         const wrap = document.createElement("div"); wrap.className = "gy-list";
-        spells.forEach(s => wrap.appendChild(makePickRow(s.c.name, s.c, null, "Top of Deck", "ok", () => { $("modal").classList.remove("open"); G.p1.deck.push(ensureGY("p1").splice(s.i, 1)[0]); addLog("Rune Librarian returned " + s.c.name + " to top of deck!", actor); sync(); renderDuel(); }, true)));
+        spells.forEach(s => wrap.appendChild(makePickRow(s.c.name, s.c, null, "Top of Deck", "ok", () => {
+          $("modal").classList.remove("open"); pendingFlipPause = false;
+          G.p1.deck.push(ensureGY("p1").splice(s.i, 1)[0]);
+          addLog("Rune Librarian returned " + s.c.name + " to top of deck!", actor);
+          sync(); renderDuel(); if (onDone) onDone(true);
+        }, true)));
         modal("FLIP: Rune Librarian", "Pick 1 Spell from your GY to place on top of your deck:", wrap, false);
         return true;
       } else { G.p2.deck.push(ensureGY("p2").splice(spells[0].i, 1)[0]); addLog("Rune Librarian returned a Spell to top of deck.", actor); }
+      if (onDone) onDone(false);
       return false;
     }
     if (card.id === "m65") {
       const mons = G[opp].mon.map((m, i) => (m && !m.faceDown) ? { m, i } : null).filter(Boolean);
       const sts = G[opp].st.map((s, i) => (s && s.faceDown) ? { s, i } : null).filter(Boolean);
       showFXCallout("FLIP: Trap-Jaw Roach");
-      if (!mons.length && !sts.length) { addLog("Trap-Jaw Roach FLIP: no valid target.", actor); return false; }
-      // Always let the human player choose manually when resolving m65 (including when flipped by an effect on p1)
-      const canChooseManually = side === "p1" || (options.source === "effect" && G.active === "p1");
+      if (!mons.length && !sts.length) { addLog("Trap-Jaw Roach FLIP: no valid target.", actor); if (onDone) onDone(false); return false; }
+      const canChooseManually = side === "p1" || (options.source === "attack" && side === "p1");
       if (canChooseManually) {
+        pendingFlipPause = true;
         const wrap = document.createElement("div"); wrap.className = "gy-list";
         mons.forEach(t => wrap.appendChild(makePickRow("Destroy Fable: " + t.m.name, t.m, opp, "Destroy", "primary", () => {
-          $("modal").classList.remove("open"); cleanupEquips(opp, t.m.uid); sendToGY(opp, t.m); G[opp].mon[t.i] = null;
+          $("modal").classList.remove("open"); pendingFlipPause = false;
+          cleanupEquips(opp, t.m.uid); sendToGY(opp, t.m); G[opp].mon[t.i] = null;
           triggerAnim("hit", t.m.uid); showClashBeam("atk");
-          addLog("Trap-Jaw Roach destroyed " + t.m.name + "!", actor); sync(null, [{ kind: "hit", uid: t.m.uid }]); renderDuel();
+          addLog("Trap-Jaw Roach destroyed " + t.m.name + "!", actor);
+          sync(null, [{ kind: "hit", uid: t.m.uid }]); renderDuel(); if (onDone) onDone(true);
         }, true)));
         sts.forEach(t => wrap.appendChild(makePickRow("Bounce Set S/T (Slot " + (t.i + 1) + ")", t.s, null, "Return", "ok", () => {
-          $("modal").classList.remove("open"); G[opp].hand.push(G[opp].st[t.i]); G[opp].st[t.i] = null;
+          $("modal").classList.remove("open"); pendingFlipPause = false;
+          G[opp].hand.push(G[opp].st[t.i]); G[opp].st[t.i] = null;
           triggerAnim("fx", card.uid);
-          addLog("Trap-Jaw Roach returned a set S/T to hand!", actor); sync(); renderDuel();
+          addLog("Trap-Jaw Roach returned a set S/T to hand!", actor);
+          sync(); renderDuel(); if (onDone) onDone(true);
         }, false)));
         const skip = document.createElement("button"); skip.type = "button"; skip.textContent = "Skip Effect"; skip.style.marginTop = "6px";
-        skip.onclick = () => { $("modal").classList.remove("open"); addLog("Trap-Jaw Roach effect skipped.", actor); sync(); renderDuel(); };
+        skip.onclick = () => {
+          $("modal").classList.remove("open"); pendingFlipPause = false;
+          addLog("Trap-Jaw Roach effect skipped.", actor);
+          sync(); renderDuel(); if (onDone) onDone(true);
+        };
         wrap.appendChild(skip);
-        modal("FLIP: Trap-Jaw Roach", "Choose 1 target card (no auto-pick):", wrap, false);
+        modal("FLIP: Trap-Jaw Roach", "Choose 1 face-up opp Fable to destroy, 1 set opp S/T to bounce, or Skip:", wrap, false);
         return true;
       } else if (mons.length) {
         const t = mons[0]; cleanupEquips(opp, t.m.uid); sendToGY(opp, t.m); G[opp].mon[t.i] = null; triggerAnim("hit", t.m.uid); addLog("Trap-Jaw Roach destroyed " + t.m.name + "!", actor);
       }
+      if (onDone) onDone(false);
       return false;
     }
     if (card.id === "m26") {
@@ -1643,6 +1664,7 @@
       });
       if (!isSolo) sync(null, drawAnims);
       renderDuel();
+      if (onDone) onDone(true);
       return true;
     }
     if (card.id === "m28" && G[side].deck.length) {
@@ -1662,7 +1684,56 @@
       if (gyI !== -1) { G[side].hand.push(ensureGY(side).splice(gyI, 1)[0]); showFXCallout("FLIP: Comic Mashup"); addLog("Comic Inker recovered Comic Mashup!", actor); }
       else if (dkI !== -1) { G[side].hand.push(G[side].deck.splice(dkI, 1)[0]); showFXCallout("FLIP: Comic Mashup"); addLog("Comic Inker searched Comic Mashup!", actor); }
     }
+    if (onDone) onDone(false);
     return false;
+  }
+
+  function resolveBattlePair(atkSide, atkIdx, defSide, defIdx, anims) {
+    const defSideName = defSide, atkSideName = atkSide;
+    const atkC = G[atkSideName].mon[atkIdx];
+    const defC = G[defSideName].mon[defIdx];
+    if (!atkC || !defC) return;
+    const atkStats = getLiveStats(atkSideName, atkC);
+    const defStats = getLiveStats(defSideName, defC);
+
+    if (defC.pos === "def") {
+      if (atkStats.atk > defStats.def) {
+        cleanupEquips(defSideName, defC.uid); sendToGY(defSideName, defC); G[defSideName].mon[defIdx] = null;
+        showFXCallout("DEF BROKEN: " + defC.name + " DESTROYED");
+        addLog(atkC.name + " destroyed " + defC.name + " in FACE UP DEF (0 LP dmg)!", G[atkSideName].name);
+      } else if (atkStats.atk < defStats.def) {
+        const diff = defStats.def - atkStats.atk;
+        G[atkSideName].lp = Math.max(0, G[atkSideName].lp - diff);
+        showFXCallout("WALL HELD: -" + diff + " LP");
+        addLog(defC.name + " held in FACE UP DEF (" + atkC.name + " survives; -" + diff + " LP to " + G[atkSideName].name + ").", G[defSideName].name);
+      } else {
+        showFXCallout("STALEMATE (ATK = DEF)");
+        addLog("ATK = DEF (" + atkStats.atk + "): nothing happens!", G[atkSideName].name);
+      }
+    } else {
+      if (atkStats.atk > defStats.atk) {
+        const diff = atkStats.atk - defStats.atk;
+        cleanupEquips(defSideName, defC.uid); sendToGY(defSideName, defC); G[defSideName].mon[defIdx] = null;
+        G[defSideName].lp = Math.max(0, G[defSideName].lp - diff);
+        triggerAnim("hit", defC.uid); if (anims) anims.push({ kind: "hit", uid: defC.uid });
+        showFXCallout(atkC.name + " WINS (-" + diff + " LP)");
+        addLog(atkC.name + " (" + atkStats.atk + ") destroyed " + defC.name + " (" + defStats.atk + ") (-" + diff + " LP)!", G[atkSideName].name);
+      } else if (atkStats.atk < defStats.atk) {
+        const diff = defStats.atk - atkStats.atk;
+        cleanupEquips(atkSideName, atkC.uid); sendToGY(atkSideName, atkC); G[atkSideName].mon[atkIdx] = null;
+        G[atkSideName].lp = Math.max(0, G[atkSideName].lp - diff);
+        triggerAnim("hit", atkC.uid); if (anims) anims.push({ kind: "hit", uid: atkC.uid });
+        showFXCallout(defC.name + " WINS (-" + diff + " LP)");
+        addLog(atkC.name + " (" + atkStats.atk + ") lost to " + defC.name + " (" + defStats.atk + ") — attacker destroyed (-" + diff + " LP)!", G[atkSideName].name);
+      } else {
+        cleanupEquips(atkSideName, atkC.uid); sendToGY(atkSideName, atkC); G[atkSideName].mon[atkIdx] = null;
+        cleanupEquips(defSideName, defC.uid); sendToGY(defSideName, defC); G[defSideName].mon[defIdx] = null;
+        triggerAnim("hit", atkC.uid); triggerAnim("hit", defC.uid);
+        if (anims) { anims.push({ kind: "hit", uid: atkC.uid }, { kind: "hit", uid: defC.uid }); }
+        showFXCallout("DOUBLE KO • 0 LP DMG");
+        addLog("ATK = DEF (" + atkStats.atk + "): both " + atkC.name + " and " + defC.name + " were destroyed (0 LP dmg)!", G[atkSideName].name);
+      }
+    }
   }
 
   function summonMonster(card, handIdx, faceDown, tribSlots) {
@@ -1881,7 +1952,7 @@
   }
 
   function declareAttack(atkIdx, defIdx) {
-    if (waitingForTrap) return;
+    if (waitingForTrap || pendingFlipPause) return;
     const atkC = G.p1.mon[atkIdx]; if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked) return;
     const liveAtk = getLiveStats("p1", atkC).atk;
     if (isSolo) { finalizeAttack(atkIdx, defIdx, chooseCPUTrap("attack", liveAtk)); return; }
@@ -1893,7 +1964,7 @@
     const atkC = G.p1.mon[atkIdx]; if (!atkC) return;
     const atkVal = getLiveStats("p1", atkC).atk; atkC.attacked = true; selAtk = null;
     const anims = [{ kind: "atk", uid: atkC.uid }]; triggerAnim("atk", atkC.uid); showClashBeam("atk");
-    let handledByFlipSync = false;
+    let pausedForFlip = false;
 
     if (chosenTrapIdx >= 0 && G.p2.st[chosenTrapIdx] && G.p2.st[chosenTrapIdx].type === "trap") {
       const tr = G.p2.st[chosenTrapIdx]; sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null; showFXCallout("TRAP: " + tr.name);
@@ -1903,26 +1974,29 @@
       else if (tr.eff === "reflect") { G.p1.lp = Math.max(0, G.p1.lp - atkVal); addLog('activated "' + tr.name + '": reflected ' + atkVal + " dmg!", G.p2.name); }
       modal("Trap Activated!", G.lastLog, null, true);
     } else if (defIdx === -1) {
-      G.p2.lp = Math.max(0, G.p2.lp - atkVal); addLog("attacked directly with " + atkC.name + " for " + atkVal + " damage!", G.p1.name);
+      G.p2.lp = Math.max(0, G.p2.lp - atkVal);
+      showFXCallout("DIRECT HIT: -" + atkVal + " LP");
+      addLog("attacked directly with " + atkC.name + " for " + atkVal + " damage!", G.p1.name);
     } else {
-      const defC = G.p2.mon[defIdx]; triggerAnim("hit", defC.uid); anims.push({ kind: "hit", uid: defC.uid });
-      if (defC.faceDown) {
+      const defC = G.p2.mon[defIdx];
+      const finishBattle = () => {
+        resolveBattlePair("p1", atkIdx, "p2", defIdx, anims);
+        if (G.p2.lp <= 0) { G.over = true; modal("Victory!", "You won!", null, true, returnToMainMenu); }
+        else if (G.p1.lp <= 0) { G.over = true; modal("Defeat", oppName + " won.", null, true, returnToMainMenu); }
+        sync(null, anims);
+        renderDuel();
+      };
+      if (defC && defC.faceDown) {
         defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid });
-        handledByFlipSync = triggerFlipOnReveal("p2", defC, { source: "attack" });
+        pausedForFlip = triggerFlipOnReveal("p2", defC, { source: "attack" }, () => finishBattle());
+        if (pausedForFlip) { renderDuel(); return; }
       }
-      const defStats = getLiveStats("p2", defC);
-      if (defC.pos === "def") {
-        if (atkVal > defStats.def) { cleanupEquips("p2", defC.uid); sendToGY("p2", defC); G.p2.mon[defIdx] = null; addLog(atkC.name + " destroyed " + defC.name + " in FACE UP DEF!", G.p1.name); }
-        else if (defStats.def > atkVal) { const diff = defStats.def - atkVal; G.p1.lp = Math.max(0, G.p1.lp - diff); addLog(defC.name + " blocked " + atkC.name + " in FACE UP DEF (" + diff + " dmg).", G.p2.name); }
-      } else {
-        if (atkVal > defStats.atk) { const diff = atkVal - defStats.atk; cleanupEquips("p2", defC.uid); sendToGY("p2", defC); G.p2.mon[defIdx] = null; G.p2.lp = Math.max(0, G.p2.lp - diff); addLog(atkC.name + " beat " + defC.name + " in ATK (" + diff + " dmg)!", G.p1.name); }
-        else if (defStats.atk > atkVal) { const diff = defStats.atk - atkVal; cleanupEquips("p1", atkC.uid); sendToGY("p1", atkC); G.p1.mon[atkIdx] = null; G.p1.lp = Math.max(0, G.p1.lp - diff); addLog(defC.name + " beat " + atkC.name + " in ATK (" + diff + " dmg).", G.p2.name); }
-        else { cleanupEquips("p1", atkC.uid); sendToGY("p1", atkC); G.p1.mon[atkIdx] = null; cleanupEquips("p2", defC.uid); sendToGY("p2", defC); G.p2.mon[defIdx] = null; addLog("double KO in ATK!", G.p1.name); }
-      }
+      finishBattle();
+      return;
     }
     if (G.p2.lp <= 0) { G.over = true; modal("Victory!", "You won!", null, true, returnToMainMenu); }
     else if (G.p1.lp <= 0) { G.over = true; modal("Defeat", oppName + " won.", null, true, returnToMainMenu); }
-    if (!handledByFlipSync) sync(null, anims);
+    sync(null, anims);
     renderDuel();
   }
 
@@ -1962,10 +2036,10 @@
     return false;
   }
 
-  function scheduleAITurn() { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAIMain, 950); }
+  function scheduleAITurn() { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAIMain, 1200); }
 
   function runAIMain() {
-    if (!isSolo || !G || G.over || G.active !== "p2") return;
+    if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause) return;
     const cpu = G.p2, opp = G.p1, freeMon = cpu.mon.findIndex(x => !x);
     if (!G.summonUsed && freeMon !== -1) {
       const lv4 = cpu.hand.map((c, i) => ({ c, i })).filter(x => x.c.type === "monster" && tribReq(x.c) <= 0);
@@ -1982,19 +2056,19 @@
       else if (c.type === "spell" && c.eff === "burn" && soloDiff !== "easy") { cpu.hand.splice(i, 1); sendToGY("p2", c); opp.lp = Math.max(0, opp.lp - c.val); showClashBeam("fx"); showFXCallout("-" + c.val + " LP"); addLog("activated " + c.name + " (-" + c.val + " LP)!", cpu.name); if (checkSoloEnd()) { renderDuel(); return; } }
     }
     renderDuel();
-    aiTimer = setTimeout(G.turn > 1 ? runAIBattle : endAITurn, 850);
+    aiTimer = setTimeout(G.turn > 1 ? runAIBattle : endAITurn, 1150);
   }
 
   function runAIBattle() {
-    if (!isSolo || !G || G.over || G.active !== "p2") return;
+    if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause) return;
     G.phase = "Battle"; showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p2.name.toUpperCase());
-    addLog("entered Battle Phase.", G.p2.name); renderDuel(); aiTimer = setTimeout(stepAIAttack, 750);
+    addLog("entered Battle Phase.", G.p2.name); renderDuel(); aiTimer = setTimeout(stepAIAttack, 1150);
   }
 
   function stepAIAttack() {
-    if (!isSolo || !G || G.over || G.active !== "p2") return;
+    if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause) return;
     const cpu = G.p2, opp = G.p1, atkIdx = cpu.mon.findIndex(m => m && !m.faceDown && m.pos === "atk" && !m.attacked);
-    if (atkIdx === -1) { aiTimer = setTimeout(endAITurn, 650); return; }
+    if (atkIdx === -1) { aiTimer = setTimeout(endAITurn, 950); return; }
     const atkC = cpu.mon[atkIdx], atkVal = getLiveStats("p2", atkC).atk;
     const oppMons = opp.mon.map((m, i) => m ? { m, i } : null).filter(Boolean);
     const defIdx = oppMons.length ? oppMons[0].i : -1;
@@ -2010,22 +2084,38 @@
 
   function resolveAIAttack(atkIdx, defIdx, playerTrapIdx) {
     if (!G || G.over) return;
-    const atkC = G.p2.mon[atkIdx]; if (!atkC) { aiTimer = setTimeout(stepAIAttack, 550); return; }
+    const atkC = G.p2.mon[atkIdx]; if (!atkC) { aiTimer = setTimeout(stepAIAttack, 900); return; }
     const atkVal = getLiveStats("p2", atkC).atk; atkC.attacked = true; triggerAnim("atk", atkC.uid); showClashBeam("atk");
+    const afterAttack = () => {
+      renderDuel();
+      if (!checkSoloEnd() && !pendingFlipPause) aiTimer = setTimeout(stepAIAttack, 1350);
+    };
     if (playerTrapIdx >= 0 && G.p1.st[playerTrapIdx]) {
       const tr = G.p1.st[playerTrapIdx]; sendToGY("p1", tr); G.p1.st[playerTrapIdx] = null; showFXCallout("TRAP: " + tr.name);
       if (tr.eff === "destroy_atk") { cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null; addLog('activated "' + tr.name + '": destroyed ' + atkC.name + "!", G.p1.name); }
       else if (tr.eff === "negate_heal") { G.p1.lp += tr.val; addLog('activated "' + tr.name + '": negated!', G.p1.name); }
       else if (tr.eff === "negate_burn") { G.p2.lp = Math.max(0, G.p2.lp - tr.val); addLog('activated "' + tr.name + '": -' + tr.val + " CPU LP!", G.p1.name); }
-    } else if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); addLog("attacked directly for " + atkVal + "!", G.p2.name); }
-    else {
-      const defC = G.p1.mon[defIdx]; triggerAnim("hit", defC.uid);
-      if (defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); triggerFlipOnReveal("p1", defC, { source: "attack" }); }
-      const defStats = getLiveStats("p1", defC);
-      if (defC.pos === "def") { if (atkVal > defStats.def) { cleanupEquips("p1", defC.uid); sendToGY("p1", defC); G.p1.mon[defIdx] = null; addLog("destroyed " + defC.name + " in FACE UP DEF!", G.p2.name); } }
-      else if (atkVal > defStats.atk) { const diff = atkVal - defStats.atk; cleanupEquips("p1", defC.uid); sendToGY("p1", defC); G.p1.mon[defIdx] = null; G.p1.lp = Math.max(0, G.p1.lp - diff); addLog("beat " + defC.name + " in ATK (" + diff + " dmg)!", G.p2.name); }
+      afterAttack();
+      return;
     }
-    renderDuel(); if (!checkSoloEnd()) aiTimer = setTimeout(stepAIAttack, 750);
+    if (defIdx === -1) {
+      G.p1.lp = Math.max(0, G.p1.lp - atkVal);
+      showFXCallout("DIRECT HIT: -" + atkVal + " LP");
+      addLog("attacked directly for " + atkVal + "!", G.p2.name);
+      afterAttack();
+      return;
+    }
+    const defC = G.p1.mon[defIdx];
+    const finishPair = () => {
+      resolveBattlePair("p2", atkIdx, "p1", defIdx, null);
+      afterAttack();
+    };
+    if (defC && defC.faceDown) {
+      defC.faceDown = false; triggerAnim("flip", defC.uid);
+      const paused = triggerFlipOnReveal("p1", defC, { source: "attack" }, () => finishPair());
+      if (paused) { renderDuel(); return; }
+    }
+    finishPair();
   }
 
   function endAITurn() {
@@ -2055,9 +2145,10 @@
     const lbl = document.createElement("span"); lbl.className = "muted"; lbl.style.marginRight = "6px"; lbl.textContent = G.p2.name + "'s Hand (" + count + "):"; oppHandEl.appendChild(lbl);
     for (let i = 0; i < count; i++) { const b = document.createElement("div"); b.className = "opp-card-back"; oppHandEl.appendChild(b); }
 
-    $("btn-battle").disabled = !mine || G.turn === 1 || G.phase === "Battle" || G.over || waitingForTrap;
-    $("btn-main2").disabled = !mine || G.phase !== "Battle" || G.over || waitingForTrap;
-    $("btn-end").disabled = !mine || G.over || waitingForTrap;
+    const locked = G.over || waitingForTrap || pendingFlipPause;
+    $("btn-battle").disabled = !mine || G.turn === 1 || G.phase === "Battle" || locked;
+    $("btn-main2").disabled = !mine || G.phase !== "Battle" || locked;
+    $("btn-end").disabled = !mine || locked;
 
     const drawRow = (id, side, isMon) => {
       const el = $(id); el.innerHTML = "";
@@ -2079,7 +2170,7 @@
           z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + animCls + '">' + artImg + '<div><span class="pos-tag">' + posLabel + '</span> <strong>' + c.name + "</strong></div><div>" + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : "") + "</div></div>";
         } else z.innerHTML = '<div class="c-tile c-' + c.type + animCls + '"><div><span class="pos-tag">' + (c.faceDown ? "SET S/T" : "FACE UP S/T") + '</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
         z.onclick = () => {
-          if (G.over || waitingForTrap) return;
+          if (locked) return;
           if (mine && G.phase === "Battle" && isMon) {
             if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) { selAtk = i; selHand = selField = selFieldST = null; renderDuel(); return; }
             if (side === "p2" && selAtk !== null) { declareAttack(selAtk, c ? i : -1); return; }
@@ -2106,7 +2197,7 @@
     if (selField !== null && G.p1.mon[selField]) {
       const c = G.p1.mon[selField], idx = selField;
       const bv = document.createElement("button"); bv.type = "button"; bv.textContent = "View"; bv.onclick = () => viewCardPopup(c, "p1"); acts.append(bv);
-      if (mine && G.phase !== "Battle" && !G.over && !waitingForTrap) {
+      if (mine && G.phase !== "Battle" && !locked) {
         const bp = document.createElement("button"); bp.type = "button";
         bp.textContent = c.faceDown ? "Flip Summon (ATK)" : (c.pos === "atk" ? "Switch to Face-Up DEF" : "Switch to Face-Up ATK");
         bp.disabled = c.switchedTurn === G.turn || c.summonedTurn === G.turn || c.attacked;
@@ -2127,12 +2218,12 @@
     } else if (selFieldST !== null && G.p1.st[selFieldST]) {
       const c = G.p1.st[selFieldST], idx = selFieldST;
       const bv = document.createElement("button"); bv.type = "button"; bv.textContent = "View"; bv.onclick = () => viewCardPopup(c, null); acts.append(bv);
-      if (mine && G.phase !== "Battle" && !G.over && !waitingForTrap && c.faceDown) {
+      if (mine && G.phase !== "Battle" && !locked && c.faceDown) {
         if (c.type === "spell") { const ba = document.createElement("button"); ba.type = "button"; ba.className = "ok"; ba.textContent = "Activate Spell"; ba.onclick = () => activateSpellCard(c, false, idx); acts.append(ba); }
         if (c.type === "trap" && c.eff === "gy_anchor") { const bt = document.createElement("button"); bt.type = "button"; bt.className = "ok"; bt.textContent = "Activate Anchor"; bt.onclick = () => activateTrapFromField(c, idx); acts.append(bt); }
       }
     } else if (selHand !== null && G.p1.hand[selHand]) {
-      const c = G.p1.hand[selHand], i = selHand, canAct = mine && G.phase !== "Battle" && !G.over && !waitingForTrap;
+      const c = G.p1.hand[selHand], i = selHand, canAct = mine && G.phase !== "Battle" && !locked;
       const bv = document.createElement("button"); bv.type = "button"; bv.textContent = "View"; bv.onclick = () => viewCardPopup(c, null); acts.append(bv);
       if (c.type === "monster") {
         if (c.id === "m42") {
@@ -2153,14 +2244,14 @@
         acts.append(b1);
       }
     }
-    if (mine && G.phase === "Battle" && selAtk !== null && !G.p2.mon.some(Boolean) && !waitingForTrap) {
+    if (mine && G.phase === "Battle" && selAtk !== null && !G.p2.mon.some(Boolean) && !locked) {
       const bd = document.createElement("button"); bd.type = "button"; bd.className = "primary"; bd.textContent = "Direct Attack!"; bd.onclick = () => declareAttack(selAtk, -1); acts.append(bd);
     }
   }
 
-  $("btn-battle").onclick = () => { if (!G || G.active !== "p1" || G.turn === 1 || waitingForTrap) return; G.phase = "Battle"; selHand = selField = selFieldST = null; addLog("entered Battle Phase.", G.p1.name); showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p1.name.toUpperCase()); sync({ title: "BATTLE PHASE", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel(); };
-  $("btn-main2").onclick = () => { if (!G || G.active !== "p1" || G.phase !== "Battle" || waitingForTrap) return; G.phase = "Main 2"; selAtk = null; addLog("entered Main Phase 2.", G.p1.name); showPhaseBanner("MAIN PHASE 2", "TURN " + G.turn + " • " + G.p1.name.toUpperCase()); sync({ title: "MAIN PHASE 2", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel(); };
-  $("btn-end").onclick = () => { if (!G || G.active !== "p1" || G.over || waitingForTrap) return; if (G.p1.hand.length > 6) { openDiscardModal(); return; } finishEndTurn(); };
+  $("btn-battle").onclick = () => { if (!G || G.active !== "p1" || G.turn === 1 || waitingForTrap || pendingFlipPause) return; G.phase = "Battle"; selHand = selField = selFieldST = null; addLog("entered Battle Phase.", G.p1.name); showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p1.name.toUpperCase()); sync({ title: "BATTLE PHASE", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel(); };
+  $("btn-main2").onclick = () => { if (!G || G.active !== "p1" || G.phase !== "Battle" || waitingForTrap || pendingFlipPause) return; G.phase = "Main 2"; selAtk = null; addLog("entered Main Phase 2.", G.p1.name); showPhaseBanner("MAIN PHASE 2", "TURN " + G.turn + " • " + G.p1.name.toUpperCase()); sync({ title: "MAIN PHASE 2", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel(); };
+  $("btn-end").onclick = () => { if (!G || G.active !== "p1" || G.over || waitingForTrap || pendingFlipPause) return; if (G.p1.hand.length > 6) { openDiscardModal(); return; } finishEndTurn(); };
   $("btn-surrender").onclick = () => {
     if (!G) return;
     const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
