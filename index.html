@@ -13,7 +13,7 @@
     --mon: #6b3f1d; --fus: #4a236b; --spell: #195439; --trap: #5c192b; --red: #8f2222; --ok: #29945a;
     --eff-blue: #66d9ff;
   }
-  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0; font-family: system-ui, -apple-system, sans-serif;
     background: radial-gradient(circle at 50% 0%, #2a1912, #0b0806 70%);
@@ -99,7 +99,7 @@
     position: relative; overflow: hidden;
   }
   .c-monster { background: linear-gradient(155deg, #8c5527, var(--mon)); border-color: #d69d63; }
-  .c-fusion  { background: linear-gradient(155deg, #2b4c8c, #122347); border-color: #7ab2ff; }
+  .c-fusion  { background: linear-gradient(155deg, #6e359c, var(--fus)); border-color: #c595f5; }
   .c-spell   { background: linear-gradient(155deg, #247d54, var(--spell)); border-color: #63c997; }
   .c-trap    { background: linear-gradient(155deg, #8c2841, var(--trap)); border-color: #e06a85; }
   .c-tile.has-effect::before {
@@ -116,11 +116,8 @@
     border-radius: 5px; padding: 1px 5px; font-weight: 900; color: #fff0bd; font-size: 0.7rem;
   }
   .c-back {
-    background: linear-gradient(145deg, #3b2416, #140e0b); border: 2px solid #9f7539; color: var(--gold);
+    background: #140e0b; border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
-  }
-  .c-back-img {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
   }
   .c-own-facedown {
     background: repeating-linear-gradient(45deg, #1b1510, #1b1510 6px, #2b2117 6px, #2b2117 12px);
@@ -143,12 +140,12 @@
     font-size: 0.88rem; margin: 10px 0; line-height: 1.4; flex: 1;
   }
   .card-art {
-    width: 100%; height: 185px; object-fit: contain;
+    width: 100%; height: 132px; object-fit: contain;
     background: radial-gradient(circle at 50% 65%, rgba(240,192,90,0.18), rgba(14,10,7,0.92));
     border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px;
   }
-  .tile-art { width: 32px; height: 42px; object-fit: contain; float: right; margin-left: 4px; border-radius: 3px; }
-  .vm-art { width: 170px; height: 225px; object-fit: contain; display: block; margin: 0 auto 8px; border-radius: 6px; }
+  .tile-art { width: 30px; height: 30px; object-fit: contain; float: right; margin-left: 4px; }
+  .vm-art { width: 120px; height: 120px; object-fit: contain; display: block; margin: 0 auto 8px; }
   .viewer-mod {
     background: #14222b; border: 1px solid var(--eff-blue); color: #bceeff;
     border-radius: 6px; padding: 8px; font-size: 0.78rem; margin-bottom: 8px; text-align: left;
@@ -248,28 +245,32 @@
 
   .opp-hand-bar {
     display: flex; gap: 5px; justify-content: center; align-items: center; flex-wrap: wrap;
-    min-height: 44px; margin-bottom: 6px; padding: 4px 8px;
+    min-height: 36px; margin-bottom: 6px; padding: 4px 8px;
     background: rgba(20,14,10,0.75); border: 1px solid #4d3821; border-radius: 8px;
   }
   .opp-card-back {
-    width: 28px; height: 38px; border-radius: 4px; overflow: hidden;
+    width: 24px; height: 34px; border-radius: 4px;
     background: linear-gradient(145deg, #3b2416, #140e0b);
     border: 1.5px solid #c99a45; box-shadow: 0 2px 4px rgba(0,0,0,0.5);
   }
-  .opp-card-back img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .board-half { background: #140f0c; border: 2px solid #4d3821; border-radius: 10px; padding: 6px; margin-bottom: 6px; }
   .zrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 5px; }
   .zrow:last-child { margin-bottom: 0; }
   .zone {
-    height: 82px; border: 2px dashed #4f3b24; border-radius: 7px; background: rgba(255,255,255,0.02);
+    height: 78px; border: 2px dashed #4f3b24; border-radius: 7px; background: rgba(255,255,255,0.02);
     display: flex; align-items: center; justify-content: center; font-size: 0.62rem; color: var(--muted);
     padding: 2px; cursor: pointer; position: relative; overflow: hidden;
     perspective: 700px;
   }
   .zone .c-tile { width: 100%; height: 100%; min-height: 0; padding: 3px 4px; font-size: 0.56rem; }
-  .zone.def .c-tile { transform: none; width: 100%; height: 100%; padding: 4px 6px; }
-  .zone.def .tile-art { width: 28px; height: 34px; }
+  .zone.def .c-tile {
+    transform: none;
+    width: 100%; height: 100%;
+    padding: 4px 6px;
+  }
+  .zone.def .tile-art { width: 28px; height: 28px; }
 
+  /* Face-down vs face-up rims */
   .zone .c-tile.is-facedown,
   .zone .c-tile.c-back,
   .zone .c-tile.c-own-facedown {
@@ -281,25 +282,38 @@
     box-shadow: 0 0 8px rgba(255, 59, 59, 0.4);
   }
 
+  /* DEF blue shield & ATK red sword overlays */
   .zone .c-tile.pos-def::after,
   .zone .c-tile.pos-atk::after {
-    position: absolute; right: 4px; bottom: 3px; z-index: 4; pointer-events: none;
-    font-size: 0.72rem; line-height: 1; padding: 2px 4px; border-radius: 5px; font-weight: 900;
+    position: absolute;
+    right: 4px;
+    bottom: 3px;
+    z-index: 4;
+    pointer-events: none;
+    font-size: 0.72rem;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 5px;
+    font-weight: 900;
   }
   .zone .c-tile.pos-def::after {
-    content: "🛡️"; background: rgba(18, 86, 175, 0.9); border: 1px solid #7cc4ff;
+    content: "🛡️";
+    background: rgba(18, 86, 175, 0.9);
+    border: 1px solid #7cc4ff;
     box-shadow: 0 0 8px rgba(66, 165, 255, 0.85);
   }
   .zone .c-tile.pos-atk::after {
-    content: "⚔️"; background: rgba(155, 24, 34, 0.9); border: 1px solid #ff8a8a;
+    content: "⚔️";
+    background: rgba(155, 24, 34, 0.9);
+    border: 1px solid #ff8a8a;
     box-shadow: 0 0 8px rgba(255, 72, 72, 0.85);
   }
 
   .zone.target-ok { border-color: var(--gold); background: rgba(240,192,90,0.25); }
   .zone.sel { outline: 2px solid #7ef2b0; }
   .boosted { color: #7ef2b0; font-weight: 900; }
-  .hand-bar { display: flex; gap: 6px; overflow-x: auto; min-height: 102px; padding: 6px 2px; }
-  .hand-bar .c-tile { min-width: 116px; max-width: 116px; height: 96px; }
+  .hand-bar { display: flex; gap: 6px; overflow-x: auto; min-height: 98px; padding: 6px 2px; }
+  .hand-bar .c-tile { min-width: 112px; max-width: 112px; height: 92px; }
 
   .c-tile.just-drawn { animation: drawSlide 0.9s ease-out; }
   @keyframes drawSlide { 0% { opacity: 0; transform: translateX(64px) translateY(-36px) scale(0.72); } 100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); } }
@@ -540,12 +554,9 @@
 (() => {
   const DECKS_KEY = "kb275_decks_v1";
   const LAST_MATCH_KEY = "kb275_last_match_v1";
+  const LAST_STATE_KEY = "kb275_last_state_v1";
   const CLOSED_MATCHES_KEY = "kb275_closed_matches_v1";
-  const MATCH_ACTIVITY_KEY = "kb275_match_activity_v1";
-  const IDLE_TIMEOUT_MS = 5 * 60 * 1000;
-  const IDLE_CHECK_MS = 10 * 1000;
   const MAX_EXTRA_FUSIONS = 2;
-  const CARD_BACK_IMAGE = "images/card-back.png";
   const $ = id => document.getElementById(id);
 
   function show(id) {
@@ -757,7 +768,7 @@
     F("x20","Tactical Mech Sovereign","Military/Construct",8,2700,2800,"General Strike Force + Armored Mech Mk. II."),
     S("s1","Greedy Satchel","Normal","greedy_draw",2,"Limit 1. Draw 2 cards, then place 1 card from your hand on the bottom of your deck."),
     S("s2","Second Wind","Normal","revive",0,"Limit 1. Revive 1 Fable from either GY in ATK (cannot attack this turn)."),
-    S("s3","Equal Price","Normal","equal_price",300,"Limit 1. Both players lose 300 LP."),
+    S("s3","Hijack Signal","Normal","burn",600,"Limit 1. Pay 600 LP, deal 600 damage and weaken opp's lead Fable."),
     S("s4","Comic Mashup","Normal","fusion",1,"Fusion Summon from Extra Deck (max 2/duel). May sub 1 missing material for 300 LP."),
     S("s5","Shatter Spell","Normal","pop_st",1,"Destroy 1 Spell or Trap card on your opponent's field."),
     S("s6","Starfall","Normal","pop",1,"Destroy 1 opponent Fable."),
@@ -869,17 +880,7 @@
   };
 
   const byId = id => CARDS.find(c => c.id === id);
-  const SPRITES = {
-    m1: "images/m1.webp.webp",
-    m3: "images/bucket-head-knight.png",
-    m22: "images/light-sorcerer.png",
-    m23: "images/clockwork-apprentice.png",
-    m61: "images/doomsday-wyrm.png",
-    m77: "images/golden-gryphon.png",
-    m137: "images/pack-alpha.png",
-    m140: "images/sovereign-of-void-sorcery.png",
-    x1: "images/dragon-bane-archknight.png"
-  };
+  const SPRITES = {};
   const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c || c.id === "m42" ? 99 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
@@ -901,7 +902,7 @@
     return ex.length ? ex.map(byId).filter(Boolean) : CARDS.filter(c => c.type === "fusion").slice(0, MAX_EXTRA_FUSIONS);
   }
 
-  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "x1";
+  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m3";
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
   let myRps = null, oppRps = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
@@ -927,9 +928,16 @@
   }
 
   $("btn-start-solo").onclick = () => {
-    const decks = allDecks(), validIdx = decks.map((d, i) => (d.cards.length >= 40 && d.cards.length <= 60) ? i : -1).filter(i => i !== -1);
-    const myIdx = Number($("solo-my-deck").value) || 0, cpuVal = $("solo-cpu-deck").value;
-    const cpuIdx = cpuVal === "random" ? validIdx[Math.floor(Math.random() * validIdx.length)] : Number(cpuVal);
+    const decks = allDecks();
+    const validIdx = decks.map((d, i) => (d.cards.length >= 40 && d.cards.length <= 60) ? i : -1).filter(i => i !== -1);
+    const fallbackIdx = validIdx.length ? validIdx[0] : 0;
+    const rawMyIdx = Number($("solo-my-deck").value);
+    const myIdx = Number.isFinite(rawMyIdx) && validIdx.includes(rawMyIdx) ? rawMyIdx : fallbackIdx;
+    const cpuVal = $("solo-cpu-deck").value;
+    const cpuIdx = cpuVal === "random"
+      ? (validIdx.length ? validIdx[Math.floor(Math.random() * validIdx.length)] : fallbackIdx)
+      : (Number.isFinite(Number(cpuVal)) && validIdx.includes(Number(cpuVal)) ? Number(cpuVal) : fallbackIdx);
+    pickedDeck = myIdx; // FIX: Bind Solo Extra Deck to chosen deck
     isSolo = true; role = "host"; myName = $("p-name").value.trim() || "You"; oppName = "CPU (" + soloDiff.charAt(0).toUpperCase() + soloDiff.slice(1) + ")";
     initDuel(Math.random() < 0.5, myName, oppName, myIdx, cpuIdx);
   };
@@ -959,16 +967,35 @@
     }, cfg[1]);
   }
   function animateLPChange(side, newLP) {
-    const oldLP = prevLP[side]; if (oldLP === undefined || oldLP === newLP) { $(side + "-lp").textContent = newLP + " LP"; return; }
-    const diff = newLP - oldLP; prevLP[side] = newLP;
-    const valEl = $(side + "-lp"), barEl = $(side + "-bar"), isDmg = diff < 0;
-    const delta = document.createElement("div"); delta.className = "lp-delta " + (isDmg ? "dmg" : "heal"); delta.textContent = (diff > 0 ? "+" : "") + diff; barEl.appendChild(delta);
+    const valEl = $(side + "-lp"), barEl = $(side + "-bar");
+    const oldLP = prevLP[side];
+    if (oldLP === undefined || oldLP === newLP) {
+      prevLP[side] = newLP;
+      valEl.textContent = newLP + " LP";
+      return;
+    }
+    const diff = newLP - oldLP;
+    prevLP[side] = newLP;
+    const isDmg = diff < 0;
+    const delta = document.createElement("div");
+    delta.className = "lp-delta " + (isDmg ? "dmg" : "heal");
+    delta.textContent = (diff > 0 ? "+" : "") + diff;
+    barEl.appendChild(delta);
     setTimeout(() => { if (delta.parentNode) delta.parentNode.removeChild(delta); }, 1500);
-    if (isDmg) { barEl.classList.remove("hit-shake"); void barEl.offsetWidth; barEl.classList.add("hit-shake"); setTimeout(() => barEl.classList.remove("hit-shake"), 1200); }
-    valEl.classList.remove("lp-dmg", "lp-heal"); void valEl.offsetWidth; valEl.classList.add(isDmg ? "lp-dmg" : "lp-heal");
+    if (isDmg) {
+      barEl.classList.remove("hit-shake"); void barEl.offsetWidth; barEl.classList.add("hit-shake");
+      setTimeout(() => barEl.classList.remove("hit-shake"), 1200);
+    }
+    valEl.classList.remove("lp-dmg", "lp-heal"); void valEl.offsetWidth;
+    valEl.classList.add(isDmg ? "lp-dmg" : "lp-heal");
     setTimeout(() => valEl.classList.remove("lp-dmg", "lp-heal"), 1100);
     const start = performance.now(), dur = 720;
-    const step = now => { const t = Math.min(1, (now - start) / dur); valEl.textContent = Math.round(oldLP + (newLP - oldLP) * t) + " LP"; if (t < 1) requestAnimationFrame(step); };
+    const step = now => {
+      const t = Math.min(1, (now - start) / dur);
+      const currentTarget = (G && G[side]) ? G[side].lp : newLP;
+      valEl.textContent = Math.round(oldLP + (currentTarget - oldLP) * t) + " LP";
+      if (t < 1 && prevLP[side] === newLP) requestAnimationFrame(step);
+    };
     requestAnimationFrame(step);
   }
   function ensureGY(side) { if (!G || !G[side]) return []; if (!Array.isArray(G[side].gy)) G[side].gy = []; return G[side].gy; }
@@ -1004,10 +1031,7 @@
   function viewCardPopup(c, sideForStats) {
     if (!c) return;
     const vmArt = $("vm-art"), artUrl = cardSprite(c.id);
-    if (artUrl) {
-      vmArt.onerror = () => { vmArt.style.display = "none"; vmArt.src = ""; };
-      vmArt.src = artUrl; vmArt.alt = c.name; vmArt.style.display = "block";
-    } else { vmArt.style.display = "none"; vmArt.src = ""; }
+    if (artUrl) { vmArt.src = artUrl; vmArt.alt = c.name; vmArt.style.display = "block"; } else { vmArt.style.display = "none"; vmArt.src = ""; }
     let body = c.type === "monster" ? ("FABLE • " + c.cardClass + (c.isEffect ? " (Effect)" : " (Non-Effect)")) : c.type === "fusion" ? ("FUSION • " + c.cardClass) : (c.cardClass || c.type || "").toUpperCase();
     const modsEl = $("vm-mods");
     if (c.type === "monster" || c.type === "fusion") {
@@ -1058,10 +1082,7 @@
   function inspectCard(id) {
     viewId = id; const c = byId(id); if (!c) return;
     const oldArt = document.querySelector(".viewer-box .card-art"); if (oldArt) oldArt.remove();
-    const artUrl = cardSprite(c.id);
-    if (artUrl) {
-      $("v-desc").insertAdjacentHTML("beforebegin", '<img class="card-art" src="' + artUrl + '" alt="' + c.name + '" onerror="this.remove()">');
-    }
+    const artUrl = cardSprite(c.id); if (artUrl) $("v-desc").insertAdjacentHTML("beforebegin", '<img class="card-art" src="' + artUrl + '" alt="' + c.name + '">');
     const d = allDecks()[dbSlot], ex = deckExtra(d);
     const copies = c.type === "fusion" ? ex.filter(x => x === id).length : d.cards.filter(x => x === id).length;
     $("v-name").textContent = c.name;
@@ -1120,9 +1141,8 @@
     filtered.forEach(c => {
       const div = document.createElement("div");
       div.className = "c-tile c-" + c.type + (c.type === "monster" && c.isEffect ? " has-effect" : "") + (viewId === c.id ? " selected" : "");
-      const art = cardSprite(c.id), artImg = art ? '<img class="tile-art" src="' + art + '" alt="" onerror="this.remove()">' : "";
       const statLine = (c.type === "monster" || c.type === "fusion") ? ('<span class="stat-chip">' + c.atk + "/" + c.def + "</span>") : ('<span class="stat-chip">' + (c.subtype || c.type).toUpperCase() + "</span>");
-      div.innerHTML = artImg + "<div><strong>" + c.name + '</strong><br><span style="opacity:.88">' + ((c.type === "monster" || c.type === "fusion") ? ("Lv" + c.lv + " " + c.cardClass) : c.cardClass) + "</span></div><div>" + statLine + "</div>";
+      div.innerHTML = "<div><strong>" + c.name + '</strong><br><span style="opacity:.88">' + ((c.type === "monster" || c.type === "fusion") ? ("Lv" + c.lv + " " + c.cardClass) : c.cardClass) + "</span></div><div>" + statLine + "</div>";
       div.onclick = () => { inspectCard(c.id); renderDB(); }; pool.appendChild(div);
     });
 
@@ -1160,128 +1180,92 @@
     localStorage.setItem(DECKS_KEY, JSON.stringify(customDecks)); renderDB(); modal("Saved", 'Saved "' + d.name + '" (' + d.cards.length + " main, " + d.extra.length + " Extra).");
   };
 
-  // ---------------- LOBBY + REJOIN + 5MIN IDLE + LIFECYCLE ----------------
+  // ---------------- LOBBY + REJOIN + LIFECYCLE ----------------
   const SERVER_1 = { name: "Server 1 (EMQX)", url: "wss://broker.emqx.io:8084/mqtt" };
-  const NON_PLAY_MSG_TYPES = new Set(["match_ping", "player_left", "match_closed", "rejoin_request"]);
   let mqttClient = null, myClientId = "kb_" + Math.random().toString(36).slice(2, 10);
   let myName = "Duelist", oppName = "Opponent", oppId = null, role = "host";
   let activeMatchId = "", lobbyTopic = "keepboom275/lobby/s1", matchTopic = "";
-  let presenceTimer = null, pruneTimer = null, idleCheckTimer = null, lobbyPeers = {}, matchPeers = {};
+  let presenceTimer = null, pruneTimer = null, lobbyPeers = {}, matchPeers = {};
   let matchClosed = false;
-  let lastPlayAt = Date.now();
 
-  function readActivityMap() {
-    try { const raw = JSON.parse(localStorage.getItem(MATCH_ACTIVITY_KEY)); return raw && typeof raw === "object" ? raw : {}; } catch (_) { return {}; }
+  function saveLastState() {
+    if (isSolo || !activeMatchId || !G || G.over || matchClosed) return;
+    try {
+      localStorage.setItem(LAST_STATE_KEY, JSON.stringify({ matchId: activeMatchId, G }));
+    } catch (_) {}
   }
-  function writeActivityMap(map) { try { localStorage.setItem(MATCH_ACTIVITY_KEY, JSON.stringify(map)); } catch (_) {} }
-  function getMatchLastPlay(matchId) { if (!matchId) return 0; const map = readActivityMap(); return Number(map[matchId] || 0); }
-  function touchMatchActivity(matchId = activeMatchId, ts = Date.now()) {
-    lastPlayAt = ts;
-    if (!matchId || isMatchClosed(matchId)) return;
-    const map = readActivityMap();
-    map[matchId] = ts;
-    const keys = Object.keys(map);
-    if (keys.length > 40) keys.sort((a, b) => map[a] - map[b]).slice(0, keys.length - 40).forEach(k => delete map[k]);
-    writeActivityMap(map);
-    const meta = getLastMatchMetaRaw();
-    if (meta && meta.matchId === matchId) saveLastMatchMeta(meta.matchId, meta.isHost, meta.oppName, meta.deckIdx, ts);
+  function loadLastState(mId) {
+    if (!mId) return null;
+    try {
+      const r = JSON.parse(localStorage.getItem(LAST_STATE_KEY));
+      if (r && r.matchId === mId && r.G && !r.G.over) return r.G;
+    } catch (_) {}
+    return null;
   }
+  function clearLastState() {
+    try { localStorage.removeItem(LAST_STATE_KEY); } catch (_) {}
+  }
+
   function getClosedMatches() { try { const a = JSON.parse(localStorage.getItem(CLOSED_MATCHES_KEY)); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
   function markMatchClosed(mId) {
     if (!mId) return;
     const list = getClosedMatches();
     if (!list.includes(mId)) { list.push(mId); localStorage.setItem(CLOSED_MATCHES_KEY, JSON.stringify(list.slice(-30))); }
-    const map = readActivityMap(); delete map[mId]; writeActivityMap(map);
-    const meta = getLastMatchMetaRaw();
+    const meta = getLastMatchMeta();
     if (meta && meta.matchId === mId) clearLastMatchMeta();
+    clearLastState();
   }
   function isMatchClosed(mId) { return !!mId && getClosedMatches().includes(mId); }
-  function getLastMatchMetaRaw() { try { return JSON.parse(localStorage.getItem(LAST_MATCH_KEY)); } catch (_) { return null; } }
-  function saveLastMatchMeta(mId, isHost, opponentName, deckIdx, lastActiveTs) {
+
+  function saveLastMatchMeta(mId, isHost, opponentName, deckIdx) {
     if (!mId || isMatchClosed(mId)) return;
-    const ts = lastActiveTs || getMatchLastPlay(mId) || Date.now();
-    try { localStorage.setItem(LAST_MATCH_KEY, JSON.stringify({ matchId: mId, isHost: !!isHost, oppName: opponentName || "Opponent", deckIdx: deckIdx || 0, ts })); } catch (_) {}
+    try { localStorage.setItem(LAST_MATCH_KEY, JSON.stringify({ matchId: mId, isHost, oppName: opponentName || "Opponent", deckIdx: deckIdx || 0, ts: Date.now() })); } catch (_) {}
     updateRejoinUI();
   }
   function clearLastMatchMeta() { try { localStorage.removeItem(LAST_MATCH_KEY); } catch (_) {} updateRejoinUI(); }
-  function isMatchIdleExpired(matchId, metaTs) {
-    if (!matchId) return false;
-    if (isMatchClosed(matchId)) return true;
-    const baseline = Math.max(Number(metaTs || 0), Number(getMatchLastPlay(matchId) || 0), activeMatchId === matchId ? Number(lastPlayAt || 0) : 0);
-    if (!baseline) return false;
-    return (Date.now() - baseline) >= IDLE_TIMEOUT_MS;
-  }
-  function getLastMatchMeta() {
-    const r = getLastMatchMetaRaw();
-    if (!r || !r.matchId) return null;
-    if (isMatchIdleExpired(r.matchId, r.ts)) { markMatchClosed(r.matchId); return null; }
-    return r;
-  }
+  function getLastMatchMeta() { try { const r = JSON.parse(localStorage.getItem(LAST_MATCH_KEY)); if (r && r.matchId && !isMatchClosed(r.matchId) && Date.now() - r.ts < 3600000) return r; } catch (_) {} return null; }
   function updateRejoinUI() {
     const meta = getLastMatchMeta(), box = $("rejoin-box");
     if (!box) return;
     if (meta) { box.style.display = "block"; $("btn-rejoin-match").textContent = "Rejoin Last Match vs " + meta.oppName; }
     else box.style.display = "none";
   }
-  function presenceTopicFor(matchId, clientId) { return "keepboom275/match/" + matchId + "/presence/" + clientId; }
-  function publishMatchPresence(matchId, left) {
-    if (!matchId || !mqttClient || !mqttClient.connected) return;
-    mqttClient.publish(presenceTopicFor(matchId, myClientId), JSON.stringify({ clientId: myClientId, left: !!left, ts: Date.now() }), { retain: true });
-  }
-  function closeMatchForInactivity(matchId, notifyModal) {
-    if (!matchId) return;
-    matchClosed = true; markMatchClosed(matchId); if (G) G.over = true;
-    if (mqttClient && mqttClient.connected) {
-      mqttClient.publish("keepboom275/match/" + matchId, JSON.stringify({ from: myClientId, msg: { type: "match_closed", matchId, reason: "idle_5m" } }), { retain: true });
-    }
-    if (activeMatchId === matchId) { activeMatchId = ""; matchTopic = ""; matchPeers = {}; }
-    updateRejoinUI();
-    if (notifyModal && $("s-duel").classList.contains("active")) {
-      modal("Match Timed Out", "No plays were made for 5 minutes, so this duel ended.", null, true, returnToMainMenu);
-    }
-  }
+
   function notifyMatchLeave() {
-    if (isSolo || !activeMatchId) return;
-    const mId = activeMatchId, topic = "keepboom275/match/" + mId;
+    if (isSolo || !mqttClient || !mqttClient.connected || !matchTopic || !activeMatchId || matchClosed) return;
     delete matchPeers[myClientId];
     const remaining = Object.keys(matchPeers).length;
-    if (mqttClient && mqttClient.connected) {
-      publishMatchPresence(mId, true);
-      mqttClient.publish(topic, JSON.stringify({ from: myClientId, msg: { type: "player_left", matchId: mId, remaining } }));
-      if (remaining === 0) {
-        markMatchClosed(mId);
-        mqttClient.publish(topic, JSON.stringify({ from: myClientId, msg: { type: "match_closed", matchId: mId, reason: "both_left" } }), { retain: true });
-      }
-    }
+    mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg: { type: "player_left", matchId: activeMatchId, remaining } }));
   }
 
   $("btn-rejoin-match").onclick = () => {
     const meta = getLastMatchMeta(); if (!meta || isMatchClosed(meta.matchId)) { clearLastMatchMeta(); return modal("Match Ended", "That match is closed and cannot be rejoined."); }
     if (!mqttClient || !mqttClient.connected) return modal("Not Connected", "Connect to Server 1 first, then tap Rejoin Match.");
     activeMatchId = meta.matchId; role = meta.isHost ? "host" : "guest"; oppName = meta.oppName; pickedDeck = meta.deckIdx || 0;
-    matchTopic = "keepboom275/match/" + activeMatchId; matchPeers[myClientId] = Date.now();
-    mqttClient.subscribe([matchTopic, "keepboom275/match/" + activeMatchId + "/presence/+"], () => {
-      publishMatchPresence(activeMatchId, false); pubLobby({ type: "presence", inMatch: true });
+    matchTopic = "keepboom275/match/" + activeMatchId;
+    matchPeers[myClientId] = Date.now();
+    const savedG = loadLastState(activeMatchId);
+    if (savedG) {
+      G = savedG;
+      prevLP = { p1: G.p1.lp, p2: G.p2.lp };
+    }
+    mqttClient.subscribe(matchTopic, () => {
+      pubLobby({ type: "presence", inMatch: true });
       send({ type: "rejoin_request", name: myName, matchId: activeMatchId });
       $("lobby-status").textContent = "Rejoining match " + activeMatchId + "...";
       if (G && !G.over && !matchClosed) { $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel(); }
     });
   };
 
-  function stopTimers() {
-    if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
-    if (pruneTimer) { clearInterval(pruneTimer); pruneTimer = null; }
-    if (idleCheckTimer) { clearInterval(idleCheckTimer); idleCheckTimer = null; }
-  }
+  function stopTimers() { if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; } if (pruneTimer) { clearInterval(pruneTimer); pruneTimer = null; } }
   function disconnectAll() { stopTimers(); try { if (mqttClient) mqttClient.end(true); } catch (_) {} mqttClient = null; lobbyPeers = {}; matchPeers = {}; matchTopic = ""; activeMatchId = ""; oppId = null; waitingForTrap = false; pendingFlipPause = false; bannerLock = false; renderLobbyPlayers(); }
   function pubLobby(msg) { if (isSolo || !mqttClient || !mqttClient.connected || !lobbyTopic) return; mqttClient.publish(lobbyTopic, JSON.stringify({ from: myClientId, name: myName, msg })); }
-  function send(msg) {
-    if (isSolo || !mqttClient || !mqttClient.connected || !matchTopic || matchClosed) return;
-    if (msg && !NON_PLAY_MSG_TYPES.has(msg.type)) touchMatchActivity(activeMatchId);
-    mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg }));
-  }
+  function send(msg) { if (isSolo || !mqttClient || !mqttClient.connected || !matchTopic || matchClosed) return; mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg })); }
   function mirror(state) { return { turn: state.turn, active: state.active === "p1" ? "p2" : "p1", phase: state.phase, summonUsed: state.summonUsed, over: state.over, lastLog: state.lastLog, log: state.log || [], p1: state.p2, p2: state.p1 }; }
-  function sync(extraBanner, animList) { if (isSolo || matchClosed) return; touchMatchActivity(activeMatchId); send({ type: "state", G: mirror(G), banner: extraBanner || null, anims: animList || [] }); }
+  function sync(extraBanner, animList) {
+    saveLastState();
+    if (!isSolo && !matchClosed) send({ type: "state", G: mirror(G), banner: extraBanner || null, anims: animList || [] });
+  }
 
   function renderLobbyPlayers() {
     const el = $("lobby-players"); el.innerHTML = ""; const ids = Object.keys(lobbyPeers);
@@ -1298,10 +1282,9 @@
   function enterMatch(newMatchId, isHost, opponentId, opponentName) {
     isSolo = false; matchClosed = false; activeMatchId = newMatchId; role = isHost ? "host" : "guest"; oppId = opponentId; oppName = opponentName || "Opponent";
     myDeckOk = oppDeckOk = false; myRps = oppRps = null; matchTopic = "keepboom275/match/" + newMatchId;
-    matchPeers = { [myClientId]: Date.now() }; touchMatchActivity(newMatchId); saveLastMatchMeta(newMatchId, isHost, oppName, pickedDeck, lastPlayAt);
-    mqttClient.subscribe([matchTopic, "keepboom275/match/" + newMatchId + "/presence/+"], () => {
-      publishMatchPresence(newMatchId, false); pubLobby({ type: "presence", inMatch: true }); $("modal").classList.remove("open"); show("s-pick");
-    });
+    matchPeers = { [myClientId]: Date.now() };
+    saveLastMatchMeta(newMatchId, isHost, oppName, pickedDeck);
+    mqttClient.subscribe(matchTopic, () => { pubLobby({ type: "presence", inMatch: true }); $("modal").classList.remove("open"); show("s-pick"); });
   }
 
   function handleLobbyMsg(from, name, msg) {
@@ -1327,11 +1310,20 @@
   function checkMatchOver(animList) {
     if (!G || G.over) return false;
     if (G.p1.lp <= 0 || G.p2.lp <= 0) {
-      G.over = true; matchClosed = true; markMatchClosed(activeMatchId);
-      const iWon = G.p2.lp <= 0 && G.p1.lp > 0, draw = G.p1.lp <= 0 && G.p2.lp <= 0;
+      G.over = true;
+      matchClosed = true;
+      markMatchClosed(activeMatchId);
+      const iWon = G.p2.lp <= 0 && G.p1.lp > 0;
+      const draw = G.p1.lp <= 0 && G.p2.lp <= 0;
       if (!isSolo) sync(null, animList || []);
       renderDuel();
-      modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), draw ? "Both players hit 0 LP. Tap OK to return to Main Menu." : (iWon ? "You reduced your opponent to 0 LP! Tap OK to return to Main Menu." : "Your LP hit 0. Tap OK to return to Main Menu."), null, true, returnToMainMenu);
+      modal(
+        draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"),
+        draw ? "Both players hit 0 LP. Tap OK to return to Main Menu." : (iWon ? "You reduced your opponent to 0 LP! Tap OK to return to Main Menu." : "Your LP hit 0. Tap OK to return to Main Menu."),
+        null,
+        true,
+        returnToMainMenu
+      );
       return true;
     }
     return false;
@@ -1339,27 +1331,29 @@
 
   function handleMatchMsg(from, msg) {
     if (!msg || !msg.type) return;
-    const mId = msg.matchId || activeMatchId;
     if (msg.type === "match_closed") {
-      matchClosed = true; markMatchClosed(mId); if (G) G.over = true;
-      if (activeMatchId === mId) { activeMatchId = ""; matchTopic = ""; }
-      modal("Match Ended", msg.reason === "idle_5m" ? "This duel ended after 5 minutes of inactivity." : "Both players left this match. It is closed and cannot be rejoined.", null, true, () => show("s-lobby"));
+      matchClosed = true;
+      markMatchClosed(msg.matchId || activeMatchId);
+      if (G) G.over = true;
+      modal("Match Ended", "Both players left this match. It is closed and cannot be rejoined.", null, true, () => { show("s-lobby"); });
       return;
     }
+    if (matchClosed) return;
     if (msg.type === "player_left") {
       delete matchPeers[from];
-      if (msg.remaining === 0 || Object.keys(matchPeers).length === 0) { matchClosed = true; markMatchClosed(mId); }
       return;
     }
     if (msg.type === "surrender_end" || msg.type === "surrender") {
-      matchClosed = true; markMatchClosed(mId); if (G) G.over = true;
+      matchClosed = true;
+      markMatchClosed(msg.matchId || activeMatchId);
+      if (G) G.over = true;
       modal("Victory!", oppName + " surrendered! Tap OK to return to Main Menu.", null, true, returnToMainMenu);
       return;
     }
-    if (msg.type !== "match_ping") touchMatchActivity(mId);
     matchPeers[from] = Date.now();
-    if (msg.type === "rejoin_request" && G && !matchClosed) { publishMatchPresence(activeMatchId, false); sync({ title: "RECONNECTED", sub: (msg.name || oppName) + " rejoined!" }, []); }
-    else if (msg.type === "deck_confirm") { oppDeckOk = true; oppDeckIdx = msg.deckIdx || 0; renderPicker(); if (myDeckOk && oppDeckOk) goToRPS(); }
+    if (msg.type === "rejoin_request" && G && !matchClosed) {
+      sync({ title: "RECONNECTED", sub: (msg.name || oppName) + " rejoined!" }, []);
+    } else if (msg.type === "deck_confirm") { oppDeckOk = true; oppDeckIdx = msg.deckIdx || 0; renderPicker(); if (myDeckOk && oppDeckOk) goToRPS(); }
     else if (msg.type === "rps_throw") { oppRps = msg.throw; checkRpsResult(); }
     else if (msg.type === "start_match") initDuel(msg.firstIsHost, msg.hostName, msg.guestName, msg.hostDeckIdx, msg.guestDeckIdx);
     else if (msg.type === "trap_prompt" && G && !matchClosed) {
@@ -1374,15 +1368,21 @@
       if (msg.eventType === "summon") finalizeSummonTrap(msg.monIdx, msg.trapIdx); else finalizeAttack(msg.atkIdx, msg.defIdx, msg.trapIdx);
     } else if (msg.type === "state" && msg.G && !matchClosed) {
       G = msg.G; ensureGY("p1"); ensureGY("p2"); if (!Array.isArray(G.log)) G.log = [];
+      saveLastState();
       selHand = selField = selFieldST = selAtk = null;
       if (Array.isArray(msg.anims)) { if (msg.anims.some(a => a.kind === "atk")) showClashBeam("atk"); else if (msg.anims.some(a => a.kind === "fx")) showClashBeam("fx"); msg.anims.forEach(a => triggerAnim(a.kind, a.uid)); }
       if (msg.banner && msg.banner.title) showPhaseBanner(msg.banner.title, msg.banner.sub);
       $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
       if (G.over || G.p1.lp <= 0 || G.p2.lp <= 0) {
-        G.over = true; matchClosed = true; markMatchClosed(activeMatchId);
-        const iWon = G.p2.lp <= 0 && G.p1.lp > 0, draw = G.p1.lp <= 0 && G.p2.lp <= 0;
+        G.over = true;
+        matchClosed = true;
+        markMatchClosed(activeMatchId);
+        const iWon = G.p2.lp <= 0 && G.p1.lp > 0;
+        const draw = G.p1.lp <= 0 && G.p2.lp <= 0;
         modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), "Match ended. Tap OK to return to Main Menu.", null, true, returnToMainMenu);
       }
+    } else if (msg.type === "opponent_left") {
+      modal("Opponent Disconnected", oppName + " left the match. You can stay in the match and wait, or return to the lobby.", null, true, () => { show("s-lobby"); });
     }
   }
 
@@ -1390,10 +1390,7 @@
     disconnectAll(); myName = $("p-name").value.trim() || "Duelist"; $("btn-connect-s1").classList.add("active-srv");
     $("srv-pill").textContent = "CONNECTING..."; $("lobby-status").textContent = "Connecting to " + SERVER_1.name + "...";
     if (typeof mqtt === "undefined") { $("srv-pill").textContent = "ERROR"; return; }
-    const pendingMeta = getLastMatchMetaRaw();
-    const willOpts = (pendingMeta && pendingMeta.matchId && !isMatchClosed(pendingMeta.matchId))
-      ? { will: { topic: presenceTopicFor(pendingMeta.matchId, myClientId), payload: JSON.stringify({ clientId: myClientId, left: true, ts: Date.now() }), qos: 0, retain: true } } : {};
-    mqttClient = mqtt.connect(SERVER_1.url, Object.assign({ clientId: myClientId + "_" + Math.floor(Math.random() * 9999), clean: true, connectTimeout: 6000, reconnectPeriod: 0 }, willOpts));
+    mqttClient = mqtt.connect(SERVER_1.url, { clientId: myClientId + "_" + Math.floor(Math.random() * 9999), clean: true, connectTimeout: 6000, reconnectPeriod: 0 });
     mqttClient.on("connect", () => {
       mqttClient.subscribe(lobbyTopic, err => {
         if (err) { $("srv-pill").textContent = "ERROR"; return; }
@@ -1401,25 +1398,12 @@
         pubLobby({ type: "presence", inMatch: false });
         presenceTimer = setInterval(() => {
           pubLobby({ type: "presence", inMatch: !!activeMatchId && !matchClosed });
-          if (matchTopic && activeMatchId && !matchClosed) { publishMatchPresence(activeMatchId, false); send({ type: "match_ping", matchId: activeMatchId }); }
+          if (matchTopic && activeMatchId && !matchClosed) send({ type: "match_ping", matchId: activeMatchId });
         }, 2000);
         pruneTimer = setInterval(() => { const now = Date.now(); let ch = false; Object.keys(lobbyPeers).forEach(id => { if (now - lobbyPeers[id].seen > 7000) { delete lobbyPeers[id]; ch = true; } }); if (ch) renderLobbyPlayers(); }, 3000);
-        idleCheckTimer = setInterval(() => {
-          const meta = getLastMatchMetaRaw(), targetId = activeMatchId || (meta && meta.matchId);
-          if (targetId && isMatchIdleExpired(targetId, meta && meta.ts)) closeMatchForInactivity(targetId, true);
-        }, IDLE_CHECK_MS);
       });
     });
-    mqttClient.on("message", (topic, payload) => {
-      let d; try { d = JSON.parse(payload.toString()); } catch (_) { return; }
-      if (topic.includes("/presence/")) {
-        if (d && d.left && d.clientId && d.clientId !== myClientId) { delete matchPeers[d.clientId]; if (activeMatchId && Object.keys(matchPeers).length === 0) closeMatchForInactivity(activeMatchId, false); }
-        return;
-      }
-      if (!d || d.from === myClientId) return;
-      if (topic === lobbyTopic) handleLobbyMsg(d.from, d.name, d.msg);
-      else if (matchTopic && topic === matchTopic) handleMatchMsg(d.from, d.msg);
-    });
+    mqttClient.on("message", (topic, payload) => { let d; try { d = JSON.parse(payload.toString()); } catch (_) { return; } if (!d || d.from === myClientId) return; if (topic === lobbyTopic) handleLobbyMsg(d.from, d.name, d.msg); else if (matchTopic && topic === matchTopic) handleMatchMsg(d.from, d.msg); });
     mqttClient.on("error", () => { $("srv-pill").textContent = "FAILED"; stopTimers(); });
   }
   $("btn-connect-s1").onclick = connectServer1;
@@ -1457,7 +1441,7 @@
   function initDuel(firstIsHost, hName, gName, hDeckIdx, gDeckIdx) {
     const hCards = shuffleDeck((allDecks()[hDeckIdx] || STARTERS[0]).cards), gCards = shuffleDeck((allDecks()[gDeckIdx] || STARTERS[0]).cards);
     const isHost = role === "host", myTurnFirst = isHost ? firstIsHost : !firstIsHost;
-    matchClosed = false; touchMatchActivity(activeMatchId);
+    matchClosed = false;
     G = {
       turn: 1, active: myTurnFirst ? "p1" : "p2", phase: "Main 1", summonUsed: false, over: false,
       lastLog: myTurnFirst ? "Duel started! It's your turn." : ("Duel started! Waiting for " + oppName + "."),
@@ -1466,6 +1450,7 @@
       p2: { name: isHost ? gName : hName, lp: 8000, deck: isHost ? gCards : hCards, hand: (isHost ? gCards : hCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], fusionsUsed: 0 }
     };
     prevLP = { p1: 8000, p2: 8000 }; selHand = selField = selFieldST = selAtk = null; waitingForTrap = false; pendingFlipPause = false;
+    saveLastState();
     $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
     showPhaseBanner("TURN 1", myTurnFirst ? "YOUR TURN • MAIN PHASE 1" : (oppName.toUpperCase() + "'S TURN • MAIN PHASE 1"), () => { if (isSolo && G && !G.over && G.active === "p2") scheduleAITurn(); });
   }
@@ -1493,6 +1478,7 @@
     if (!G || !card) { if (onDone) onDone(false); return false; }
     const opp = side === "p1" ? "p2" : "p1", actor = G[side].name;
     triggerAnim("fx", card.uid); showClashBeam("fx");
+
     if (card.id === "m25") {
       const spells = ensureGY(side).map((c, i) => (c && c.type === "spell") ? { c, i } : null).filter(Boolean);
       showFXCallout("FLIP: Rune Librarian");
@@ -1504,39 +1490,99 @@
       }
       G.p2.deck.push(ensureGY("p2").splice(spells[0].i, 1)[0]); addLog("Rune Librarian returned a Spell to top of deck.", actor); if (onDone) onDone(false); return false;
     }
+
     if (card.id === "m105") {
       showFXCallout("FLIP: Meltdown Core • Field Wipe");
-      ["p1", "p2"].forEach(s => G[s].mon.forEach((m, i) => { if (m && !m.faceDown) { cleanupEquips(s, m.uid); sendToGY(s, m); G[s].mon[i] = null; triggerAnim("hit", m.uid); } }));
-      const settable = G.p1.hand.map((c, i) => (c && c.type === "monster" && (c.lv || 0) <= 4) ? { c, i } : null).filter(Boolean);
-      if (settable.length) {
-        pendingFlipPause = true; const wrap = document.createElement("div"); wrap.className = "gy-list";
-        settable.forEach(t => wrap.appendChild(makePickRow("Set Lv" + t.c.lv + ": " + t.c.name, t.c, null, "Set DEF", "ok", () => {
-          $("modal").classList.remove("open"); pendingFlipPause = false;
-          const slot = G.p1.mon.findIndex(x => !x);
-          if (slot !== -1) { const cardSet = G.p1.hand.splice(t.i, 1)[0]; cardSet.faceDown = true; cardSet.pos = "def"; cardSet.attacked = false; cardSet.summonedTurn = G.turn; cardSet.switchedTurn = G.turn; cardSet.tempAtk = 0; cardSet.flipTriggered = false; G.p1.mon[slot] = cardSet; triggerAnim("lay", cardSet.uid); }
-          addLog("Meltdown Core wiped Fables and set 1 Lv4 or lower!", actor); sync(); renderDuel(); if (onDone) onDone(true);
-        }, true)));
-        const skip = document.createElement("button"); skip.type = "button"; skip.textContent = "Skip Set"; skip.style.marginTop = "6px"; skip.onclick = () => { $("modal").classList.remove("open"); pendingFlipPause = false; sync(); renderDuel(); if (onDone) onDone(true); };
-        wrap.appendChild(skip); modal("FLIP: Meltdown Core", "Choose 1 Lv4 or lower Fable from your hand to set face-down:", wrap, false); return true;
-      }
-      addLog("Meltdown Core wiped all face-up Fables!", actor); if (onDone) onDone(false); return false;
-    }
-    if (card.id === "m65") {
-      const oppMons = G[opp].mon.map((m, i) => { if (!m || m.faceDown) return null; const st = getLiveStats(opp, m); return { m, i, atk: st.atk, def: st.def }; }).filter(Boolean).sort((a, b) => (b.atk - a.atk) || (b.def - a.def));
-      showFXCallout("FLIP: Trap-Jaw Roach");
-      if (!oppMons.length) { addLog("Trap-Jaw Roach FLIP: no valid Fable target.", actor); if (onDone) onDone(false); return false; }
-      let targetMon;
-      if (oppMons.length === 1) targetMon = oppMons[0];
-      else { const slot = oppMons[1]; const tied = oppMons.filter(x => x.atk === slot.atk && x.def === slot.def); targetMon = tied.length > 1 ? tied[Math.floor(Math.random() * tied.length)] : slot; }
-      const destroyTarget = reason => { cleanupEquips(opp, targetMon.m.uid); sendToGY(opp, targetMon.m); G[opp].mon[targetMon.i] = null; triggerAnim("hit", targetMon.m.uid); showClashBeam("atk"); addLog("Trap-Jaw Roach destroyed " + targetMon.m.name + " (" + reason + ")!", actor); };
+      ["p1", "p2"].forEach(s => {
+        G[s].mon.forEach((m, i) => {
+          if (m && !m.faceDown) { cleanupEquips(s, m.uid); sendToGY(s, m); G[s].mon[i] = null; triggerAnim("hit", m.uid); }
+        });
+      });
+      // FIX: Only prompt the triggering side (p1) so p2 doesn't trigger a modal on p1's screen
       if (side === "p1") {
-        pendingFlipPause = true; const wrap = document.createElement("div"); wrap.className = "gy-list";
-        const reason = oppMons.length === 1 ? "Only Fable" : "2nd-Highest ATK / DEF Tie-Break";
-        wrap.appendChild(makePickRow("Destroy (" + reason + "): " + targetMon.m.name + " (" + targetMon.atk + "/" + targetMon.def + ")", targetMon.m, opp, "Destroy", "primary", () => { $("modal").classList.remove("open"); pendingFlipPause = false; destroyTarget(reason); sync(null, [{ kind: "hit", uid: targetMon.m.uid }]); renderDuel(); if (onDone) onDone(true); }, true));
-        modal("FLIP: Trap-Jaw Roach", "Confirm target destruction:", wrap, false); return true;
+        const settable = G.p1.hand.map((c, i) => (c && c.type === "monster" && (c.lv || 0) <= 4) ? { c, i } : null).filter(Boolean);
+        if (settable.length) {
+          pendingFlipPause = true; const wrap = document.createElement("div"); wrap.className = "gy-list";
+          settable.forEach(t => wrap.appendChild(makePickRow("Set Lv" + t.c.lv + ": " + t.c.name, t.c, null, "Set DEF", "ok", () => {
+            $("modal").classList.remove("open"); pendingFlipPause = false;
+            const slot = G.p1.mon.findIndex(x => !x);
+            if (slot !== -1) {
+              const cardSet = G.p1.hand.splice(t.i, 1)[0];
+              cardSet.faceDown = true; cardSet.pos = "def"; cardSet.attacked = false;
+              cardSet.summonedTurn = G.turn; cardSet.switchedTurn = G.turn; cardSet.tempAtk = 0; cardSet.flipTriggered = false;
+              G.p1.mon[slot] = cardSet; triggerAnim("lay", cardSet.uid);
+            }
+            addLog("Meltdown Core wiped Fables and set 1 Lv4 or lower!", actor);
+            sync(); renderDuel(); if (onDone) onDone(true);
+          }, true)));
+          const skip = document.createElement("button"); skip.type = "button"; skip.textContent = "Skip Set"; skip.style.marginTop = "6px";
+          skip.onclick = () => { $("modal").classList.remove("open"); pendingFlipPause = false; sync(); renderDuel(); if (onDone) onDone(true); };
+          wrap.appendChild(skip);
+          modal("FLIP: Meltdown Core", "Choose 1 Lv4 or lower Fable from your hand to set face-down:", wrap, false);
+          return true;
+        }
       }
-      destroyTarget(oppMons.length === 1 ? "Only Fable" : "2nd-Highest ATK"); if (onDone) onDone(false); return false;
+      addLog("Meltdown Core wiped all face-up Fables!", actor);
+      if (onDone) onDone(false); return false;
     }
+
+    if (card.id === "m65") {
+      const oppMons = G[opp].mon
+        .map((m, i) => {
+          if (!m || m.faceDown) return null;
+          const st = getLiveStats(opp, m);
+          return { m, i, atk: st.atk, def: st.def };
+        })
+        .filter(Boolean)
+        .sort((a, b) => (b.atk - a.atk) || (b.def - a.def));
+
+      showFXCallout("FLIP: Trap-Jaw Roach");
+      if (!oppMons.length) {
+        addLog("Trap-Jaw Roach FLIP: no valid Fable target.", actor);
+        if (onDone) onDone(false);
+        return false;
+      }
+
+      let targetMon;
+      if (oppMons.length === 1) {
+        targetMon = oppMons[0];
+      } else {
+        const slot = oppMons[1];
+        const tied = oppMons.filter(x => x.atk === slot.atk && x.def === slot.def);
+        targetMon = tied.length > 1 ? tied[Math.floor(Math.random() * tied.length)] : slot;
+      }
+
+      const destroyTarget = reason => {
+        cleanupEquips(opp, targetMon.m.uid);
+        sendToGY(opp, targetMon.m);
+        G[opp].mon[targetMon.i] = null;
+        triggerAnim("hit", targetMon.m.uid);
+        showClashBeam("atk");
+        addLog("Trap-Jaw Roach destroyed " + targetMon.m.name + " (" + reason + ")!", actor);
+      };
+
+      if (side === "p1") {
+        pendingFlipPause = true;
+        const wrap = document.createElement("div"); wrap.className = "gy-list";
+        const reason = oppMons.length === 1 ? "Only Fable" : "2nd-Highest ATK / DEF Tie-Break";
+        wrap.appendChild(makePickRow(
+          "Destroy (" + reason + "): " + targetMon.m.name + " (" + targetMon.atk + "/" + targetMon.def + ")",
+          targetMon.m, opp, "Destroy", "primary",
+          () => {
+            $("modal").classList.remove("open"); pendingFlipPause = false;
+            destroyTarget(reason);
+            sync(null, [{ kind: "hit", uid: targetMon.m.uid }]); renderDuel(); if (onDone) onDone(true);
+          },
+          true
+        ));
+        modal("FLIP: Trap-Jaw Roach", "Confirm target destruction:", wrap, false);
+        return true;
+      }
+
+      destroyTarget(oppMons.length === 1 ? "Only Fable" : "2nd-Highest ATK");
+      if (onDone) onDone(false); return false;
+    }
+
     if (card.id === "m26") {
       showFXCallout("FLIP: Mystery Blender • Shuffle & Draw 4"); const drawAnims = [];
       ["p1", "p2"].forEach(s => {
@@ -1700,10 +1746,7 @@
       modal("Destroy Fable", "Choose target:", wrap, true); return;
     }
     placeOrActivateSpell(card, fromHand, idx, null);
-    if (card.eff === "equal_price" && card.val) {
-      G.p1.lp = Math.max(0, G.p1.lp - card.val); G.p2.lp = Math.max(0, G.p2.lp - card.val);
-      showClashBeam("fx"); showFXCallout("Equal Price: -" + card.val + " LP Both Players"); addLog("activated Equal Price (-" + card.val + " LP to both players)!", G.p1.name);
-    } else if (card.eff === "heal" && card.val) G.p1.lp += card.val;
+    if (card.eff === "heal" && card.val) G.p1.lp += card.val;
     else if (card.eff === "burn" && card.val) { G.p2.lp = Math.max(0, G.p2.lp - card.val); showClashBeam("fx"); }
     else if (card.eff === "draw" && G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); }
     if (checkMatchOver([])) return;
@@ -1760,7 +1803,10 @@
         sync(null, anims); renderDuel();
       };
       if (defC && defC.faceDown) {
-        defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid }); sync(null, anims);
+        defC.faceDown = false;
+        triggerAnim("flip", defC.uid);
+        anims.push({ kind: "flip", uid: defC.uid });
+        sync(null, anims);
         if (triggerFlipOnReveal("p2", defC, { source: "attack" }, finishBattle)) { renderDuel(); return; }
       }
       finishBattle(); return;
@@ -1779,7 +1825,7 @@
 
   function openDiscardModal() { const need = G.p1.hand.length - 6; if (need <= 0) return finishEndTurn(); const wrap = document.createElement("div"); wrap.className = "gy-list"; G.p1.hand.forEach((c, idx) => wrap.appendChild(makePickRow(c.name, c, null, "Discard", "primary", () => { sendToGY("p1", G.p1.hand.splice(idx, 1)[0]); renderDuel(); if (G.p1.hand.length > 6) openDiscardModal(); else { $("modal").classList.remove("open"); finishEndTurn(); } }, true))); modal("Hand Limit (Max 6)", "Discard " + need + " card(s):", wrap, false); }
   function chooseCPUTrap(eventType, atkVal) { if (!G) return -1; const valid = G.p2.st.map((c, i) => isTrapValidForEvent(c, eventType, atkVal) ? { c, i } : null).filter(Boolean); if (!valid.length) return -1; if (soloDiff === "easy" && Math.random() < 0.6) return -1; if (soloDiff === "medium" && Math.random() < 0.25) return -1; return valid[0].i; }
-  function checkSoloEnd() { if (!G || G.over) return false; if (G.p1.lp <= 0 || G.p2.lp <= 0) { G.over = true; const iWon = G.p2.lp <= 0 && G.p1.lp > 0, draw = G.p1.lp <= 0 && G.p2.lp <= 0; modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), "Match ended. Tap OK to return to Main Menu.", null, true, returnToMainMenu); return true; } return false; }
+  function checkSoloEnd() { if (!G || G.over) return false; if (G.p1.lp <= 0 || G.p2.lp <= 0) { G.over = true; const iWon = G.p2.lp <= 0 && G.p1.lp > 0; const draw = G.p1.lp <= 0 && G.p2.lp <= 0; modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), "Match ended. Tap OK to return to Main Menu.", null, true, returnToMainMenu); return true; } return false; }
   function scheduleAITurn() { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAIMain, 850); }
   function runAIMain() {
     if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause || bannerLock) return;
@@ -1804,14 +1850,15 @@
     if (playerTrapIdx >= 0 && G.p1.st[playerTrapIdx]) { const tr = G.p1.st[playerTrapIdx]; sendToGY("p1", tr); G.p1.st[playerTrapIdx] = null; showFXCallout("TRAP: " + tr.name); if (tr.eff === "destroy_atk") { cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null; } else if (tr.eff === "negate_heal") G.p1.lp += tr.val; else if (tr.eff === "negate_burn") G.p2.lp = Math.max(0, G.p2.lp - tr.val); afterAttack(); return; }
     if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); afterAttack(); return; }
     const defC = G.p1.mon[defIdx], finishPair = () => { if (defC) defC.faceDown = false; resolveBattlePair("p2", atkIdx, "p1", defIdx, null); afterAttack(); };
-    if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) return; }
+    if (defC && defC.faceDown) {
+      defC.faceDown = false;
+      triggerAnim("flip", defC.uid);
+      renderDuel();
+      if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) { return; }
+    }
     finishPair();
   }
   function endAITurn() { if (!isSolo || !G || G.over) return; while (G.p2.hand.length > 6) sendToGY("p2", G.p2.hand.pop()); G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; } }); if (G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); } renderDuel(); showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1"); }
-
-  function renderCardBackHtml(label) {
-    return '<img class="c-back-img" src="' + CARD_BACK_IMAGE + '" alt="Card Back" onerror="this.remove()"><span style="position:relative;z-index:2;" class="pos-tag">' + label + '</span>';
-  }
 
   function renderDuel() {
     if (!G) return; const mine = G.active === "p1";
@@ -1824,7 +1871,7 @@
 
     const oppHandEl = $("p2-hand-visual"); oppHandEl.innerHTML = ""; const count = G.p2.hand ? G.p2.hand.length : 0;
     const lbl = document.createElement("span"); lbl.className = "muted"; lbl.style.marginRight = "6px"; lbl.textContent = G.p2.name + "'s Hand (" + count + "):"; oppHandEl.appendChild(lbl);
-    for (let i = 0; i < count; i++) { const b = document.createElement("div"); b.className = "opp-card-back"; b.innerHTML = '<img src="' + CARD_BACK_IMAGE + '" alt="" onerror="this.remove()">'; oppHandEl.appendChild(b); }
+    for (let i = 0; i < count; i++) { const b = document.createElement("div"); b.className = "opp-card-back"; oppHandEl.appendChild(b); }
 
     const locked = G.over || waitingForTrap || pendingFlipPause || bannerLock || matchClosed;
     $("btn-battle").disabled = !mine || G.turn === 1 || G.phase === "Battle" || locked;
@@ -1842,13 +1889,13 @@
         const stateCls = c ? (c.faceDown ? " is-facedown" : " is-faceup") : "";
         const posCls = (c && isMon) ? (c.pos === "def" ? " pos-def" : " pos-atk") : "";
         if (!c) z.textContent = isMon ? "FAB" : "S/T";
-        else if (c.faceDown && side === "p2") z.innerHTML = '<div class="c-tile c-back' + stateCls + posCls + animCls + '">' + renderCardBackHtml(isMon ? "FACE DOWN DEF" : "SET S/T") + "</div>";
+        else if (c.faceDown && side === "p2") z.innerHTML = '<div class="c-tile c-back' + stateCls + posCls + animCls + '"><span class="pos-tag">' + (isMon ? "FACE DOWN DEF" : "SET S/T") + "</span></div>";
         else if (c.faceDown && side === "p1") z.innerHTML = '<div class="c-tile c-own-facedown' + stateCls + posCls + animCls + '"><div><span class="pos-tag">' + (isMon ? "FACE DOWN DEF" : "SET S/T") + "</span></div><div>" + c.name + "</div></div>";
         else if (c.type === "monster" || c.type === "fusion") {
           const st = getLiveStats(side, c), posLabel = formatPosLabel(c);
           const atkTxt = st.atkBonus ? ('<span class="boosted">' + st.atk + "</span>") : st.atk;
           const defTxt = st.defBonus ? ('<span class="boosted">' + st.def + "</span>") : st.def;
-          const art = cardSprite(c.id), artImg = art ? '<img class="tile-art" src="' + art + '" alt="" onerror="this.remove()">' : "";
+          const art = cardSprite(c.id), artImg = art ? '<img class="tile-art" src="' + art + '" alt="">' : "";
           z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + stateCls + posCls + animCls + '">' + artImg + '<div><span class="pos-tag">' + posLabel + '</span> <strong>' + c.name + "</strong></div><div>" + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : "") + "</div></div>";
         } else z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + '"><div><span class="pos-tag">' + (c.faceDown ? "SET S/T" : "FACE UP S/T") + '</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
         z.onclick = () => {
@@ -1864,13 +1911,7 @@
     drawRow("p2-st", "p2", false); drawRow("p2-mon", "p2", true); drawRow("p1-mon", "p1", true); drawRow("p1-st", "p1", false);
 
     const hr = $("my-hand"); hr.innerHTML = "";
-    G.p1.hand.forEach((c, i) => {
-      const div = document.createElement("div");
-      div.className = "c-tile c-" + c.type + (c.type === "monster" && c.isEffect ? " has-effect" : "") + (selHand === i ? " selected" : "") + ((lastDrawnUid && c.uid === lastDrawnUid) ? " just-drawn" : "");
-      const art = cardSprite(c.id), artImg = art ? '<img class="tile-art" src="' + art + '" alt="" onerror="this.remove()">' : "";
-      div.innerHTML = artImg + "<div><strong>" + c.name + "</strong><br>" + (c.type === "monster" ? ("Lv" + c.lv + " " + c.cardClass) : (c.subtype || c.type).toUpperCase()) + '</div><div><span class="stat-chip">' + (c.type === "monster" ? (c.atk + "/" + c.def) : "VIEW") + "</span></div>";
-      div.onclick = () => { selField = selFieldST = null; selHand = selHand === i ? null : i; renderDuel(); }; hr.appendChild(div);
-    });
+    G.p1.hand.forEach((c, i) => { const div = document.createElement("div"); div.className = "c-tile c-" + c.type + (c.type === "monster" && c.isEffect ? " has-effect" : "") + (selHand === i ? " selected" : "") + ((lastDrawnUid && c.uid === lastDrawnUid) ? " just-drawn" : ""); div.innerHTML = "<div><strong>" + c.name + "</strong><br>" + (c.type === "monster" ? ("Lv" + c.lv + " " + c.cardClass) : (c.subtype || c.type).toUpperCase()) + '</div><div><span class="stat-chip">' + (c.type === "monster" ? (c.atk + "/" + c.def) : "VIEW") + "</span></div>"; div.onclick = () => { selField = selFieldST = null; selHand = selHand === i ? null : i; renderDuel(); }; hr.appendChild(div); });
 
     const acts = $("my-actions"); acts.innerHTML = "";
     if (selField !== null && G.p1.mon[selField]) {
@@ -1913,21 +1954,17 @@
     const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
     const yes = document.createElement("button"); yes.type = "button"; yes.className = "surr-btn"; yes.textContent = "Yes, Surrender";
     yes.onclick = () => {
-      $("modal").classList.remove("open"); G.over = true; matchClosed = true;
-      const mId = activeMatchId; markMatchClosed(mId);
-      if (!isSolo) send({ type: "surrender_end", matchId: mId });
+      $("modal").classList.remove("open");
+      G.over = true; matchClosed = true;
+      const mId = activeMatchId;
+      markMatchClosed(mId);
+      if (!isSolo) { send({ type: "surrender_end", matchId: mId }); }
       modal("Defeat", "You surrendered. Tap OK to return to Main Menu.", null, true, returnToMainMenu);
     };
     const no = document.createElement("button"); no.type = "button"; no.textContent = "Keep Playing"; no.onclick = () => $("modal").classList.remove("open");
     wrap.append(yes, no); modal("Surrender?", "End the match and surrender?", wrap, false);
   };
-
-  window.addEventListener("pagehide", notifyMatchLeave);
   window.addEventListener("beforeunload", notifyMatchLeave);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) notifyMatchLeave();
-    else if (activeMatchId && !matchClosed) publishMatchPresence(activeMatchId, false);
-  });
 })();
 </script>
 </body>
