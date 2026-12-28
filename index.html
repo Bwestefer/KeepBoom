@@ -1101,7 +1101,6 @@
     localStorage.setItem(DECKS_KEY, JSON.stringify(customDecks)); renderDB(); modal("Saved", 'Saved "' + d.name + '" (' + d.cards.length + " main, " + d.extra.length + " Extra).");
   };
 
-  // ---------------- LOBBY + REJOIN ----------------
   const SERVER_1 = { name: "Server 1 (EMQX)", url: "wss://broker.emqx.io:8084/mqtt" };
   let mqttClient = null, myClientId = "kb_" + Math.random().toString(36).slice(2, 10);
   let myName = "Duelist", oppName = "Opponent", oppId = null, role = "host";
@@ -1616,8 +1615,19 @@
     } else if (defIdx === -1) { G.p2.lp = Math.max(0, G.p2.lp - atkVal); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); }
     else {
       const defC = G.p2.mon[defIdx];
-      const finishBattle = () => { resolveBattlePair("p1", atkIdx, "p2", defIdx, anims); if (G.p2.lp <= 0) { G.over = true; clearLastMatchMeta(); modal("Victory!", "You won!", null, true, returnToMainMenu); } else if (G.p1.lp <= 0) { G.over = true; clearLastMatchMeta(); modal("Defeat", oppName + " won.", null, true, returnToMainMenu); } sync(null, anims); renderDuel(); };
-      if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid }); if (triggerFlipOnReveal("p2", defC, { source: "attack" }, finishBattle)) { renderDuel(); return; } }
+      const finishBattle = () => {
+        resolveBattlePair("p1", atkIdx, "p2", defIdx, anims);
+        if (G.p2.lp <= 0) { G.over = true; clearLastMatchMeta(); modal("Victory!", "You won!", null, true, returnToMainMenu); }
+        else if (G.p1.lp <= 0) { G.over = true; clearLastMatchMeta(); modal("Defeat", oppName + " won.", null, true, returnToMainMenu); }
+        sync(null, anims); renderDuel();
+      };
+      if (defC && defC.faceDown) {
+        defC.faceDown = false;
+        triggerAnim("flip", defC.uid);
+        anims.push({ kind: "flip", uid: defC.uid });
+        sync(null, anims);
+        if (triggerFlipOnReveal("p2", defC, { source: "attack" }, finishBattle)) { renderDuel(); return; }
+      }
       finishBattle(); return;
     }
     sync(null, anims); renderDuel();
@@ -1658,7 +1668,12 @@
     if (playerTrapIdx >= 0 && G.p1.st[playerTrapIdx]) { const tr = G.p1.st[playerTrapIdx]; sendToGY("p1", tr); G.p1.st[playerTrapIdx] = null; showFXCallout("TRAP: " + tr.name); if (tr.eff === "destroy_atk") { cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null; } else if (tr.eff === "negate_heal") G.p1.lp += tr.val; else if (tr.eff === "negate_burn") G.p2.lp = Math.max(0, G.p2.lp - tr.val); afterAttack(); return; }
     if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); afterAttack(); return; }
     const defC = G.p1.mon[defIdx], finishPair = () => { resolveBattlePair("p2", atkIdx, "p1", defIdx, null); afterAttack(); };
-    if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) { renderDuel(); return; } }
+    if (defC && defC.faceDown) {
+      defC.faceDown = false;
+      triggerAnim("flip", defC.uid);
+      renderDuel();
+      if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) { return; }
+    }
     finishPair();
   }
   function endAITurn() { if (!isSolo || !G || G.over) return; while (G.p2.hand.length > 6) sendToGY("p2", G.p2.hand.pop()); G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; } }); if (G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); } renderDuel(); showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1"); }
@@ -1686,7 +1701,8 @@
       G[side][isMon ? "mon" : "st"].forEach((c, i) => {
         const z = document.createElement("div"), hi = mine && G.phase === "Battle" && side === "p2" && isMon && selAtk !== null;
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
-        z.className = "zone" + (c && isMon && c.pos === "def" ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
+        const isHorizDef = !!(c && isMon && (c.faceDown || c.pos === "def"));
+        z.className = "zone" + (isHorizDef ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
         const animCls = c ? ((c.uid === lastLaidUid ? " just-laid" : "") + (c.uid === lastFlippedUid ? " just-flipped" : "") + (c.uid === lastAtkUid ? " atk-lunge" : "") + (c.uid === lastHitUid ? " hit-shake" : "") + (c.uid === lastFxUid ? " fx-glow" : "")) : "";
         if (!c) z.textContent = isMon ? "FAB" : "S/T";
         else if (c.faceDown && side === "p2") z.innerHTML = '<div class="c-tile c-back' + animCls + '"><span class="pos-tag">' + (isMon ? "FACE DOWN DEF" : "SET S/T") + "</span></div>";
