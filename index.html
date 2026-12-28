@@ -260,7 +260,6 @@
     perspective: 700px;
   }
   .zone .c-tile { width: 100%; height: 100%; min-height: 0; padding: 3px 4px; font-size: 0.56rem; }
-  /* HORIZONTAL DEF POSITION */
   .zone.def .c-tile {
     border-style: dashed; border-color: #7ef2b0;
     transform: rotate(-90deg) scale(0.76);
@@ -294,7 +293,6 @@
   .gy-list { display: flex; flex-direction: column; gap: 5px; max-height: 45dvh; overflow-y: auto; text-align: left; margin-top: 8px; }
   .pick-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; width: 100%; }
 
-  /* SIDE-DOCKED BANNER */
   .banner-overlay { pointer-events: none; position: fixed; right: 18px; top: 76px; z-index: 120; display: flex; justify-content: flex-end; opacity: 0; }
   .banner-overlay.show { animation: sideBannerPop 1.6s ease-out forwards; }
   .banner-box { background: linear-gradient(135deg, rgba(28,18,12,0.97), rgba(15,10,7,0.97)); border: 2px solid var(--gold); border-left: 6px solid var(--gold); border-radius: 10px; padding: 12px 18px; text-align: right; min-width: 220px; max-width: 340px; box-shadow: 0 8px 28px rgba(0,0,0,0.85); }
@@ -619,7 +617,7 @@
     M("m62","Cinder Hatchling","Dragon",4,1750,1100,"Fierce young fire-breather.", false),
     M("m63","Bone-Scale Drake","Dragon",5,2200,1500,"1 Tribute. Armored winged reptile.", false),
     M("m64","Ash Wyvern","Dragon",4,1650,1200,"Dives through smoky skies.", false),
-    M("m65","Trap-Jaw Roach","Beast",2,450,600,"FLIP: Destroy opp's 2nd-highest ATK Fable (or only Fable) OR bounce 1 set opp S/T (or Skip)."),
+    M("m65","Trap-Jaw Roach","Beast",2,450,600,"FLIP: Destroy opp's 2nd-highest ATK Fable (or only Fable); ties break by DEF, then random."),
     M("m66","Thunder Lizard","Beast",4,1700,1300,"Crackling prehistoric powerhouse.", false),
     M("m67","Sewer Croc","Beast",4,1600,1400,"Lurks beneath the city streets.", false),
     M("m68","Alley Cat Bruiser","Beast",3,1400,800,"Fights dirty and swings first.", false),
@@ -1002,7 +1000,6 @@
     modal("Extra Deck (" + used + "/" + MAX_EXTRA_FUSIONS + " Fusions Used)", "Deck cap: " + MAX_EXTRA_FUSIONS + " Fusion Fables.", wrap, true);
   };
 
-  // ---------------- DECK BUILDER (WITH 2-FUSION EXTRA DECK) ----------------
   function inspectCard(id) {
     viewId = id; const c = byId(id); if (!c) return;
     const oldArt = document.querySelector(".viewer-box .card-art"); if (oldArt) oldArt.remove();
@@ -1347,43 +1344,64 @@
 
     if (card.id === "m65") {
       const oppMons = G[opp].mon
-        .map((m, i) => (m && !m.faceDown) ? { m, i, atk: getLiveStats(opp, m).atk } : null)
+        .map((m, i) => {
+          if (!m || m.faceDown) return null;
+          const st = getLiveStats(opp, m);
+          return { m, i, atk: st.atk, def: st.def };
+        })
         .filter(Boolean)
-        .sort((a, b) => b.atk - a.atk);
-      const sts = G[opp].st.map((s, i) => (s && s.faceDown) ? { s, i } : null).filter(Boolean);
-      showFXCallout("FLIP: Trap-Jaw Roach");
-      if (!oppMons.length && !sts.length) { addLog("Trap-Jaw Roach FLIP: no valid target.", actor); if (onDone) onDone(false); return false; }
+        .sort((a, b) => (b.atk - a.atk) || (b.def - a.def));
 
-      const targetMon = oppMons.length === 1 ? oppMons[0] : (oppMons.length >= 2 ? oppMons[1] : null);
+      showFXCallout("FLIP: Trap-Jaw Roach");
+      if (!oppMons.length) {
+        addLog("Trap-Jaw Roach FLIP: no valid Fable target.", actor);
+        if (onDone) onDone(false);
+        return false;
+      }
+
+      let targetMon;
+      if (oppMons.length === 1) {
+        targetMon = oppMons[0];
+      } else {
+        const slot = oppMons[1];
+        const tied = oppMons.filter(x => x.atk === slot.atk && x.def === slot.def);
+        targetMon = tied.length > 1 ? tied[Math.floor(Math.random() * tied.length)] : slot;
+      }
+
+      const destroyTarget = reason => {
+        cleanupEquips(opp, targetMon.m.uid);
+        sendToGY(opp, targetMon.m);
+        G[opp].mon[targetMon.i] = null;
+        triggerAnim("hit", targetMon.m.uid);
+        showClashBeam("atk");
+        addLog("Trap-Jaw Roach destroyed " + targetMon.m.name + " (" + reason + ")!", actor);
+      };
+
       if (side === "p1") {
-        pendingFlipPause = true; const wrap = document.createElement("div"); wrap.className = "gy-list";
-        if (targetMon) {
-          const reason = oppMons.length === 1 ? "Only Fable" : "2nd Highest ATK";
-          wrap.appendChild(makePickRow("Destroy (" + reason + "): " + targetMon.m.name + " (" + targetMon.atk + " ATK)", targetMon.m, opp, "Destroy", "primary", () => {
-            $("modal").classList.remove("open"); pendingFlipPause = false;
-            cleanupEquips(opp, targetMon.m.uid); sendToGY(opp, targetMon.m); G[opp].mon[targetMon.i] = null;
-            triggerAnim("hit", targetMon.m.uid); showClashBeam("atk");
-            addLog("Trap-Jaw Roach destroyed " + targetMon.m.name + " (" + reason + ")!", actor);
-            sync(null, [{ kind: "hit", uid: targetMon.m.uid }]); renderDuel(); if (onDone) onDone(true);
-          }, true));
-        }
-        sts.forEach(t => wrap.appendChild(makePickRow("Bounce Set S/T (Slot " + (t.i + 1) + ")", t.s, null, "Return", "ok", () => {
-          $("modal").classList.remove("open"); pendingFlipPause = false;
-          G[opp].hand.push(G[opp].st[t.i]); G[opp].st[t.i] = null; triggerAnim("fx", card.uid);
-          addLog("Trap-Jaw Roach returned a set S/T to hand!", actor);
-          sync(); renderDuel(); if (onDone) onDone(true);
-        }, false)));
-        const skip = document.createElement("button"); skip.type = "button"; skip.textContent = "Skip Effect"; skip.style.marginTop = "6px";
-        skip.onclick = () => { $("modal").classList.remove("open"); pendingFlipPause = false; addLog("Trap-Jaw Roach effect skipped.", actor); sync(); renderDuel(); if (onDone) onDone(true); };
-        wrap.appendChild(skip);
-        modal("FLIP: Trap-Jaw Roach", "2nd-highest ATK Fable (or only Fable), bounce S/T, or Skip:", wrap, false);
+        pendingFlipPause = true;
+        const wrap = document.createElement("div");
+        wrap.className = "gy-list";
+        const reason = oppMons.length === 1 ? "Only Fable" : "2nd-Highest ATK / DEF Tie-Break";
+        wrap.appendChild(makePickRow(
+          "Destroy (" + reason + "): " + targetMon.m.name + " (" + targetMon.atk + "/" + targetMon.def + ")",
+          targetMon.m, opp, "Destroy", "primary",
+          () => {
+            $("modal").classList.remove("open");
+            pendingFlipPause = false;
+            destroyTarget(reason);
+            sync(null, [{ kind: "hit", uid: targetMon.m.uid }]);
+            renderDuel();
+            if (onDone) onDone(true);
+          },
+          true
+        ));
+        modal("FLIP: Trap-Jaw Roach", "Confirm target destruction:", wrap, false);
         return true;
       }
-      if (targetMon) {
-        cleanupEquips(opp, targetMon.m.uid); sendToGY(opp, targetMon.m); G[opp].mon[targetMon.i] = null;
-        triggerAnim("hit", targetMon.m.uid); addLog("Trap-Jaw Roach destroyed " + targetMon.m.name + "!", actor);
-      }
-      if (onDone) onDone(false); return false;
+
+      destroyTarget(oppMons.length === 1 ? "Only Fable" : "2nd-Highest ATK");
+      if (onDone) onDone(false);
+      return false;
     }
 
     if (card.id === "m26") {
