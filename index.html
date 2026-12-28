@@ -358,6 +358,7 @@
         <button type="button" id="go-2p">2P Mode</button>
         <button type="button" id="go-db">Deck Builder</button>
         <button type="button" id="go-guide">How to Play &amp; Strategy</button>
+        <button type="button" id="go-campaign" disabled>Campaign — Coming Soon</button>
       </div>
     </div>
   </section>
@@ -1256,6 +1257,28 @@
     return (c.minAtk || 0) <= atkVal;
   }
 
+  function checkMatchOver(animList) {
+    if (!G || G.over) return false;
+    if (G.p1.lp <= 0 || G.p2.lp <= 0) {
+      G.over = true;
+      matchClosed = true;
+      markMatchClosed(activeMatchId);
+      const iWon = G.p2.lp <= 0 && G.p1.lp > 0;
+      const draw = G.p1.lp <= 0 && G.p2.lp <= 0;
+      if (!isSolo) sync(null, animList || []);
+      renderDuel();
+      modal(
+        draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"),
+        draw ? "Both players hit 0 LP. Tap OK to return to Main Menu." : (iWon ? "You reduced your opponent to 0 LP! Tap OK to return to Main Menu." : "Your LP hit 0. Tap OK to return to Main Menu."),
+        null,
+        true,
+        returnToMainMenu
+      );
+      return true;
+    }
+    return false;
+  }
+
   function handleMatchMsg(from, msg) {
     if (!msg || !msg.type) return;
     if (msg.type === "match_closed") {
@@ -1273,11 +1296,11 @@
       }
       return;
     }
-    if (msg.type === "surrender_end") {
+    if (msg.type === "surrender_end" || msg.type === "surrender") {
       matchClosed = true;
       markMatchClosed(msg.matchId || activeMatchId);
       if (G) G.over = true;
-      modal("Match Ended", oppName + " surrendered. The match is over.", null, true, returnToMainMenu);
+      modal("Victory!", oppName + " surrendered! Tap OK to return to Main Menu.", null, true, returnToMainMenu);
       return;
     }
     matchPeers[from] = Date.now();
@@ -1302,9 +1325,15 @@
       if (Array.isArray(msg.anims)) { if (msg.anims.some(a => a.kind === "atk")) showClashBeam("atk"); else if (msg.anims.some(a => a.kind === "fx")) showClashBeam("fx"); msg.anims.forEach(a => triggerAnim(a.kind, a.uid)); }
       if (msg.banner && msg.banner.title) showPhaseBanner(msg.banner.title, msg.banner.sub);
       $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
-      if (G.over) { matchClosed = true; markMatchClosed(activeMatchId); modal(G.p2.lp <= 0 ? "Victory!" : "Defeat", "Match ended. Returning to Main Menu.", null, true, returnToMainMenu); }
-    } else if (msg.type === "surrender") { matchClosed = true; markMatchClosed(activeMatchId); modal("Victory!", oppName + " surrendered!", null, true, returnToMainMenu); }
-    else if (msg.type === "opponent_left") {
+      if (G.over || G.p1.lp <= 0 || G.p2.lp <= 0) {
+        G.over = true;
+        matchClosed = true;
+        markMatchClosed(activeMatchId);
+        const iWon = G.p2.lp <= 0 && G.p1.lp > 0;
+        const draw = G.p1.lp <= 0 && G.p2.lp <= 0;
+        modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), "Match ended. Tap OK to return to Main Menu.", null, true, returnToMainMenu);
+      }
+    } else if (msg.type === "opponent_left") {
       modal("Opponent Disconnected", oppName + " left the match. You can stay in the match and wait, or return to the lobby.", null, true, () => { show("s-lobby"); });
     }
   }
@@ -1561,6 +1590,7 @@
         modal("Trap Activated!", G.lastLog, null, true);
       }
     }
+    if (checkMatchOver(anims)) return;
     sync(null, anims); renderDuel();
   }
 
@@ -1667,7 +1697,7 @@
     if (card.eff === "heal" && card.val) G.p1.lp += card.val;
     else if (card.eff === "burn" && card.val) { G.p2.lp = Math.max(0, G.p2.lp - card.val); showClashBeam("fx"); }
     else if (card.eff === "draw" && G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); }
-    if (G.p2.lp <= 0) { G.over = true; matchClosed = true; markMatchClosed(activeMatchId); modal("Victory!", "You won!", null, true, returnToMainMenu); }
+    if (checkMatchOver([])) return;
     sync(); renderDuel();
   }
 
@@ -1717,8 +1747,7 @@
       const finishBattle = () => {
         if (defC) defC.faceDown = false;
         resolveBattlePair("p1", atkIdx, "p2", defIdx, anims);
-        if (G.p2.lp <= 0) { G.over = true; matchClosed = true; markMatchClosed(activeMatchId); modal("Victory!", "You won!", null, true, returnToMainMenu); }
-        else if (G.p1.lp <= 0) { G.over = true; matchClosed = true; markMatchClosed(activeMatchId); modal("Defeat", oppName + " won.", null, true, returnToMainMenu); }
+        if (checkMatchOver(anims)) return;
         sync(null, anims); renderDuel();
       };
       if (defC && defC.faceDown) {
@@ -1730,6 +1759,7 @@
       }
       finishBattle(); return;
     }
+    if (checkMatchOver(anims)) return;
     sync(null, anims); renderDuel();
   }
 
@@ -1743,7 +1773,7 @@
 
   function openDiscardModal() { const need = G.p1.hand.length - 6; if (need <= 0) return finishEndTurn(); const wrap = document.createElement("div"); wrap.className = "gy-list"; G.p1.hand.forEach((c, idx) => wrap.appendChild(makePickRow(c.name, c, null, "Discard", "primary", () => { sendToGY("p1", G.p1.hand.splice(idx, 1)[0]); renderDuel(); if (G.p1.hand.length > 6) openDiscardModal(); else { $("modal").classList.remove("open"); finishEndTurn(); } }, true))); modal("Hand Limit (Max 6)", "Discard " + need + " card(s):", wrap, false); }
   function chooseCPUTrap(eventType, atkVal) { if (!G) return -1; const valid = G.p2.st.map((c, i) => isTrapValidForEvent(c, eventType, atkVal) ? { c, i } : null).filter(Boolean); if (!valid.length) return -1; if (soloDiff === "easy" && Math.random() < 0.6) return -1; if (soloDiff === "medium" && Math.random() < 0.25) return -1; return valid[0].i; }
-  function checkSoloEnd() { if (!G || G.over) return false; if (G.p1.lp <= 0) { G.over = true; modal("Defeat", oppName + " won.", null, true, returnToMainMenu); return true; } if (G.p2.lp <= 0) { G.over = true; modal("Victory!", "You won!", null, true, returnToMainMenu); return true; } return false; }
+  function checkSoloEnd() { if (!G || G.over) return false; if (G.p1.lp <= 0 || G.p2.lp <= 0) { G.over = true; const iWon = G.p2.lp <= 0 && G.p1.lp > 0; const draw = G.p1.lp <= 0 && G.p2.lp <= 0; modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), "Match ended. Tap OK to return to Main Menu.", null, true, returnToMainMenu); return true; } return false; }
   function scheduleAITurn() { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAIMain, 850); }
   function runAIMain() {
     if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause || bannerLock) return;
@@ -1876,8 +1906,8 @@
       G.over = true; matchClosed = true;
       const mId = activeMatchId;
       markMatchClosed(mId);
-      if (!isSolo) { send({ type: "surrender_end", matchId: mId }); send({ type: "surrender", matchId: mId }); }
-      modal("Defeat", "You surrendered. Match ended.", null, true, returnToMainMenu);
+      if (!isSolo) { send({ type: "surrender_end", matchId: mId }); }
+      modal("Defeat", "You surrendered. Tap OK to return to Main Menu.", null, true, returnToMainMenu);
     };
     const no = document.createElement("button"); no.type = "button"; no.textContent = "Keep Playing"; no.onclick = () => $("modal").classList.remove("open");
     wrap.append(yes, no); modal("Surrender?", "End the match and surrender?", wrap, false);
