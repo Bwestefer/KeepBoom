@@ -405,13 +405,13 @@
         <div class="guide-card">
           <h3>Summoning, Effects &amp; Fusion</h3>
           <p>Low-level Fables come down normally (1 Normal Summon/Set per turn), higher levels require Tributes, and some bosses use special Graveyard-banish requirements. Spells can be Normal, Continuous, or Equip; Traps sit face-down until triggered. Face-down Fables can trigger <strong>FLIP</strong> effects when revealed.</p>
-          <p><strong>Fusion Summoning:</strong> Fusion Fables live in your Extra Deck (max <strong>2</strong>). Activate a Fusion Spell while you have the required materials (in hand, on field, or covered by a substitute/LP-cost rule where allowed), send those materials to the Graveyard, and summon the Fusion Fable into an open Fable Zone.</p>
+          <p><strong>Fusion Summoning:</strong> Fusion Fables live in your Extra Deck (max <strong>2</strong>). Activate <strong>Fable Bond</strong> (or another Fusion Spell) starting Turn 2 while you have the exact required materials in hand or on field, send them to the Graveyard, and summon the Fusion Fable into an open Fable Zone.</p>
         </div>
       </div>
 
       <div id="gtab-strat" class="guide-body" style="display:none;">
         <div class="guide-card"><h3>Aggro / Beatdown</h3><p>Focuses on high-ATK Fables, fast summons, and burn/equip pressure to end games before the opponent stabilizes.</p></div>
-        <div class="guide-card"><h3>Fusion / Boss Combo</h3><p>Built around assembling materials, deck thinning, and Fusion Spells to bring out your Extra Deck heavy hitters.</p></div>
+        <div class="guide-card"><h3>Fusion / Boss Combo</h3><p>Built around assembling materials, deck thinning, and Fable Bond to bring out your Extra Deck heavy hitters.</p></div>
         <div class="guide-card"><h3>Control / Backrow</h3><p>Loads up on Traps, field/backrow destruction, and flip-down/negate effects to punish attacks and dictate pacing.</p></div>
         <div class="guide-card"><h3>Class &amp; Type Synergy</h3><p>Centers on one or two classes or corner badges so Continuous buffs, Equip pieces, and support payoffs stack across multiple Fables.</p></div>
         <div class="guide-card"><h3>Stall / Wall</h3><p>Leans on high-DEF Fables, LP recovery, and Graveyard revival to outlast aggressive boards.</p></div>
@@ -747,7 +747,7 @@
     M("m118","Traffic Cone Sentinel","Construct",2,300,1400,"Comic-relief roadblock.", false),
     M("m119","Bulldozer Mk. I","Construct",5,2150,1950,"1 Tribute. Clears a path.", false),
     M("m120","Omega Safe","Construct",8,1800,3200,"2 Tributes. Ultimate 3200-DEF vault.", false),
-    M("m121","Comic Inker","Arcane",3,900,1200,"FLIP: Add 1 Comic Mashup from deck or GY to hand."),
+    M("m121","Comic Inker","Arcane",3,900,1200,"FLIP: Add 1 Fable Bond from deck or GY to hand."),
     M("m122","Stunt Double","Warrior",3,1000,1000,"Substitutes for any 1 Fusion Material."),
     M("m123","Dragon Herald","Arcane",4,1400,1300,"When summoned, add 1 Lv 7+ Dragon from GY to hand."),
     M("m124","Acolyte of the Sun","Arcane",4,1300,1700,"Counts as 2 Tributes for an Arcane boss."),
@@ -790,7 +790,7 @@
     S("s1","Greedy Satchel","Normal","greedy_draw",2,"Limit 1. Draw 2 cards, then place 1 card from your hand on the bottom of your deck."),
     S("s2","Second Wind","Normal","revive",0,"Limit 1. Revive 1 Fable from either GY in ATK (cannot attack this turn)."),
     S("s3","Hijack Signal","Normal","burn",600,"Limit 1. Pay 600 LP, deal 600 damage and weaken opp's lead Fable."),
-    S("s4","Comic Mashup","Normal","fusion",1,"Fusion Summon from Extra Deck (max 2/duel). May sub 1 missing material for 300 LP."),
+    S("s4","Comic Mashup","Normal","fusion",1,"Starting Turn 2, Fusion Summon 1 Fusion Fable from your Extra Deck using exact materials (max 2/duel)."),
     S("s5","Shatter Spell","Normal","pop_st",1,"Destroy 1 Spell or Trap card on your opponent's field."),
     S("s6","Starfall","Normal","pop",1,"Destroy 1 opponent Fable."),
     S("s7","Healing Mist","Normal","heal",1000,"Gain +1000 LP."), S("s8","Field Repair","Normal","heal",800,"Gain +800 LP."), S("s9","Golden Draught","Normal","heal",1200,"Gain +1200 LP."),
@@ -818,7 +818,7 @@
     S("s43","Pocket Wrench","Equip","equip_def",550,"Equip (Construct): Equipped Construct Fable gains +550 DEF.","Construct"),
     S("s44","Valor Charm","Equip","equip_atk",400,"Equip (Military): Equipped Military Fable gains +400 ATK.","Military"),
     S("s45","Cursed Knuckles","Equip","equip_atk",700,"Equip (Undead): Equipped Undead Fable gains +700 ATK.","Undead"),
-    S("s46","Rapid Fusion","Normal","fusion",1,"Fusion Summon from Extra Deck (max 2/duel)."),
+    S("s46","Rapid Fusion","Normal","fusion",1,"Starting Turn 2, Fusion Summon 1 Fusion Fable from your Extra Deck using exact materials (max 2/duel)."),
     S("s47","Dragon's Calling","Normal","draw",1,"Draw 1 card."),
     S("s48","Black Ritual Tome","Continuous","atk_class",300,"Continuous: All your Arcane Fables gain +300 ATK.","Arcane"),
     S("s49","De-Fusion Pulse","Normal","heal",500,"Gain +500 LP."),
@@ -833,7 +833,8 @@
     S("s58","Gear Swap","Normal","heal",400,"Gain +400 LP."),
     S("s59","Boss Discount","Continuous","atk_class",300,"Continuous: All your Military Fables gain +300 ATK.","Military"),
     S("s60","Plot Armor","Normal","heal",500,"Gain +500 LP."),
-    S("s61","Crossover Express","Normal","fusion",1,"Fusion Summon from Extra Deck (max 2/duel)."),
+    S("s61","Crossover Express","Normal","fusion",1,"Starting Turn 2, Fusion Summon 1 Fusion Fable from your Extra Deck using exact materials (max 2/duel)."),
+    S("s62","Fable Bond","Normal","fusion",1,"Starting Turn 2, send the required Fable materials from your hand or field to the GY to Fusion Summon 1 Fusion Fable from your Extra Deck (max 2/duel)."),
     T("t1","Blast Wave","Normal","destroy_atk",0,"Limit 1. Destroy attacking Fable.","attack",0),
     T("t2","Backfire Turret","Normal","reflect",0,"Negate attack & reflect ATK.","attack",0),
     T("t3","Parry Stance","Normal","negate_heal",600,"Negate attack and gain +600 LP.","attack",0),
@@ -906,9 +907,9 @@
   const tribReq = c => (!c || c.id === "m42" ? 99 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
   const STARTERS = [
-    { name: "Iron & Arcana (40)", starter: true, extra: ["x1", "x4"], cards: ["m21","m1","m2","m3","m3","m22","m22","m4","m4","m23","m23","m5","m5","m24","m24","m6","m6","m26","m7","m7","m65","m25","s37","s31","s28","s4","s7","s3","s10","s2","s1","s5","s40","t3","t3","t21","t21","t1","t2","t22"] },
-    { name: "Dead & Doomsday (40)", starter: true, extra: ["x2", "x7"], cards: ["m61","m41","m42","m43","m43","m62","m62","m44","m44","m45","m45","m63","m63","m46","m46","m64","m64","m105","m27","m27","m65","m25","s38","s29","s34","s4","s6","s13","s11","s2","s1","s5","s45","t4","t4","t6","t6","t1","t2","t22"] },
-    { name: "Ops & Overdrive (40)", starter: true, extra: ["x9", "x20"], cards: ["m101","m81","m82","m82","m83","m83","m84","m84","m102","m102","m85","m85","m103","m103","m88","m88","m86","m104","m104","m87","m65","m25","s39","s30","s32","s4","s5","s8","s3","s2","s1","s5","s43","t5","t5","t7","t7","t1","t2","t22"] }
+    { name: "Iron & Arcana (40)", starter: true, extra: ["x1", "x4"], cards: ["m21","m1","m2","m3","m3","m22","m22","m4","m4","m23","m23","m5","m5","m24","m24","m6","m6","m26","m7","m7","m65","m25","s37","s31","s28","s62","s7","s3","s10","s2","s1","s5","s40","t3","t3","t21","t21","t1","t2","t22"] },
+    { name: "Dead & Doomsday (40)", starter: true, extra: ["x2", "x7"], cards: ["m61","m41","m42","m43","m43","m62","m62","m44","m44","m45","m45","m63","m63","m46","m46","m64","m64","m105","m27","m27","m65","m25","s38","s29","s34","s62","s6","s13","s11","s2","s1","s5","s45","t4","t4","t6","t6","t1","t2","t22"] },
+    { name: "Ops & Overdrive (40)", starter: true, extra: ["x9", "x20"], cards: ["m101","m81","m82","m82","m83","m83","m84","m84","m102","m102","m85","m85","m103","m103","m88","m88","m86","m104","m104","m87","m65","m25","s39","s30","s32","s62","s5","s8","s3","s2","s1","s5","s43","t5","t5","t7","t7","t1","t2","t22"] }
   ];
 
   let customDecks = null;
@@ -1671,7 +1672,7 @@
     else if (card.id === "m48") { G[opp].lp = Math.max(0, G[opp].lp - 500); showFXCallout("FLIP: Coffin Creeper (-500 LP)"); }
     else if (card.id === "m89") { G[side].lp += 700; showFXCallout("FLIP: Combat Medic (+700 LP)"); }
     else if (card.id === "m12") { const eq = ensureGY(side).findIndex(c => c && c.subtype === "Equip"); if (eq !== -1) G[side].hand.push(ensureGY(side).splice(eq, 1)[0]); }
-    else if (card.id === "m121") { const gyI = ensureGY(side).findIndex(c => c && c.id === "s4"), dkI = G[side].deck.findIndex(c => c && c.id === "s4"); if (gyI !== -1) G[side].hand.push(ensureGY(side).splice(gyI, 1)[0]); else if (dkI !== -1) G[side].hand.push(G[side].deck.splice(dkI, 1)[0]); }
+    else if (card.id === "m121") { const gyI = ensureGY(side).findIndex(c => c && c.id === "s62"), dkI = G[side].deck.findIndex(c => c && c.id === "s62"); if (gyI !== -1) G[side].hand.push(ensureGY(side).splice(gyI, 1)[0]); else if (dkI !== -1) G[side].hand.push(G[side].deck.splice(dkI, 1)[0]); }
     if (onDone) onDone(false); return false;
   }
 
@@ -1731,26 +1732,25 @@
     }
   }
 
-  function checkFusionMaterials(fusionId, canSubFor300LP) {
+  function checkFusionMaterials(fusionId) {
     const req = (FUSION_RECIPES[fusionId] || []).slice(); if (!req.length) return { ok: false, missing: 99, used: [] };
     const avail = []; G.p1.hand.forEach((c, i) => { if (c.type === "monster") avail.push({ loc: "hand", i, c }); }); G.p1.mon.forEach((c, i) => { if (c) avail.push({ loc: "mon", i, c }); });
     const used = [], rem = req.slice();
     for (let r = rem.length - 1; r >= 0; r--) { const idx = avail.findIndex(a => !used.includes(a) && a.c.id === rem[r]); if (idx !== -1) { used.push(avail[idx]); rem.splice(r, 1); } }
-    if (rem.length > 0) { const subIdx = avail.findIndex(a => !used.includes(a) && a.c.id === "m122"); if (subIdx !== -1) { used.push(avail[subIdx]); rem.pop(); } }
-    const missing = rem.length; return { ok: missing === 0 || (canSubFor300LP && missing === 1 && G.p1.lp > 300), missing, used };
+    return { ok: rem.length === 0, missing: rem.length, used };
   }
 
   function openFusionSummon(spellCard, fromHand, idx) {
+    if (G.turn === 1) return modal("Turn 1 Restriction", "You cannot Fusion Summon on Turn 1.");
     if ((G.p1.fusionsUsed || 0) >= MAX_EXTRA_FUSIONS) return modal("Extra Deck Limit", "You already summoned " + MAX_EXTRA_FUSIONS + " Fusion Fables this duel.");
-    const canSub = spellCard.id === "s4", pool = getAvailableFusionsForDeck(pickedDeck);
-    const summonable = pool.map(fc => ({ fc, check: checkFusionMaterials(fc.id, canSub) })).filter(x => x.check.ok);
-    if (!summonable.length) return modal("No Valid Fusion", "Missing required materials for your Extra Deck Fusions.");
+    const pool = getAvailableFusionsForDeck(pickedDeck);
+    const summonable = pool.map(fc => ({ fc, check: checkFusionMaterials(fc.id) })).filter(x => x.check.ok);
+    if (!summonable.length) return modal("No Valid Fusion", "Missing the exact required Fable materials for your Extra Deck Fusions.");
     const wrap = document.createElement("div"); wrap.className = "gy-list";
     summonable.forEach(({ fc, check }) => wrap.appendChild(makePickRow(fc.name + " (" + fc.atk + "/" + fc.def + ")", fc, null, "Summon", "ok", () => {
       $("modal").classList.remove("open"); placeOrActivateSpell(spellCard, fromHand, idx, null);
       check.used.filter(u => u.loc === "hand").sort((a, b) => b.i - a.i).forEach(u => sendToGY("p1", G.p1.hand.splice(u.i, 1)[0]));
       check.used.filter(u => u.loc === "mon").forEach(u => { const dead = G.p1.mon[u.i]; if (dead) { cleanupEquips("p1", dead.uid); sendToGY("p1", dead); G.p1.mon[u.i] = null; } });
-      if (check.missing === 1) G.p1.lp = Math.max(0, G.p1.lp - 300);
       const openSlot = G.p1.mon.findIndex(x => !x); if (openSlot === -1) return;
       const fObj = Object.assign({}, fc, { uid: Math.random().toString(36).slice(2, 9), faceDown: false, pos: "atk", attacked: false, summonedTurn: G.turn, switchedTurn: G.turn, equippedUid: null, tempAtk: 0, negateFlipNext: false, flipTriggered: false });
       G.p1.mon[openSlot] = fObj; G.p1.fusionsUsed = (G.p1.fusionsUsed || 0) + 1;
