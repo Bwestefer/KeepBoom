@@ -355,6 +355,7 @@
   .modal-bg.docked {
     background: transparent;
     pointer-events: none;
+    touch-action: none;
     align-items: flex-start;
     justify-content: flex-end;
     padding: 0;
@@ -1157,7 +1158,50 @@
 
   const modalEl = $("modal");
   const modalCard = modalEl.querySelector(".modal-card");
-  let dragActive = false, dragOffsetX = 0, dragOffsetY = 0;
+  let dragActive = false, dragOffsetX = 0, dragOffsetY = 0, dragPointerId = null;
+
+  function clampModalPos(x, y) {
+    const vv = window.visualViewport;
+    const vw = vv ? vv.width : window.innerWidth;
+    const vh = vv ? vv.height : window.innerHeight;
+    const offX = vv ? vv.offsetLeft : 0;
+    const offY = vv ? vv.offsetTop : 0;
+    const maxX = offX + Math.max(0, vw - modalCard.offsetWidth);
+    const maxY = offY + Math.max(0, vh - modalCard.offsetHeight);
+    return {
+      x: Math.min(Math.max(offX, x), maxX),
+      y: Math.min(Math.max(offY, y), maxY)
+    };
+  }
+  function beginDrag(clientX, clientY, pointerId) {
+    if (!modalEl.classList.contains("docked")) return;
+    dragActive = true;
+    dragPointerId = pointerId ?? null;
+    modalCard.classList.add("dragging");
+    const rect = modalCard.getBoundingClientRect();
+    dragOffsetX = clientX - rect.left;
+    dragOffsetY = clientY - rect.top;
+    modalCard.style.left = rect.left + "px";
+    modalCard.style.top = rect.top + "px";
+    modalCard.style.right = "auto";
+    modalCard.style.bottom = "auto";
+  }
+  function moveDrag(clientX, clientY) {
+    if (!dragActive) return;
+    const pos = clampModalPos(clientX - dragOffsetX, clientY - dragOffsetY);
+    modalCard.style.left = pos.x + "px";
+    modalCard.style.top = pos.y + "px";
+  }
+  function endDrag(pointerId) {
+    if (!dragActive) return;
+    if (dragPointerId !== null && pointerId !== undefined && pointerId !== dragPointerId) return;
+    dragActive = false;
+    modalCard.classList.remove("dragging");
+    if (dragPointerId !== null) {
+      try { modalCard.releasePointerCapture(dragPointerId); } catch (_) {}
+    }
+    dragPointerId = null;
+  }
 
   function setModalDocked(docked) {
     modalEl.classList.toggle("docked", !!docked);
@@ -1175,6 +1219,7 @@
   }
   function closeModal() {
     dragActive = false;
+    dragPointerId = null;
     modalCard.classList.remove("dragging");
     modalEl.classList.remove("open");
     setModalDocked(false);
@@ -1190,37 +1235,32 @@
   $("m-ok").onclick = () => { closeModal(); const cb = modalOnOk; modalOnOk = null; if (cb) cb(); };
 
   modalCard.addEventListener("pointerdown", e => {
-    if (!modalEl.classList.contains("docked")) return;
+    if (e.pointerType === "touch") return;
     if (e.target.closest("button, .gy-list")) return;
-    dragActive = true;
-    modalCard.classList.add("dragging");
-    const rect = modalCard.getBoundingClientRect();
-    dragOffsetX = e.clientX - rect.left;
-    dragOffsetY = e.clientY - rect.top;
-    modalCard.style.left = rect.left + "px";
-    modalCard.style.top = rect.top + "px";
-    modalCard.style.right = "auto";
-    modalCard.setPointerCapture(e.pointerId);
+    beginDrag(e.clientX, e.clientY, e.pointerId);
+    try { modalCard.setPointerCapture(e.pointerId); } catch (_) {}
   });
-
-  modalCard.addEventListener("pointermove", e => {
-    if (!dragActive) return;
-    const maxX = Math.max(0, window.innerWidth - modalCard.offsetWidth);
-    const maxY = Math.max(0, window.innerHeight - modalCard.offsetHeight);
-    const nextX = Math.min(Math.max(0, e.clientX - dragOffsetX), maxX);
-    const nextY = Math.min(Math.max(0, e.clientY - dragOffsetY), maxY);
-    modalCard.style.left = nextX + "px";
-    modalCard.style.top = nextY + "px";
+  window.addEventListener("pointermove", e => {
+    if (!dragActive || e.pointerType === "touch") return;
+    moveDrag(e.clientX, e.clientY);
   });
+  window.addEventListener("pointerup", e => endDrag(e.pointerId));
+  window.addEventListener("pointercancel", e => endDrag(e.pointerId));
 
-  function stopDrag(e) {
-    if (!dragActive) return;
-    dragActive = false;
-    modalCard.classList.remove("dragging");
-    try { modalCard.releasePointerCapture(e.pointerId); } catch (_) {}
-  }
-  modalCard.addEventListener("pointerup", stopDrag);
-  modalCard.addEventListener("pointercancel", stopDrag);
+  modalCard.addEventListener("touchstart", e => {
+    if (!modalEl.classList.contains("docked") || !e.touches.length) return;
+    if (e.target.closest("button, .gy-list")) return;
+    const t = e.touches[0];
+    beginDrag(t.clientX, t.clientY, "touch");
+  }, { passive: true });
+  window.addEventListener("touchmove", e => {
+    if (!dragActive || !e.touches.length) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    moveDrag(t.clientX, t.clientY);
+  }, { passive: false });
+  window.addEventListener("touchend", () => endDrag("touch"));
+  window.addEventListener("touchcancel", () => endDrag("touch"));
 
   function makePickRow(label, card, sideForStats, btnText, btnClass, onPick, allowView = true) {
     const row = document.createElement("div"); row.className = "pick-item";
