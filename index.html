@@ -357,12 +357,28 @@
     pointer-events: none;
     align-items: flex-start;
     justify-content: flex-end;
-    padding: 74px 14px 14px;
+    padding: 0;
   }
   .modal-bg.docked .modal-card {
     pointer-events: auto;
+    position: fixed;
+    top: 74px;
+    right: 14px;
     max-width: 360px;
+    width: calc(100% - 28px);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.92);
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .modal-bg.docked .modal-card.dragging {
+    cursor: grabbing;
+  }
+  .modal-bg.docked .modal-card button,
+  .modal-bg.docked .modal-card .gy-list {
+    cursor: auto;
+    touch-action: auto;
   }
   .modal-card { background: var(--panel); border: 2px solid var(--gold); border-radius: 12px; padding: 18px; max-width: 480px; width: 100%; text-align: center; }
 </style>
@@ -1139,17 +1155,72 @@
   }
   $("vm-ok").onclick = () => $("view-modal").classList.remove("open");
 
-  function setModalDocked(docked) { $("modal").classList.toggle("docked", !!docked); }
-  function closeModal() { $("modal").classList.remove("open"); setModalDocked(false); }
+  const modalEl = $("modal");
+  const modalCard = modalEl.querySelector(".modal-card");
+  let dragActive = false, dragOffsetX = 0, dragOffsetY = 0;
+
+  function setModalDocked(docked) {
+    modalEl.classList.toggle("docked", !!docked);
+    if (!docked) {
+      modalCard.style.left = "";
+      modalCard.style.top = "";
+      modalCard.style.right = "";
+      modalCard.style.bottom = "";
+    } else {
+      modalCard.style.left = "";
+      modalCard.style.top = "74px";
+      modalCard.style.right = "14px";
+      modalCard.style.bottom = "";
+    }
+  }
+  function closeModal() {
+    dragActive = false;
+    modalCard.classList.remove("dragging");
+    modalEl.classList.remove("open");
+    setModalDocked(false);
+  }
   function modal(title, body, extraEl, showOk, onOk, docked = false) {
     if (showOk === undefined) showOk = true; modalOnOk = onOk || null;
     $("m-title").textContent = title; $("m-body").textContent = body;
     const ex = $("m-extra"); ex.innerHTML = ""; if (extraEl) ex.appendChild(extraEl);
     $("m-ok").style.display = showOk ? "inline-block" : "none";
     setModalDocked(docked);
-    $("modal").classList.add("open");
+    modalEl.classList.add("open");
   }
   $("m-ok").onclick = () => { closeModal(); const cb = modalOnOk; modalOnOk = null; if (cb) cb(); };
+
+  modalCard.addEventListener("pointerdown", e => {
+    if (!modalEl.classList.contains("docked")) return;
+    if (e.target.closest("button, .gy-list")) return;
+    dragActive = true;
+    modalCard.classList.add("dragging");
+    const rect = modalCard.getBoundingClientRect();
+    dragOffsetX = e.clientX - rect.left;
+    dragOffsetY = e.clientY - rect.top;
+    modalCard.style.left = rect.left + "px";
+    modalCard.style.top = rect.top + "px";
+    modalCard.style.right = "auto";
+    modalCard.setPointerCapture(e.pointerId);
+  });
+
+  modalCard.addEventListener("pointermove", e => {
+    if (!dragActive) return;
+    const maxX = Math.max(0, window.innerWidth - modalCard.offsetWidth);
+    const maxY = Math.max(0, window.innerHeight - modalCard.offsetHeight);
+    const nextX = Math.min(Math.max(0, e.clientX - dragOffsetX), maxX);
+    const nextY = Math.min(Math.max(0, e.clientY - dragOffsetY), maxY);
+    modalCard.style.left = nextX + "px";
+    modalCard.style.top = nextY + "px";
+  });
+
+  function stopDrag(e) {
+    if (!dragActive) return;
+    dragActive = false;
+    modalCard.classList.remove("dragging");
+    try { modalCard.releasePointerCapture(e.pointerId); } catch (_) {}
+  }
+  modalCard.addEventListener("pointerup", stopDrag);
+  modalCard.addEventListener("pointercancel", stopDrag);
 
   function makePickRow(label, card, sideForStats, btnText, btnClass, onPick, allowView = true) {
     const row = document.createElement("div"); row.className = "pick-item";
