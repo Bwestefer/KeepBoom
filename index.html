@@ -115,10 +115,6 @@
     display: inline-block; background: rgba(10, 7, 5, 0.78); border: 1px solid rgba(240, 192, 90, 0.55);
     border-radius: 5px; padding: 1px 5px; font-weight: 900; color: #fff0bd; font-size: 0.7rem;
   }
-  .kw-chip {
-    display: inline-block; background: rgba(20, 45, 70, 0.88); border: 1px solid #66d9ff;
-    border-radius: 4px; padding: 0 4px; font-weight: 800; color: #d8f6ff; font-size: 0.56rem; margin-left: 2px;
-  }
   .c-back {
     background: #140e0b; border: 2px solid #9f7539; color: var(--gold);
     align-items: center; justify-content: center; font-weight: 900;
@@ -322,7 +318,6 @@
   }
 
   .zone.target-ok { border-color: var(--gold); background: rgba(240,192,90,0.25); }
-  .zone.target-blocked { border-color: #ff6b6b; background: rgba(160, 30, 30, 0.22); opacity: 0.65; }
   .zone.sel { outline: 2px solid #7ef2b0; }
   .boosted { color: #7ef2b0; font-weight: 900; }
   .hand-bar { display: flex; gap: 6px; overflow-x: auto; min-height: 98px; padding: 6px 2px; }
@@ -443,10 +438,6 @@
           <p>You only discard at the end of your turn if you have <strong>7 or more</strong> cards in hand—if you end with more than 6 (7+), discard down until you have <strong>6 cards</strong>.</p>
         </div>
         <div class="guide-card">
-          <h3>Flyers &amp; Ranged Attacks</h3>
-          <p><strong>Flyers</strong> can attack any opponent Fable (including other flyers). <strong>Non-flyers</strong> cannot attack Flyers unless they have a <strong>Ranged</strong> attack.</p>
-        </div>
-        <div class="guide-card">
           <h3>Zones &amp; Positions</h3>
           <p>Each side has <strong>5 Fable Zones</strong> and <strong>5 Spell/Trap Zones</strong>. <strong>ATK</strong> Fables (⚔️, red rim when face-up) can attack. <strong>DEF</strong> Fables (🛡️, green rim when face-down) sit horizontally to shield your LP.</p>
         </div>
@@ -458,12 +449,12 @@
       </div>
 
       <div id="gtab-strat" class="guide-body" style="display:none;">
-        <div class="guide-card"><h3>Air Superiority / Ranged</h3><p>Mixes Flyers to bypass ground walls with Ranged attackers to clear enemy skies.</p></div>
         <div class="guide-card"><h3>Aggro / Beatdown</h3><p>Focuses on high-ATK Fables, fast summons, and burn/equip pressure to end games before the opponent stabilizes.</p></div>
         <div class="guide-card"><h3>Fusion / Boss Combo</h3><p>Built around assembling materials, deck thinning, and <strong>Fusion Bond</strong> (plus <strong>Comic Mashup</strong> backup) to bring out Extra Deck hitters.</p></div>
         <div class="guide-card"><h3>Control / Backrow</h3><p>Loads up on Traps, field/backrow destruction, and flip-down/negate effects to punish attacks and dictate pacing.</p></div>
         <div class="guide-card"><h3>Class &amp; Type Synergy</h3><p>Centers on one or two classes or corner badges so Continuous buffs, Equip pieces, and support payoffs stack across multiple Fables.</p></div>
         <div class="guide-card"><h3>Stall / Wall</h3><p>Leans on high-DEF Fables, LP recovery, and Graveyard revival to outlast aggressive boards.</p></div>
+        <div class="guide-card"><h3>Chaos / Flip</h3><p>Runs heavy FLIP Fables, hand-reset/draw engines, and high-variance effects to swing momentum unexpectedly.</p></div>
       </div>
     </div>
   </section>
@@ -539,8 +530,6 @@
           <button type="button" class="small active-f" data-ef="all">All</button>
           <button type="button" class="small" data-ef="effect">Effect</button>
           <button type="button" class="small" data-ef="non-effect">Non-Effect</button>
-          <button type="button" class="small" data-ef="flyer">Flyer</button>
-          <button type="button" class="small" data-ef="ranged">Ranged</button>
         </div>
         <div class="row" style="margin-bottom:8px;">
           <select id="db-class-filter" style="flex:1;padding:6px 8px;font-size:0.82rem;">
@@ -599,14 +588,14 @@
           </div>
         </div>
         <div class="lp-bar" id="p2-bar">
-          <div class="row"><strong id="p2-name">Opponent</strong><span class="pill" id="p2-meta">Hand 5 • Deck 0</span><button type="button" class="small gy-btn" id="btn-p2-gy">Opp GY (0)</button></div>
+          <div class="row"><strong id="p2-name">Opponent</strong><span class="pill" id="p2-meta">Hand 5 • Deck 35</span><button type="button" class="small gy-btn" id="btn-p2-gy">Opp GY (0)</button></div>
           <div class="lp-val" id="p2-lp">8000 LP</div>
         </div>
         <div class="opp-hand-bar" id="p2-hand-visual"></div>
         <div class="board-half"><div class="zrow" id="p2-st"></div><div class="zrow" id="p2-mon"></div></div>
         <div class="board-half"><div class="zrow" id="p1-mon"></div><div class="zrow" id="p1-st"></div></div>
         <div class="lp-bar" id="p1-bar">
-          <div class="row"><strong id="p1-name">You</strong><span class="pill" id="p1-meta">Hand 5 • Deck 0</span><button type="button" class="small gy-btn" id="btn-p1-gy">My GY (0)</button><button type="button" class="small ex-btn" id="btn-p1-extra">Extra Deck (0/2)</button></div>
+          <div class="row"><strong id="p1-name">You</strong><span class="pill" id="p1-meta">Hand 5 • Deck 35</span><button type="button" class="small gy-btn" id="btn-p1-gy">My GY (0)</button><button type="button" class="small ex-btn" id="btn-p1-extra">Extra Deck (0/2)</button></div>
           <div class="lp-val" id="p1-lp">8000 LP</div>
         </div>
         <div class="status-line" id="duel-status">Duel started.</div>
@@ -631,7 +620,7 @@
 
 <script>
 (() => {
-  const DECKS_KEY = "kb275_decks_v2";
+  const DECKS_KEY = "kb275_decks_v1";
   const LAST_MATCH_KEY = "kb275_last_match_v1";
   const LAST_STATE_KEY = "kb275_last_state_v1";
   const CLOSED_MATCHES_KEY = "kb275_closed_matches_v1";
@@ -679,38 +668,296 @@
     ["tut", "strat"].forEach(k => $("gtab-" + k).style.display = btn.dataset.gtab === k ? "block" : "none");
   });
 
-  // Card builders for your new card system:
-  // M(id, name, cardClass, lv, atk, def, desc, opts) — opts: { isEffect, flyer, ranged }
-  // F(id, name, cardClass, lv, atk, def, desc, opts) — opts: { flyer, ranged }
-  const M = (id, name, cardClass, lv, atk, def, desc, opts = {}) => {
-    const o = typeof opts === "boolean" ? { isEffect: opts } : (opts || {});
-    return { id, name, type: "monster", cardClass, lv, atk, def, desc, isEffect: o.isEffect !== false, flyer: !!o.flyer, ranged: !!o.ranged };
-  };
-  const F = (id, name, cardClass, lv, atk, def, desc, opts = {}) => ({
-    id, name, type: "fusion", cardClass, lv, atk, def, desc, isEffect: true, flyer: !!opts.flyer, ranged: !!opts.ranged
-  });
+  const M = (id, name, cardClass, lv, atk, def, desc, isEffect = true) => ({ id, name, type: "monster", cardClass, lv, atk, def, desc, isEffect });
+  const F = (id, name, cardClass, lv, atk, def, desc) => ({ id, name, type: "fusion", cardClass, lv, atk, def, desc, isEffect: true });
   const S = (id, name, subtype, eff, val, desc, targetClass = "all") => ({ id, name, type: "spell", subtype, cardClass: subtype + " Spell", lv: 0, atk: 0, def: 0, eff, val, desc, targetClass });
   const T = (id, name, subtype, eff, val, desc, trigger = "attack", minAtk = 0) => ({ id, name, type: "trap", subtype, cardClass: subtype + " Trap", lv: 0, atk: 0, def: 0, eff, val, desc, trigger, minAtk });
 
-  // All cards removed so you can redo the card system yourself.
-  const CARDS = [];
-  const FUSION_RECIPES = {};
+  const CARDS = [
+    M("m1","Sir Ironclad, Bucket Sovereign","Warrior",6,2300,2100,"1 Tribute. Upgraded champion of the Bucket Head lineage.", false),
+    M("m2","Scale-Breaker Knight","Warrior",7,2500,2200,"2 Tributes. Gains +400 ATK for every Dragon/Beast on field or GY."),
+    M("m3","Bucket Head Knight","Warrior",4,1700,1400,"A fearless knight wearing a dented iron bucket.", false),
+    M("m4","Tin-Can Squire","Warrior",3,1200,1400,"Young squire learning the ropes of the keep.", false),
+    M("m5","Shield Wall Paladin","Warrior",4,900,2000,"Holds the front line with an unbreakable tower shield.", false),
+    M("m6","Siege Ram Captain","Warrior",4,1750,1000,"Leads battering-ram charges straight through gates.", false),
+    M("m7","Squire's Lancer","Warrior",4,1600,1200,"Swift polearm fighter balanced for ATK and DEF.", false),
+    M("m8","Iron Gauntlet Brawler","Warrior",4,1800,600,"Trades armor for crushing close-range punches.", false),
+    M("m9","Crossbow Watchman","Warrior",3,1300,1100,"Guards the parapet with quick-firing bolts.", false),
+    M("m10","Banner Bearer","Warrior",2,600,1200,"Other Warriors you control gain +200 ATK."),
+    M("m11","Moat Diver","Warrior",3,1100,1500,"Specializes in sneaky castle-wall defense.", false),
+    M("m12","Blacksmith Apprentice","Warrior",2,500,900,"FLIP: Add 1 Equip Spell from your GY to your hand."),
+    M("m13","Jousting Champion","Warrior",5,2100,1700,"1 Tribute. Unbeaten in tournament charges.", false),
+    M("m14","Cavalry Outrider","Warrior",4,1550,1350,"Reliable mounted skirmisher.", false),
+    M("m15","Halberdier Guard","Warrior",4,1400,1700,"Defensive spearman built to stall aggro decks.", false),
+    M("m16","Castle Gatekeeper","Warrior",3,400,1850,"Blocks narrow doorways against stronger foes.", false),
+    M("m17","Battered Knight","Warrior",4,1650,1300,"Dented armor, unbreakable grit.", false),
+    M("m18","Royal Halfling","Warrior",1,300,400,"Handy early Tribute fodder.", false),
+    M("m19","Warlord of the Keep","Warrior",7,2600,2000,"2 Tributes. Veteran siege commander.", false),
+    M("m20","Tourney Squire","Warrior",2,800,700,"Fresh recruit from the village fair.", false),
+    M("m21","Solar Arcanist","Arcane",7,2500,2100,"2 Tributes. Master of sunlit spellcraft.", false),
+    M("m22","Light Sorcerer","Arcane",4,1500,1600,"Balanced caster who pairs well with Equip Spells.", false),
+    M("m23","Clockwork Apprentice","Arcane",3,1100,1300,"Studies gears and runes side by side.", false),
+    M("m24","Astral Oracle","Arcane",4,1400,1800,"Reads starlight to block incoming attacks.", false),
+    M("m25","Rune Librarian","Arcane",1,300,400,"FLIP: Return 1 Spell from your GY to top of deck."),
+    M("m26","Mystery Blender","Arcane",2,700,600,"FLIP: Both players shuffle hand into deck & draw 4."),
+    M("m27","Phantom Lantern","Arcane",2,500,1800,"Sturdy Light/Arcane wall.", false),
+    M("m28","Star-Chart Scribe","Arcane",3,900,1500,"FLIP: Draw 1 card."),
+    M("m29","Mirror Illusionist","Arcane",4,1300,1700,"Reflective defensive mage.", false),
+    M("m30","Spark Mage","Arcane",4,1650,1000,"Aggressive spell-slinging beater.", false),
+    M("m31","Frost Enchanter","Arcane",4,1450,1550,"Cool-headed duelist mage.", false),
+    M("m32","Pocket Alchemist","Arcane",2,600,800,"Ignition: Discard 1 card from hand to gain +800 LP."),
+    M("m33","Moonlit Witch","Arcane",3,1250,1400,"Draws power from the midnight sky.", false),
+    M("m34","Grand Archmage","Arcane",6,2200,1900,"1 Tribute. Elder advisor of the tower.", false),
+    M("m35","Timekeeper Scholar","Arcane",3,1000,1600,"Patient defender of the archives.", false),
+    M("m36","Candle Sprite","Arcane",1,200,500,"Tiny glowing helper.", false),
+    M("m37","Hex-Weaver","Arcane",4,1700,900,"High-damage curse caster.", false),
+    M("m38","Crystal Gazer","Arcane",2,400,1100,"Keeps watch over backrow plays.", false),
+    M("m39","Eclipse Mystic","Arcane",5,2000,1800,"1 Tribute. Bridges light and shadow.", false),
+    M("m40","Wand-Wielding Imp","Arcane",3,1200,1000,"Mischievous apprentice.", false),
+    M("m41","Tomb King Grok","Undead",7,2400,2000,"2 Tributes. Ruler of the sunken crypts.", false),
+    M("m42","Solar-Eclipse Paragon","Undead",8,2900,2400,"Cannot be Normal Summoned. Special Summon by banishing 1 Arcane + 1 Undead from GY."),
+    M("m43","Troll of the Undead","Undead",4,1800,800,"Risen brute that hits way above its weight class.", false),
+    M("m44","Graveyard Butcher","Undead",4,1850,400,"Glass-cannon fiend with terrifying ATK.", false),
+    M("m45","Bog Ghoul","Undead",3,1300,1200,"Stalks muddy alleys at dusk.", false),
+    M("m46","Crypt Hound","Undead",3,1400,900,"Sniffs out weak targets fast.", false),
+    M("m47","Rotting Gladiator","Undead",4,1700,900,"Never quits the arena.", false),
+    M("m48","Coffin Creeper","Undead",2,700,1400,"FLIP: Deal 500 damage to your opponent."),
+    M("m49","Skeletal Archer","Undead",3,1200,1000,"Rattling ranged defender.", false),
+    M("m50","Banshee Wailer","Undead",4,1500,1300,"Piercing ghostly shriek.", false),
+    M("m51","Bone-Pile Brute","Undead",5,2300,1100,"1 Tribute powerhouse.", false),
+    M("m52","Gravedigger Joe","Undead",3,1100,1300,"Always digging up trouble.", false),
+    M("m53","Plague Rat","Undead",2,800,600,"Sewer swarm filler.", false),
+    M("m54","Wraith of the Alley","Undead",4,1600,1100,"Slips past slow guards.", false),
+    M("m55","Gargoyle Sentinel","Undead",4,900,1950,"Stone-hard undead wall.", false),
+    M("m56","Pumpkin Head Fiend","Undead",3,1350,1150,"Grinning comic-book menace.", false),
+    M("m57","Midnight Reaper","Undead",6,2400,1300,"1 Tribute glass cannon.", false),
+    M("m58","Cursed Puppet","Undead",1,300,600,"Creepy Tribute fodder.", false),
+    M("m59","Zombie Bouncer","Undead",4,1550,1450,"Won't let anyone past the door.", false),
+    M("m60","Lich of the Sewer","Undead",7,2550,1900,"2 Tributes. Master of dark tunnels.", false),
+    M("m61","Doomsday Wyrm","Dragon",8,3000,2400,"2 Tributes. Unstoppable comic-panel titan.", false),
+    M("m62","Cinder Hatchling","Dragon",4,1750,1100,"Fierce young fire-breather.", false),
+    M("m63","Bone-Scale Drake","Dragon",5,2200,1500,"1 Tribute. Armored winged reptile.", false),
+    M("m64","Ash Wyvern","Dragon",4,1650,1200,"Dives through smoky skies.", false),
+    M("m65","Trap-Jaw Roach","Beast",2,450,600,"FLIP: Destroy opp's 2nd-highest ATK Fable (or only Fable); ties break by DEF, then random."),
+    M("m66","Thunder Lizard","Beast",4,1700,1300,"Crackling prehistoric powerhouse.", false),
+    M("m67","Sewer Croc","Beast",4,1600,1400,"Lurks beneath the city streets.", false),
+    M("m68","Alley Cat Bruiser","Beast",3,1400,800,"Fights dirty and swings first.", false),
+    M("m69","Volcano Tortoise","Beast",4,700,2050,"Lava-shelled defensive tank.", false),
+    M("m70","Sky-Scrap Raptor","Beast",3,1350,1000,"Fast rooftop predator.", false),
+    M("m71","Timber Wolf Pack","Beast",4,1550,1250,"Balanced forest hunters.", false),
+    M("m72","Iron-Jaw Shark","Beast",4,1750,1000,"Steel-toothed aggro Beast.", false),
+    M("m73","Baby Flame Dragon","Dragon",2,900,700,"Small spark with big potential.", false),
+    M("m74","Swamp Hydra","Dragon",6,2400,1800,"1 Tribute. Multi-headed river terror.", false),
+    M("m75","Horned Mammoth","Beast",5,2100,1900,"1 Tribute. Heavy tusked charger.", false),
+    M("m76","Cave Bat Swarm","Beast",2,600,900,"Quick screeching distraction.", false),
+    M("m77","Golden Gryphon","Beast",6,2300,2000,"1 Tribute. Noble winged beast.", false),
+    M("m78","Pebble Gecko","Dragon",1,200,700,"Tiny armored lizard.", false),
+    M("m79","Crimson Rex","Dragon",7,2700,2100,"2 Tributes. King of the crater.", false),
+    M("m80","Storm Behemoth","Beast",8,2850,2500,"2 Tributes. Shakes the whole page.", false),
+    M("m81","General Strike Force","Military",6,2200,2000,"1 Tribute. Veteran tactical commander.", false),
+    M("m82","Army Command Squad","Military",4,1700,1500,"Coordinated elite modern unit.", false),
+    M("m83","Riot Shield Unit","Military",4,1000,2100,"Holds the line against big beaters.", false),
+    M("m84","Recon Drone","Military",3,1300,1400,"Spots backrow traps from above.", false),
+    M("m85","Sniper Lookout","Military",4,1600,1100,"Picks off exposed targets.", false),
+    M("m86","Coin-Flip Grenadier","Military",2,500,400,"Heads: wipe opp backrow; Tails: 500 dmg + end Battle."),
+    M("m87","Shock Trooper","Military",4,1750,1300,"Rapid-entry assault specialist.", false),
+    M("m88","Heavy Mortar Tank","Military",5,2100,2200,"1 Tribute. Armored artillery.", false),
+    M("m89","Combat Medic","Military",3,1000,1400,"FLIP: Gain +700 LP."),
+    M("m90","SWAT Breacher","Military",4,1650,1350,"Balanced door-kicker.", false),
+    M("m91","Radar Specialist","Military",2,600,1200,"Tracks incoming ambushes.", false),
+    M("m92","K9 Unit","Military",3,1400,900,"Fast tactical hound.", false),
+    M("m93","Bunker Engineer","Military",3,900,1700,"Reinforces defensive setups.", false),
+    M("m94","Jetpack Raider","Military",4,1700,1000,"Strikes over front walls.", false),
+    M("m95","Air-Strike Officer","Military",6,2350,1600,"1 Tribute. Calls down heavy fire.", false),
+    M("m96","Flashbang Rookie","Military",2,700,800,"Blinding entry decoy.", false),
+    M("m97","Demolition Expert","Military",4,1500,1200,"When destroyed, deals 400 burn damage.", false),
+    M("m98","Supply Runner","Military",1,300,500,"Quick Tribute support.", false),
+    M("m99","Hazmat Guard","Military",4,1400,1750,"Built to endure long duels.", false),
+    M("m100","Stealth Operative","Military",5,2000,1800,"1 Tribute. Unseen strike unit.", false),
+    M("m101","Goliath Mecha Mk. IV","Construct",7,2000,3000,"2 Tributes. Towering 3000-DEF fortress.", false),
+    M("m102","Armored Mech Mk. II","Construct",4,1500,1800,"Heavy steel frontline bot.", false),
+    M("m103","Scrapyard Turret","Construct",3,800,1900,"Stationary defense cannon.", false),
+    M("m104","Field Medic Bot","Construct",3,1100,1500,"Patches up allied plating.", false),
+    M("m105","Meltdown Core","Construct",3,900,900,"FLIP: Destroy 1 random face-up Fable on your opponent's field with 1500 ATK or less (if none exist, do nothing)."),
+    M("m106","Toaster Golem","Construct",2,500,1300,"Surprisingly sturdy kitchen bot.", false),
+    M("m107","Vending Machine Brute","Construct",4,1400,1850,"Drops heavy cans and blocks hits.", false),
+    M("m108","Forklift Crusher","Construct",4,1700,1200,"Warehouse beater with attitude.", false),
+    M("m109","Buzzsaw Drone","Construct",3,1450,700,"Fast spinning aggro bot.", false),
+    M("m110","Hydraulic Wall","Construct",4,600,2150,"Highest Lv 4 DEF in the game.", false),
+    M("m111","Neon Automaton","Construct",4,1600,1400,"Glows bright across the board.", false),
+    M("m112","Clockwork Guard","Construct",3,1000,1650,"Ticks relentlessly on defense.", false),
+    M("m113","Steam-Powered Tank","Construct",5,2050,2250,"1 Tribute. Chugs straight through.", false),
+    M("m114","Battery Pack Bot","Construct",1,200,600,"Tiny power-cell fodder.", false),
+    M("m115","Magnet Bot","Construct",3,1150,1350,"Pulls spare gears together.", false),
+    M("m116","Steel Gargoyle","Construct",4,1350,1800,"Cold riveted wall.", false),
+    M("m117","Wrecking-Ball Mech","Construct",6,2400,1900,"1 Tribute. Built to demolish.", false),
+    M("m118","Traffic Cone Sentinel","Construct",2,300,1400,"Comic-relief roadblock.", false),
+    M("m119","Bulldozer Mk. I","Construct",5,2150,1950,"1 Tribute. Clears a path.", false),
+    M("m120","Omega Safe","Construct",8,1800,3200,"2 Tributes. Ultimate 3200-DEF vault.", false),
+    M("m121","Comic Inker","Arcane",3,900,1200,"FLIP: Add 1 Fusion Bond from deck or GY to hand."),
+    M("m122","Stunt Double","Warrior",3,1000,1000,"Substitutes for any 1 Fusion Material."),
+    M("m123","Dragon Herald","Arcane",4,1400,1300,"When summoned, add 1 Lv 7+ Dragon from GY to hand."),
+    M("m124","Acolyte of the Sun","Arcane",4,1300,1700,"Counts as 2 Tributes for an Arcane boss."),
+    M("m125","Hatchery Warden","Dragon",4,1500,1200,"Counts as 2 Tributes for a Dragon boss."),
+    M("m126","Tomb Herald","Undead",3,1100,1100,"When sent to GY, send 1 Undead/Dragon from deck to GY."),
+    M("m127","Bucket-Head Veteran","Warrior",4,1750,1500,"Gains +300 ATK while equipped."),
+    M("m128","Squire of the Forge","Warrior",2,600,800,"When summoned, add 1 Equip Spell from deck to hand."),
+    M("m129","Tactical Radio Operator","Military",3,1100,1300,"FLIP: Set 1 Trap from GY to your S/T zone."),
+    M("m130","Armored Humvee","Military",4,1650,1550,"Deals piercing damage to DEF Fables."),
+    M("m131","Grave-Robber Ghoul","Undead",3,1200,900,"Ignition: Banish 1 Fable from opp GY to gain +400 ATK this turn."),
+    M("m132","Bone-Shield Skeleton","Undead",3,500,1800,"Cannot be destroyed by battle once per turn."),
+    M("m133","Arcane Barrier Monk","Arcane",4,1200,1900,"While in DEF, allies gain +300 DEF."),
+    M("m134","Junkyard Welder","Construct",3,900,1400,"When summoned, revive 1 Lv 3 or lower Construct."),
+    M("m135","Overclocked Sentry","Construct",4,1700,1300,"Ignition: Swap ATK/DEF once this turn."),
+    M("m136","Ferocious Sabre-Tooth","Beast",4,1800,1000,"Classic 1800-ATK Beast beater.", false),
+    M("m137","Pack Alpha","Beast",5,2200,1600,"1 Tribute. Other Beasts gain +300 ATK."),
+    M("m138","Sewer Slime","Undead",1,100,100,"When destroyed, summon another Sewer Slime."),
+    M("m139","Radiant Nova Wyrm","Dragon",10,3500,2800,"Special Summon by Tributing Tri-Headed Cataclysm Wyrm."),
+    M("m140","Sovereign of Void Sorcery","Arcane",9,3200,2800,"Special Summon by Tributing Solar Arcanist & banishing 3 Spells from GY."),
+    F("x1","Dragon-Bane Archknight","Arcane/Warrior",8,2900,2400,"Solar Arcanist + Scale-Breaker Knight."),
+    F("x2","Tri-Headed Cataclysm Wyrm","Dragon",10,4500,3800,"3x Doomsday Wyrm."),
+    F("x3","Chrono-Blast Mech-Dragon","Dragon/Construct",7,2400,2000,"Coin-Flip Grenadier + Cinder Hatchling."),
+    F("x4","Bucket-Mech Overlord","Warrior/Construct",7,2600,2600,"Bucket Head Knight + Goliath Mecha Mk. IV."),
+    F("x5","Undead War-Squad","Undead/Military",6,2300,1900,"Troll of the Undead + Army Command Squad."),
+    F("x6","Arcane Siege Cannon","Arcane/Construct",7,2500,2200,"Light Sorcerer + Heavy Mortar Tank."),
+    F("x7","Dread Necro-Wyvern","Undead/Dragon",8,2800,2100,"Tomb King Grok + Ash Wyvern."),
+    F("x8","Ironclad Rocket Knight","Warrior/Military",6,2250,1800,"Tin-Can Squire + Jetpack Raider."),
+    F("x9","Chimera of the Scrapyard","Beast/Construct",7,2550,2000,"Thunder Lizard + Forklift Crusher."),
+    F("x10","Paladin of the Riot Shield","Warrior/Military",6,1900,2700,"Shield Wall Paladin + Riot Shield Unit."),
+    F("x11","Lich-King Mecha","Undead/Construct",8,2750,2500,"Lich of the Sewer + Armored Mech Mk. II."),
+    F("x12","Storm-strike Gryphon","Beast/Military",6,2200,1700,"Golden Gryphon + Recon Drone."),
+    F("x13","Inferno Furnace Golem","Dragon/Construct",7,2600,2300,"Cinder Hatchling + Steam-Powered Tank."),
+    F("x14","Shadow-Ops Assassin","Undead/Military",5,2000,1400,"Wraith of the Alley + Stealth Operative."),
+    F("x15","Grand Clockwork Sorcerer","Arcane/Construct",7,2400,2400,"Grand Archmage + Clockwork Guard."),
+    F("x16","Apex Alley Beast","Beast/Undead",6,2350,1500,"Alley Cat Bruiser + Crypt Hound."),
+    F("x17","Bastion Dragon-Knight","Warrior/Dragon",8,2850,2300,"Sir Ironclad + Bone-Scale Drake."),
+    F("x18","Omega Doomsday Fortress","Dragon/Construct",9,3100,3400,"Doomsday Wyrm + Omega Safe."),
+    F("x19","Void-Spark Archon","Arcane/Dragon",8,2950,2300,"Solar Arcanist + Cinder Hatchling."),
+    F("x20","Tactical Mech Sovereign","Military/Construct",8,2700,2800,"General Strike Force + Armored Mech Mk. II."),
+    S("s1","Greedy Satchel","Normal","greedy_draw",2,"Limit 1. Draw 2 cards, then place 1 card from your hand on the bottom of your deck."),
+    S("s2","Second Wind","Normal","revive",0,"Limit 1. Revive 1 Fable from either GY in ATK (cannot attack this turn)."),
+    S("s3","Hijack Signal","Normal","burn",600,"Limit 1. Pay 600 LP, deal 600 damage and weaken opp's lead Fable."),
+    S("s4","Comic Mashup","Normal","fusion_sub",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, substitute 1 missing Fusion Material for 300 LP (max 2/duel)."),
+    S("s5","Shatter Spell","Normal","pop_st",1,"Destroy 1 Spell or Trap card on your opponent's field."),
+    S("s6","Starfall","Normal","pop",1,"Destroy 1 opponent Fable."),
+    S("s7","Healing Mist","Normal","heal",1000,"Gain +1000 LP."), S("s8","Field Repair","Normal","heal",800,"Gain +800 LP."), S("s9","Golden Draught","Normal","heal",1200,"Gain +1200 LP."),
+    S("s10","Firebolt","Normal","burn",500,"Deal 500 damage to your opponent's LP."), S("s11","Meteor Shard","Normal","burn",700,"Deal 700 damage to your opponent's LP."), S("s12","Lightning Arc","Normal","burn",600,"Deal 600 damage to your opponent's LP."),
+    S("s13","Soul Draw","Normal","draw",1,"Draw 1 card."), S("s14","Tactician's Map","Normal","draw",1,"Draw 1 card."), S("s15","Demolition Charge","Normal","pop",1,"Destroy 1 face-up Fable."),
+    S("s16","Back-Alley Shakedown","Normal","pop_st",1,"Destroy 1 set Spell or Trap."), S("s17","Emergency Ration","Normal","heal",600,"Gain +600 LP."), S("s18","Clear the Panel","Normal","pop",1,"Limit 1. Destroy 1 opponent Fable."),
+    S("s19","Heavy Rain","Normal","pop_st",1,"Limit 1. Destroy 1 opponent Spell/Trap."), S("s20","Spark Lance","Normal","burn",400,"Deal 400 burn damage."), S("s21","Quick March","Normal","heal",0,"Gain +300 LP and rally your squad."),
+    S("s22","Smoke Flare","Normal","heal",0,"Gain +400 LP."), S("s23","Supply Drop","Normal","draw",1,"Draw 1 card."), S("s24","Blaze Strike","Normal","pop",1,"Destroy 1 opponent Fable."),
+    S("s25","Oathbreaker","Normal","pop_st",1,"Destroy 1 opponent Spell/Trap."), S("s26","Nova Burst","Normal","burn",800,"Deal 800 burn damage."), S("s27","Royal Command","Normal","heal",500,"Gain +500 LP."),
+    S("s28","Round Table Banner","Continuous","atk_class",350,"Continuous: All your Warrior Fables gain +350 ATK.","Warrior"),
+    S("s29","Moonlit Graveyard","Continuous","atk_class",350,"Continuous: All your Undead Fables gain +350 ATK.","Undead"),
+    S("s30","War Drums","Continuous","atk_class",350,"Continuous: All your Military Fables gain +350 ATK.","Military"),
+    S("s31","Wand of the Unicorn Horn","Continuous","atk_class",350,"Continuous: All your Arcane Fables gain +350 ATK.","Arcane"),
+    S("s32","Scrapyard Overclock","Continuous","atk_class",350,"Continuous: All your Construct Fables gain +350 ATK.","Construct"),
+    S("s33","Fortress Blueprint","Continuous","def_class",450,"Continuous: All your Construct/Military Fables gain +450 DEF.","Construct"),
+    S("s34","Dragon Roost","Continuous","atk_class",400,"Continuous: All your Dragon Fables gain +400 ATK.","Dragon"),
+    S("s35","Pack Territory","Continuous","atk_class",350,"Continuous: All your Beast Fables gain +350 ATK.","Beast"),
+    S("s36","Tension Rising","Continuous","atk_class",250,"Continuous: All your Warrior/Beast Fables gain +250 ATK.","Warrior"),
+    S("s37","Sunburst Staff","Equip","equip_atk",600,"Equip (Arcane): Equipped Arcane Fable gains +600 ATK.","Arcane"),
+    S("s38","Dragon Bone Blade","Equip","equip_atk",650,"Equip (Dragon/Beast): Equipped Dragon/Beast Fable gains +650 ATK.","Dragon"),
+    S("s39","Reinforced Plating","Equip","equip_def",700,"Equip (Construct/Military): Equipped Fable gains +700 DEF.","Construct"),
+    S("s40","Iron Tonic","Equip","equip_atk",450,"Equip (Warrior): Equipped Warrior Fable gains +450 ATK.","Warrior"),
+    S("s41","Aegis Seal","Equip","equip_def",600,"Equip (Arcane): Equipped Arcane Fable gains +600 DEF.","Arcane"),
+    S("s42","Titan Brew","Equip","equip_atk",500,"Equip (Beast): Equipped Beast Fable gains +500 ATK.","Beast"),
+    S("s43","Pocket Wrench","Equip","equip_def",550,"Equip (Construct): Equipped Construct Fable gains +550 DEF.","Construct"),
+    S("s44","Valor Charm","Equip","equip_atk",400,"Equip (Military): Equipped Military Fable gains +400 ATK.","Military"),
+    S("s45","Cursed Knuckles","Equip","equip_atk",700,"Equip (Undead): Equipped Undead Fable gains +700 ATK.","Undead"),
+    S("s46","Rapid Fusion","Normal","fusion",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, Fusion Summon 1 Fusion Fable (max 2/duel)."),
+    S("s47","Dragon's Calling","Normal","draw",1,"Draw 1 card."),
+    S("s48","Black Ritual Tome","Continuous","atk_class",300,"Continuous: All your Arcane Fables gain +300 ATK.","Arcane"),
+    S("s49","De-Fusion Pulse","Normal","heal",500,"Gain +500 LP."),
+    S("s50","Armory Refill","Normal","draw",1,"Draw 1 card."),
+    S("s51","Unstable Overdrive","Equip","equip_atk",800,"Equip (Construct): Equipped Construct gains +800 ATK.","Construct"),
+    S("s52","Call to Arms","Normal","draw",1,"Limit 1. Draw 1 card."),
+    S("s53","Arcane Roll Call","Normal","draw",1,"Draw 1 card."),
+    S("s54","Comic Panel Flip","Normal","flip_down",0,"Flip 1 face-up Fable to FACE DOWN DEF."),
+    S("s55","Position Scramble","Normal","heal",300,"Gain +300 LP."),
+    S("s56","Tomb Sweeper","Normal","burn",400,"Deal 400 burn damage."),
+    S("s57","Scrapyard Recycle","Normal","draw",1,"Draw 1 card."),
+    S("s58","Gear Swap","Normal","heal",400,"Gain +400 LP."),
+    S("s59","Boss Discount","Continuous","atk_class",300,"Continuous: All your Military Fables gain +300 ATK.","Military"),
+    S("s60","Plot Armor","Normal","heal",500,"Gain +500 LP."),
+    S("s61","Crossover Express","Normal","fusion",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, Fusion Summon 1 Fusion Fable (max 2/duel)."),
+    S("s62","Fusion Bond","Normal","fusion",1,"Starting Turn 2, send the required Fable materials from your hand or field to the GY to Fusion Summon 1 Fusion Fable from your Extra Deck (max 2/duel)."),
+    T("t1","Blast Wave","Normal","destroy_atk",0,"Limit 1. Destroy attacking Fable.","attack",0),
+    T("t2","Backfire Turret","Normal","reflect",0,"Negate attack & reflect ATK.","attack",0),
+    T("t3","Parry Stance","Normal","negate_heal",600,"Negate attack and gain +600 LP.","attack",0),
+    T("t4","Spike Snare","Normal","negate_burn",500,"Negate attack and deal 500 burn damage.","attack",0),
+    T("t5","Iron Cage","Normal","negate_burn",800,"Negate attack and deal 800 burn damage.","attack",0),
+    T("t6","Deadfall","Normal","destroy_atk",0,"Destroy attacking Fable.","attack",0),
+    T("t7","Reflect Wall","Normal","reflect",0,"Negate attack & reflect ATK.","attack",0),
+    T("t8","Smoke Bomb","Normal","negate_heal",0,"Negate the attack.","attack",0),
+    T("t9","Thorn Barrier","Normal","negate_burn",400,"Negate attack, deal 400 burn, gain +400 LP.","attack",0),
+    T("t10","Frost Trap","Normal","negate_heal",0,"Negate attack.","attack",0),
+    T("t11","Shock Wire","Normal","negate_burn",600,"Negate attack and deal 600 burn damage.","attack",0),
+    T("t12","Hidden Blade","Normal","negate_burn",500,"Negate attack and deal 500 burn damage.","attack",0),
+    T("t13","Caltrops","Normal","negate_burn",300,"Deal 300 burn when attacked.","attack",0),
+    T("t14","Decoy Doll","Normal","negate_heal",0,"Negate direct attack.","attack",0),
+    T("t15","Ambush Net","Normal","negate_heal",0,"Negate the attack.","attack",0),
+    T("t16","Vengeance","Normal","negate_burn",500,"Deal 500 burn damage.","other",0),
+    T("t17","Gale Push","Normal","negate_heal",0,"Negate the attack.","attack",0),
+    T("t18","Shield Bash","Normal","negate_heal",0,"Negate the attack.","attack",0),
+    T("t19","Blast Mine","Normal","destroy_atk",0,"Destroy attacking Fable with 1800+ ATK.","attack",1800),
+    T("t20","Final Counter","Normal","negate_heal",1000,"Negate direct attack and gain +1000 LP.","attack",0),
+    T("t21","Pitfall","Normal","destroy_atk",0,"When opp summons 1500+ ATK Fable, destroy it.","summon",1500),
+    T("t22","Graveyard Anchor","Normal","gy_anchor",300,"Activate during your Main Phase: Revive 1 Fable from either GY (+300 ATK).","manual",0),
+    T("t23","Gravity Snare","Normal","negate_heal",0,"Negate summon response.","summon",0),
+    T("t24","Lockdown","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t25","False Flag","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t26","Shatter Ward","Normal","negate_burn",500,"Deal 500 burn.","other",0),
+    T("t27","Doom Switch","Normal","destroy_atk",0,"Destroy summoned Fable.","summon",0),
+    T("t28","Rune Ward","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t29","Snare Line","Normal","negate_burn",400,"Deal 400 burn.","summon",0),
+    T("t30","Backlash","Normal","reflect",0,"Reflect damage.","other",0),
+    T("t31","Iron Net","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t32","Static Field","Normal","negate_burn",200,"Deal 200 burn.","attack",0),
+    T("t33","Bone Trap","Normal","destroy_atk",0,"Destroy GY-revived Fable.","summon",0),
+    T("t34","Barrel Roll","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t35","Magic Snare","Normal","destroy_atk",0,"Destroy target.","other",0),
+    T("t36","Fusion Ambush","Normal","negate_heal",0,"Negate attack.","attack",0),
+    T("t37","Spell Shield","Normal","negate_heal",0,"Negate Spell.","other",0),
+    T("t38","Dragon's Roar","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t39","Reinforcement Drop","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t40","Chaos Barrier","Normal","negate_heal",0,"Negate attack.","attack",0),
+    T("t41","Emergency Eject","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t42","Flip Jammer","Normal","destroy_atk",0,"Destroy target.","other",0),
+    T("t43","Graveyard Lockdown","Normal","negate_burn",400,"Deal 400 burn.","summon",0),
+    T("t44","Paperwork Error","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t45","Ambush Counter","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t46","Speed Bump","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t47","One-Spell Limit","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t48","Tax Collector","Normal","negate_burn",300,"Deal 300 burn.","other",0),
+    T("t49","Ceasefire Siren","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t50","Tactical Retreat","Normal","negate_heal",0,"Negate attack.","attack",0),
+    T("t51","Payback Draw","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t52","Backup Plan","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t53","Booby-Trapped Briefcase","Normal","negate_burn",500,"Deal 500 burn.","other",0),
+    T("t54","Turncoat Signal","Normal","negate_heal",0,"Negate attack.","attack",0),
+    T("t55","Smoke & Mirrors","Normal","negate_heal",0,"Negate attack.","attack",0),
+    T("t56","Decoy Bomb","Normal","destroy_atk",0,"Destroy target.","other",0)
+  ];
 
-  const isMonsterType = c => !!c && (c.type === "monster" || c.type === "fusion");
-  const isFlyer = c => !!(c && isMonsterType(c) && c.flyer);
-  const hasRanged = c => !!(c && isMonsterType(c) && c.ranged);
-  function canAttackTarget(atkCard, defCard) {
-    if (!atkCard || !defCard) return false;
-    if (!isFlyer(defCard)) return true;
-    return isFlyer(atkCard) || hasRanged(atkCard);
-  }
+  const FUSION_RECIPES = {
+    x1: ["m21", "m2"], x2: ["m61", "m61", "m61"], x3: ["m86", "m62"], x4: ["m3", "m101"],
+    x5: ["m43", "m82"], x6: ["m22", "m88"], x7: ["m41", "m64"], x8: ["m4", "m94"],
+    x9: ["m66", "m108"], x10: ["m5", "m83"], x11: ["m60", "m102"], x12: ["m77", "m84"],
+    x13: ["m62", "m113"], x14: ["m54", "m100"], x15: ["m34", "m112"], x16: ["m68", "m46"],
+    x17: ["m1", "m63"], x18: ["m61", "m120"], x19: ["m21", "m62"], x20: ["m81", "m102"]
+  };
 
   const byId = id => CARDS.find(c => c.id === id);
   const SPRITES = {};
   const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c || c.id === "m42" ? 99 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
-  const STARTERS = [];
+  const STARTERS = [
+    { name: "Iron & Arcana (40)", starter: true, extra: ["x1", "x4"], cards: ["m21","m1","m2","m3","m3","m22","m22","m4","m4","m23","m23","m5","m5","m24","m24","m6","m6","m26","m7","m7","m65","m25","s37","s31","s28","s62","s4","s3","s10","s2","s1","s5","s40","t3","t3","t21","t21","t1","t2","t22"] },
+    { name: "Dead & Doomsday (40)", starter: true, extra: ["x2", "x7"], cards: ["m61","m41","m42","m43","m43","m62","m62","m44","m44","m45","m45","m63","m63","m46","m46","m64","m64","m105","m27","m27","m65","m25","s38","s29","s34","s62","s4","s13","s11","s2","s1","s5","s45","t4","t4","t6","t6","t1","t2","t22"] },
+    { name: "Ops & Overdrive (40)", starter: true, extra: ["x9", "x20"], cards: ["m101","m81","m82","m82","m83","m83","m84","m84","m102","m102","m85","m85","m103","m103","m88","m88","m86","m104","m104","m87","m65","m25","s39","s30","s32","s62","s4","s8","s3","s2","s1","s5","s43","t5","t5","t7","t7","t1","t2","t22"] }
+  ];
 
   let customDecks = null;
   try { customDecks = JSON.parse(localStorage.getItem(DECKS_KEY)); } catch (_) {}
@@ -719,12 +966,12 @@
   const allDecks = () => STARTERS.concat(customDecks);
   const deckExtra = d => Array.isArray(d && d.extra) ? d.extra.slice(0, MAX_EXTRA_FUSIONS) : [];
   function getAvailableFusionsForDeck(deckIdx) {
-    const d = allDecks()[deckIdx];
+    const d = allDecks()[deckIdx] || STARTERS[0];
     const ex = deckExtra(d);
     return ex.length ? ex.map(byId).filter(Boolean) : CARDS.filter(c => c.type === "fusion").slice(0, MAX_EXTRA_FUSIONS);
   }
 
-  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = null;
+  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m3";
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
   let myRps = null, oppRps = null, myCoin = null, isSoloCoin = false, soloSetup = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
@@ -747,21 +994,18 @@
       const o1 = document.createElement("option"); o1.value = String(i); o1.textContent = d.name + " (" + d.cards.length + " cards)" + (valid ? "" : " — incomplete"); o1.disabled = !valid; mySel.appendChild(o1);
       if (valid) { const o2 = document.createElement("option"); o2.value = String(i); o2.textContent = d.name; cpuSel.appendChild(o2); }
     });
-    if (!mySel.options.length) {
-      const o = document.createElement("option"); o.value = "0"; o.textContent = "No 40–60 card decks yet"; o.disabled = true; mySel.appendChild(o);
-    }
   }
 
   $("btn-start-solo").onclick = () => {
     const decks = allDecks();
     const validIdx = decks.map((d, i) => (d.cards.length >= 40 && d.cards.length <= 60) ? i : -1).filter(i => i !== -1);
-    if (!validIdx.length) return modal("No Valid Decks", "Add cards to CARDS and build a 40–60 card deck in Deck Builder first.");
+    const fallbackIdx = validIdx.length ? validIdx[0] : 0;
     const rawMyIdx = Number($("solo-my-deck").value);
-    const myIdx = Number.isFinite(rawMyIdx) && validIdx.includes(rawMyIdx) ? rawMyIdx : validIdx[0];
+    const myIdx = Number.isFinite(rawMyIdx) && validIdx.includes(rawMyIdx) ? rawMyIdx : fallbackIdx;
     const cpuVal = $("solo-cpu-deck").value;
     const cpuIdx = cpuVal === "random"
-      ? validIdx[Math.floor(Math.random() * validIdx.length)]
-      : (Number.isFinite(Number(cpuVal)) && validIdx.includes(Number(cpuVal)) ? Number(cpuVal) : validIdx[0]);
+      ? (validIdx.length ? validIdx[Math.floor(Math.random() * validIdx.length)] : fallbackIdx)
+      : (Number.isFinite(Number(cpuVal)) && validIdx.includes(Number(cpuVal)) ? Number(cpuVal) : fallbackIdx);
     pickedDeck = myIdx;
     soloSetup = {
       myIdx,
@@ -852,8 +1096,6 @@
   function ensureGY(side) { if (!G || !G[side]) return []; if (!Array.isArray(G[side].gy)) G[side].gy = []; return G[side].gy; }
   function getModifiersForMonster(side, m) {
     const mods = []; if (!m || !G || !G[side] || m.faceDown) return mods;
-    if (isFlyer(m)) mods.push({ from: "Keyword", text: "FLYER (can attack Flyers & Ground)" });
-    if (hasRanged(m)) mods.push({ from: "Keyword", text: "RANGED (can attack Flyers from ground)" });
     G[side].st.forEach(s => {
       if (!s || s.faceDown) return;
       if (s.eff === "atk_class" && (!s.targetClass || s.targetClass === "all" || m.cardClass.includes(s.targetClass))) mods.push({ from: s.name, text: "+" + s.val + " ATK" });
@@ -900,16 +1142,13 @@
     if (!c) return;
     const vmArt = $("vm-art"), artUrl = cardSprite(c.id);
     if (artUrl) { vmArt.src = artUrl; vmArt.alt = c.name; vmArt.style.display = "block"; } else { vmArt.style.display = "none"; vmArt.src = ""; }
-    const kw = [isFlyer(c) ? "FLYER" : null, hasRanged(c) ? "RANGED" : null].filter(Boolean);
-    let body = isMonsterType(c)
-      ? ((c.type === "fusion" ? "FUSION" : "FABLE") + " • " + c.cardClass + (c.type === "monster" ? (c.isEffect ? " (Effect)" : " (Non-Effect)") : "") + (kw.length ? " • [" + kw.join(", ") + "]" : ""))
-      : (c.cardClass || c.type || "").toUpperCase();
+    let body = c.type === "monster" ? ("FABLE • " + c.cardClass + (c.isEffect ? " (Effect)" : " (Non-Effect)")) : c.type === "fusion" ? ("FUSION • " + c.cardClass) : (c.cardClass || c.type || "").toUpperCase();
     const modsEl = $("vm-mods");
-    if (isMonsterType(c)) {
+    if (c.type === "monster" || c.type === "fusion") {
       const posTxt = (sideForStats && G && G[sideForStats]) ? (" • Position: " + formatPosLabel(c)) : "";
       const st = (sideForStats && G && G[sideForStats]) ? getLiveStats(sideForStats, c) : { atk: c.atk, def: c.def };
       body += "\nLevel " + c.lv + posTxt + " • ATK " + st.atk + " / DEF " + st.def;
-      const mods = (sideForStats && G && G[sideForStats]) ? getModifiersForMonster(sideForStats, c) : kw.map(k => ({ from: "Keyword", text: k }));
+      const mods = (sideForStats && G && G[sideForStats]) ? getModifiersForMonster(sideForStats, c) : [];
       if (mods.length) { modsEl.style.display = "block"; modsEl.innerHTML = "<strong>Active Effects:</strong><br>" + mods.map(x => "• <strong>" + x.from + "</strong>: " + x.text).join("<br>"); } else modsEl.style.display = "none";
     } else modsEl.style.display = "none";
     body += "\n\n" + (c.desc || "");
@@ -929,56 +1168,97 @@
     const offY = vv ? vv.offsetTop : 0;
     const maxX = offX + Math.max(0, vw - modalCard.offsetWidth);
     const maxY = offY + Math.max(0, vh - modalCard.offsetHeight);
-    return { x: Math.min(Math.max(offX, x), maxX), y: Math.min(Math.max(offY, y), maxY) };
+    return {
+      x: Math.min(Math.max(offX, x), maxX),
+      y: Math.min(Math.max(offY, y), maxY)
+    };
   }
   function beginDrag(clientX, clientY, pointerId) {
     if (!modalEl.classList.contains("docked")) return;
-    dragActive = true; dragPointerId = pointerId ?? null; modalCard.classList.add("dragging");
+    dragActive = true;
+    dragPointerId = pointerId ?? null;
+    modalCard.classList.add("dragging");
     const rect = modalCard.getBoundingClientRect();
-    dragOffsetX = clientX - rect.left; dragOffsetY = clientY - rect.top;
-    modalCard.style.left = rect.left + "px"; modalCard.style.top = rect.top + "px";
-    modalCard.style.right = "auto"; modalCard.style.bottom = "auto";
+    dragOffsetX = clientX - rect.left;
+    dragOffsetY = clientY - rect.top;
+    modalCard.style.left = rect.left + "px";
+    modalCard.style.top = rect.top + "px";
+    modalCard.style.right = "auto";
+    modalCard.style.bottom = "auto";
   }
   function moveDrag(clientX, clientY) {
     if (!dragActive) return;
     const pos = clampModalPos(clientX - dragOffsetX, clientY - dragOffsetY);
-    modalCard.style.left = pos.x + "px"; modalCard.style.top = pos.y + "px";
+    modalCard.style.left = pos.x + "px";
+    modalCard.style.top = pos.y + "px";
   }
   function endDrag(pointerId) {
     if (!dragActive) return;
     if (dragPointerId !== null && pointerId !== undefined && pointerId !== dragPointerId) return;
-    dragActive = false; modalCard.classList.remove("dragging");
-    if (dragPointerId !== null) { try { modalCard.releasePointerCapture(dragPointerId); } catch (_) {} }
+    dragActive = false;
+    modalCard.classList.remove("dragging");
+    if (dragPointerId !== null) {
+      try { modalCard.releasePointerCapture(dragPointerId); } catch (_) {}
+    }
     dragPointerId = null;
   }
+
   function setModalDocked(docked) {
     modalEl.classList.toggle("docked", !!docked);
-    if (!docked) { modalCard.style.left = modalCard.style.top = modalCard.style.right = modalCard.style.bottom = ""; }
-    else { modalCard.style.left = ""; modalCard.style.top = "74px"; modalCard.style.right = "14px"; modalCard.style.bottom = ""; }
+    if (!docked) {
+      modalCard.style.left = "";
+      modalCard.style.top = "";
+      modalCard.style.right = "";
+      modalCard.style.bottom = "";
+    } else {
+      modalCard.style.left = "";
+      modalCard.style.top = "74px";
+      modalCard.style.right = "14px";
+      modalCard.style.bottom = "";
+    }
   }
-  function closeModal() { dragActive = false; dragPointerId = null; modalCard.classList.remove("dragging"); modalEl.classList.remove("open"); setModalDocked(false); }
+  function closeModal() {
+    dragActive = false;
+    dragPointerId = null;
+    modalCard.classList.remove("dragging");
+    modalEl.classList.remove("open");
+    setModalDocked(false);
+  }
   function modal(title, body, extraEl, showOk, onOk, docked = false) {
     if (showOk === undefined) showOk = true; modalOnOk = onOk || null;
     $("m-title").textContent = title; $("m-body").textContent = body;
     const ex = $("m-extra"); ex.innerHTML = ""; if (extraEl) ex.appendChild(extraEl);
     $("m-ok").style.display = showOk ? "inline-block" : "none";
-    setModalDocked(docked); modalEl.classList.add("open");
+    setModalDocked(docked);
+    modalEl.classList.add("open");
   }
   $("m-ok").onclick = () => { closeModal(); const cb = modalOnOk; modalOnOk = null; if (cb) cb(); };
 
   modalCard.addEventListener("pointerdown", e => {
-    if (e.pointerType === "touch" || e.target.closest("button, .gy-list")) return;
+    if (e.pointerType === "touch") return;
+    if (e.target.closest("button, .gy-list")) return;
     beginDrag(e.clientX, e.clientY, e.pointerId);
     try { modalCard.setPointerCapture(e.pointerId); } catch (_) {}
   });
-  window.addEventListener("pointermove", e => { if (dragActive && e.pointerType !== "touch") moveDrag(e.clientX, e.clientY); });
+  window.addEventListener("pointermove", e => {
+    if (!dragActive || e.pointerType === "touch") return;
+    moveDrag(e.clientX, e.clientY);
+  });
   window.addEventListener("pointerup", e => endDrag(e.pointerId));
   window.addEventListener("pointercancel", e => endDrag(e.pointerId));
+
   modalCard.addEventListener("touchstart", e => {
-    if (!modalEl.classList.contains("docked") || !e.touches.length || e.target.closest("button, .gy-list")) return;
-    const t = e.touches[0]; beginDrag(t.clientX, t.clientY, "touch");
+    if (!modalEl.classList.contains("docked") || !e.touches.length) return;
+    if (e.target.closest("button, .gy-list")) return;
+    const t = e.touches[0];
+    beginDrag(t.clientX, t.clientY, "touch");
   }, { passive: true });
-  window.addEventListener("touchmove", e => { if (!dragActive || !e.touches.length) return; e.preventDefault(); moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+  window.addEventListener("touchmove", e => {
+    if (!dragActive || !e.touches.length) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    moveDrag(t.clientX, t.clientY);
+  }, { passive: false });
   window.addEventListener("touchend", () => endDrag("touch"));
   window.addEventListener("touchcancel", () => endDrag("touch"));
 
@@ -1003,14 +1283,26 @@
       "<div><strong>Stats:</strong> Lv" + (infoObj.atkLv || "?") + " • " + (infoObj.atkClass || "") + " • ATK " + (infoObj.atkVal || 0) + " / DEF " + (infoObj.atkDef || 0) + "</div>" +
       "<div><strong>" + targetTxt + "</strong></div>";
     if (infoObj.atkCard) {
-      const vb = document.createElement("button"); vb.type = "button"; vb.className = "small"; vb.style.marginTop = "6px"; vb.textContent = "Inspect Attacker";
-      vb.onclick = () => viewCardPopup(infoObj.atkCard, "p2"); box.appendChild(vb);
+      const vb = document.createElement("button");
+      vb.type = "button";
+      vb.className = "small";
+      vb.style.marginTop = "6px";
+      vb.textContent = "Inspect Attacker";
+      vb.onclick = () => viewCardPopup(infoObj.atkCard, "p2");
+      box.appendChild(vb);
     }
     wrap.appendChild(box);
-    const list = document.createElement("div"); list.className = "gy-list";
+
+    const list = document.createElement("div");
+    list.className = "gy-list";
     validTraps.forEach(item => list.appendChild(makePickRow(item.c.name, item.c, null, "Activate", "ok", () => { closeModal(); onChooseTrap(item.i); }, true)));
-    const skip = document.createElement("button"); skip.type = "button"; skip.textContent = "Don't Activate"; skip.style.marginTop = "6px";
-    skip.onclick = () => { closeModal(); onSkip(); }; list.appendChild(skip); wrap.appendChild(list);
+    const skip = document.createElement("button");
+    skip.type = "button";
+    skip.textContent = "Don't Activate";
+    skip.style.marginTop = "6px";
+    skip.onclick = () => { closeModal(); onSkip(); };
+    list.appendChild(skip);
+    wrap.appendChild(list);
     return wrap;
   }
 
@@ -1026,39 +1318,27 @@
   $("btn-p1-extra").onclick = () => {
     const used = G ? (G.p1.fusionsUsed || 0) : 0;
     const fusions = getAvailableFusionsForDeck(pickedDeck), wrap = document.createElement("div"); wrap.className = "gy-list";
-    if (!fusions.length) wrap.innerHTML = '<div class="muted" style="text-align:center; padding:12px;">No Fusion Fables in your Extra Deck.</div>';
-    else fusions.forEach(c => { const row = document.createElement("div"); row.className = "deck-row"; row.innerHTML = "<span>⚡ " + c.name + "</span><span class=\"muted\">" + c.atk + "/" + c.def + "</span>"; row.onclick = () => viewCardPopup(c, null); wrap.appendChild(row); });
+    fusions.forEach(c => { const row = document.createElement("div"); row.className = "deck-row"; row.innerHTML = "<span><strong>" + c.name + "</strong></span><span class=\"muted\">Lv" + c.lv + " • " + c.atk + "/" + c.def + "</span>"; row.onclick = () => viewCardPopup(c, null); wrap.appendChild(row); });
     modal("Extra Deck (" + used + "/" + MAX_EXTRA_FUSIONS + " Fusions Used)", "Deck cap: " + MAX_EXTRA_FUSIONS + " Fusion Fables.", wrap, true);
   };
 
   function inspectCard(id) {
-    viewId = id; const c = id ? byId(id) : null;
+    viewId = id; const c = byId(id); if (!c) return;
     const oldArt = document.querySelector(".viewer-box .card-art"); if (oldArt) oldArt.remove();
-    if (!c) {
-      $("v-name").textContent = "Card Pool Empty";
-      $("v-type").textContent = "EMPTY";
-      $("v-meta").textContent = "Add cards to CARDS in code";
-      $("v-stats").textContent = "";
-      $("v-mods").style.display = "none";
-      $("v-desc").textContent = "All cards were removed so you can build your new card system. Add cards via M(), F(), S(), and T() inside CARDS.";
-      $("v-add").disabled = true; $("v-rem").disabled = true;
-      return;
-    }
     const artUrl = cardSprite(c.id); if (artUrl) $("v-desc").insertAdjacentHTML("beforebegin", '<img class="card-art" src="' + artUrl + '" alt="' + c.name + '">');
     const d = allDecks()[dbSlot], ex = deckExtra(d);
     const copies = c.type === "fusion" ? ex.filter(x => x === id).length : d.cards.filter(x => x === id).length;
-    const kw = [isFlyer(c) ? "FLYER" : null, hasRanged(c) ? "RANGED" : null].filter(Boolean);
     $("v-name").textContent = c.name;
     $("v-type").textContent = c.type === "fusion" ? "FUSION" : c.type === "monster" ? (c.isEffect ? "EFFECT FABLE" : "FABLE") : (c.subtype ? (c.subtype.toUpperCase() + " " + c.type.toUpperCase()) : c.type.toUpperCase());
-    $("v-meta").textContent = (isMonsterType(c) ? ("Level " + c.lv + " • " + c.cardClass + (kw.length ? " • " + kw.join("/") : "")) : ("Type: " + c.cardClass));
-    $("v-stats").textContent = isMonsterType(c) ? ("ATK " + c.atk + "  /  DEF " + c.def) : "";
+    $("v-meta").textContent = (c.type === "monster" || c.type === "fusion") ? ("Level " + c.lv + " • " + c.cardClass) : ("Type: " + c.cardClass);
+    $("v-stats").textContent = (c.type === "monster" || c.type === "fusion") ? ("ATK " + c.atk + "  /  DEF " + c.def) : "";
     $("v-mods").style.display = "none"; $("v-desc").textContent = c.desc;
     if (c.type === "fusion") {
-      $("v-add").disabled = !!(d && d.starter) || ex.length >= MAX_EXTRA_FUSIONS;
-      $("v-rem").disabled = !!(d && d.starter) || copies <= 0;
+      $("v-add").disabled = !!d.starter || ex.length >= MAX_EXTRA_FUSIONS;
+      $("v-rem").disabled = !!d.starter || copies <= 0;
     } else {
-      $("v-add").disabled = !!(d && d.starter) || copies >= 3 || d.cards.length >= 60;
-      $("v-rem").disabled = !!(d && d.starter) || copies <= 0;
+      $("v-add").disabled = !!d.starter || copies >= 3 || d.cards.length >= 60;
+      $("v-rem").disabled = !!d.starter || copies <= 0;
     }
   }
 
@@ -1071,22 +1351,20 @@
       b.onclick = () => { dbSlot = idx; renderDB(); }; slots.appendChild(b);
     });
     const d = allDecks()[dbSlot], ex = deckExtra(d);
-    $("db-name").value = d ? d.name : ""; $("db-name").disabled = !d || !!d.starter;
-    $("db-count").textContent = d ? d.cards.length : 0; $("db-extra-count").textContent = ex.length;
-    $("db-valid").textContent = (d && d.cards.length >= 40 && d.cards.length <= 60) ? "Main Deck Valid ✓" : "Need 40–60 Main";
+    $("db-name").value = d.name; $("db-name").disabled = !!d.starter;
+    $("db-count").textContent = d.cards.length; $("db-extra-count").textContent = ex.length;
+    $("db-valid").textContent = (d.cards.length >= 40 && d.cards.length <= 60) ? "Main Deck Valid ✓" : "Need 40–60 Main";
 
-    $("fable-subfilters").style.display = (dbFilter === "all" || dbFilter === "monster" || dbFilter === "fusion") ? "flex" : "none";
+    $("fable-subfilters").style.display = (dbFilter === "all" || dbFilter === "monster") ? "flex" : "none";
     document.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("active-f", b.dataset.f === dbFilter));
     document.querySelectorAll("[data-ef]").forEach(b => b.classList.toggle("active-f", b.dataset.ef === dbEffectFilter));
 
     const q = dbSearch.toLowerCase().trim();
     let filtered = CARDS.filter(c => {
       if (dbFilter !== "all" && c.type !== dbFilter) return false;
-      if ((dbFilter === "all" || dbFilter === "monster" || dbFilter === "fusion") && isMonsterType(c)) {
+      if ((dbFilter === "all" || dbFilter === "monster") && c.type === "monster") {
         if (dbEffectFilter === "effect" && !c.isEffect) return false;
         if (dbEffectFilter === "non-effect" && c.isEffect) return false;
-        if (dbEffectFilter === "flyer" && !isFlyer(c)) return false;
-        if (dbEffectFilter === "ranged" && !hasRanged(c)) return false;
       }
       if (dbClassFilter !== "all" && !c.cardClass.includes(dbClassFilter)) return false;
       if (q && !c.name.toLowerCase().includes(q) && !c.cardClass.toLowerCase().includes(q)) return false;
@@ -1103,26 +1381,22 @@
 
     $("pool-count").textContent = filtered.length;
     const pool = $("db-pool"); pool.innerHTML = "";
-    if (!filtered.length) {
-      pool.innerHTML = '<div class="muted" style="grid-column:1/-1;padding:14px;">Card pool is empty. Add cards to <code>CARDS</code> in the script to populate the builder.</div>';
-    }
     filtered.forEach(c => {
       const div = document.createElement("div");
       div.className = "c-tile c-" + c.type + (c.type === "monster" && c.isEffect ? " has-effect" : "") + (viewId === c.id ? " selected" : "");
-      const kwChips = (isFlyer(c) ? '<span class="kw-chip">FLY</span>' : "") + (hasRanged(c) ? '<span class="kw-chip">RNG</span>' : "");
-      const statLine = isMonsterType(c) ? ('<span class="stat-chip">' + c.atk + "/" + c.def + "</span>") : ('<span class="stat-chip">' + (c.subtype || c.type).toUpperCase() + "</span>");
-      div.innerHTML = "<div><strong>" + c.name + '</strong><br><span style="opacity:.88">' + (isMonsterType(c) ? ("Lv" + c.lv + " " + c.cardClass) : c.cardClass) + "</span></div><div>" + statLine + kwChips + "</div>";
+      const statLine = (c.type === "monster" || c.type === "fusion") ? ('<span class="stat-chip">' + c.atk + "/" + c.def + "</span>") : ('<span class="stat-chip">' + (c.subtype || c.type).toUpperCase() + "</span>");
+      div.innerHTML = "<div><strong>" + c.name + '</strong><br><span style="opacity:.88">' + ((c.type === "monster" || c.type === "fusion") ? ("Lv" + c.lv + " " + c.cardClass) : c.cardClass) + "</span></div><div>" + statLine + "</div>";
       div.onclick = () => { inspectCard(c.id); renderDB(); }; pool.appendChild(div);
     });
 
     const list = $("db-list"); list.innerHTML = ""; const counts = {};
-    if (d) d.cards.forEach(id => counts[id] = (counts[id] || 0) + 1);
+    d.cards.forEach(id => counts[id] = (counts[id] || 0) + 1);
     Object.entries(counts).forEach(([id, n]) => { const c = byId(id); if (!c) return; const row = document.createElement("div"); row.className = "deck-row"; row.innerHTML = "<span>" + n + "× " + c.name + "</span><span class=\"muted\">Lv" + c.lv + "</span>"; row.onclick = () => inspectCard(id); list.appendChild(row); });
 
     const exList = $("db-extra-list"); exList.innerHTML = "";
     if (!ex.length) exList.innerHTML = '<div class="muted">No Fusions in Extra Deck (max 2).</div>';
     else ex.forEach(id => { const c = byId(id); if (!c) return; const row = document.createElement("div"); row.className = "deck-row"; row.innerHTML = "<span>⚡ " + c.name + "</span><span class=\"muted\">" + c.atk + "/" + c.def + "</span>"; row.onclick = () => inspectCard(id); exList.appendChild(row); });
-    inspectCard(viewId && byId(viewId) ? viewId : (filtered[0] ? filtered[0].id : null));
+    inspectCard(viewId);
   }
 
   $("db-search").oninput = e => { dbSearch = e.target.value; renderDB(); };
@@ -1221,7 +1495,10 @@
   function pubLobby(msg) { if (isSolo || !mqttClient || !mqttClient.connected || !lobbyTopic) return; mqttClient.publish(lobbyTopic, JSON.stringify({ from: myClientId, name: myName, msg })); }
   function send(msg) { if (isSolo || !mqttClient || !mqttClient.connected || !matchTopic || matchClosed) return; mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg })); }
   function mirror(state) {
-    const mirroredLog = (state.log || []).map(e => Object.assign({}, e, { side: e.side === "p1" ? "p2" : "p1", tag: e.side === "p1" ? "OPP" : "YOU" }));
+    const mirroredLog = (state.log || []).map(e => Object.assign({}, e, {
+      side: e.side === "p1" ? "p2" : "p1",
+      tag: e.side === "p1" ? "OPP" : "YOU"
+    }));
     return { turn: state.turn, active: state.active === "p1" ? "p2" : "p1", phase: state.phase, summonUsed: state.summonUsed, over: state.over, lastLog: state.lastLog, log: mirroredLog, p1: state.p2, p2: state.p1 };
   }
   function sync(extraBanner, animList) {
@@ -1278,8 +1555,16 @@
       const iWon = G.p2.lp <= 0 && G.p1.lp > 0;
       const draw = G.p1.lp <= 0 && G.p2.lp <= 0;
       if (!isSolo) sync(null, animList || []);
-      matchClosed = true; markMatchClosed(activeMatchId); renderDuel();
-      modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), draw ? "Both players hit 0 LP. Tap OK to return to Main Menu." : (iWon ? "You reduced your opponent to 0 LP! Tap OK to return to Main Menu." : "Your LP hit 0. Tap OK to return to Main Menu."), null, true, returnToMainMenu);
+      matchClosed = true;
+      markMatchClosed(activeMatchId);
+      renderDuel();
+      modal(
+        draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"),
+        draw ? "Both players hit 0 LP. Tap OK to return to Main Menu." : (iWon ? "You reduced your opponent to 0 LP! Tap OK to return to Main Menu." : "Your LP hit 0. Tap OK to return to Main Menu."),
+        null,
+        true,
+        returnToMainMenu
+      );
       return true;
     }
     return false;
@@ -1288,12 +1573,25 @@
   function handleMatchMsg(from, msg) {
     if (!msg || !msg.type) return;
     if (msg.matchId && activeMatchId && msg.matchId !== activeMatchId) return;
-    if (msg.type === "match_closed") { matchClosed = true; markMatchClosed(msg.matchId || activeMatchId); if (G) G.over = true; modal("Match Ended", "Both players left this match. It is closed and cannot be rejoined.", null, true, returnToMainMenu); return; }
-    if (msg.type === "surrender_end" || msg.type === "surrender") { matchClosed = true; markMatchClosed(msg.matchId || activeMatchId); if (G) G.over = true; modal("Victory!", oppName + " surrendered! Tap OK to return to Main Menu.", null, true, returnToMainMenu); return; }
+    if (msg.type === "match_closed") {
+      matchClosed = true;
+      markMatchClosed(msg.matchId || activeMatchId);
+      if (G) G.over = true;
+      modal("Match Ended", "Both players left this match. It is closed and cannot be rejoined.", null, true, returnToMainMenu);
+      return;
+    }
+    if (msg.type === "surrender_end" || msg.type === "surrender") {
+      matchClosed = true;
+      markMatchClosed(msg.matchId || activeMatchId);
+      if (G) G.over = true;
+      modal("Victory!", oppName + " surrendered! Tap OK to return to Main Menu.", null, true, returnToMainMenu);
+      return;
+    }
     if (msg.type === "player_left") { delete matchPeers[from]; return; }
     matchPeers[from] = Date.now();
-    if (msg.type === "rejoin_request" && G && !matchClosed) sync({ title: "RECONNECTED", sub: (msg.name || oppName) + " rejoined!" }, []);
-    else if (msg.type === "deck_confirm") { oppDeckOk = true; oppDeckIdx = msg.deckIdx || 0; renderPicker(); if (myDeckOk && oppDeckOk) goToRPS(); }
+    if (msg.type === "rejoin_request" && G && !matchClosed) {
+      sync({ title: "RECONNECTED", sub: (msg.name || oppName) + " rejoined!" }, []);
+    } else if (msg.type === "deck_confirm") { oppDeckOk = true; oppDeckIdx = msg.deckIdx || 0; renderPicker(); if (myDeckOk && oppDeckOk) goToRPS(); }
     else if (msg.type === "rps_throw") { oppRps = msg.throw; checkRpsResult(); }
     else if (msg.type === "start_match") initDuel(msg.firstIsHost, msg.hostName, msg.guestName, msg.hostDeckIdx, msg.guestDeckIdx, msg.hCards, msg.gCards);
     else if (msg.type === "trap_prompt" && G && !matchClosed) {
@@ -1301,7 +1599,17 @@
       if (!validTraps.length) { send({ type: "trap_response", eventType: msg.eventType, atkIdx: msg.atkIdx, defIdx: msg.defIdx, monIdx: msg.monIdx, trapIdx: -1 }); return; }
       const defCard = (msg.defIdx >= 0 && G.p1.mon[msg.defIdx]) ? G.p1.mon[msg.defIdx] : null;
       const wrap = buildTrapPromptUI(
-        { eventType: msg.eventType, atkName: msg.atkName, atkLv: msg.atkLv, atkClass: msg.atkClass, atkVal: val, atkDef: msg.atkDef, defIdx: msg.defIdx, defName: defCard ? defCard.name : null, atkCard: msg.atkCard || null },
+        {
+          eventType: msg.eventType,
+          atkName: msg.atkName,
+          atkLv: msg.atkLv,
+          atkClass: msg.atkClass,
+          atkVal: val,
+          atkDef: msg.atkDef,
+          defIdx: msg.defIdx,
+          defName: defCard ? defCard.name : null,
+          atkCard: msg.atkCard || null
+        },
         validTraps,
         trapIdx => send({ type: "trap_response", eventType: msg.eventType, atkIdx: msg.atkIdx, defIdx: msg.defIdx, monIdx: msg.monIdx, trapIdx }),
         () => send({ type: "trap_response", eventType: msg.eventType, atkIdx: msg.atkIdx, defIdx: msg.defIdx, monIdx: msg.monIdx, trapIdx: -1 })
@@ -1318,9 +1626,10 @@
       $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
       if (G.over || G.p1.lp <= 0 || G.p2.lp <= 0) {
         G.over = true; matchClosed = true; markMatchClosed(activeMatchId);
-        const iWon = G.p2.lp <= 0 && G.p1.lp > 0; const draw = G.p1.lp <= 0 && G.p2.lp <= 0;
+        const iWon = G.p2.lp <= 0 && G.p1.lp > 0;
+        const draw = G.p1.lp <= 0 && G.p2.lp <= 0;
         modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), "Match ended. Tap OK to return to Main Menu.", null, true, returnToMainMenu);
-      } else if (!matchClosed) saveLastState();
+      } else if (!matchClosed) { saveLastState(); }
     } else if (msg.type === "opponent_left") {
       modal("Opponent Disconnected", oppName + " left the match. You can stay in the match and wait, or return to the lobby.", null, true, () => { show("s-lobby"); });
     }
@@ -1364,29 +1673,47 @@
   function goToRPS() {
     isSoloCoin = false; myRps = oppRps = null;
     $("order-title").textContent = "Rock • Paper • Scissors";
-    $("rps-throw-area").style.display = "grid"; $("coin-throw-area").style.display = "none"; $("rps-choose-area").style.display = "none";
+    $("rps-throw-area").style.display = "grid";
+    $("coin-throw-area").style.display = "none";
+    $("rps-choose-area").style.display = "none";
     $("rps-status").textContent = "Pick Rock, Paper, or Scissors!";
     show("s-rps");
   }
   document.querySelectorAll("[data-rps]").forEach(btn => btn.onclick = () => { if (myRps) return; myRps = btn.dataset.rps; send({ type: "rps_throw", throw: myRps }); checkRpsResult(); });
   function checkRpsResult() {
     if (!myRps || !oppRps) return;
-    if (myRps === oppRps) { $("rps-status").textContent = "Tie (" + myRps + ")! Throw again."; setTimeout(() => { myRps = oppRps = null; }, 900); return; }
+    if (myRps === oppRps) {
+      $("rps-status").textContent = "Tie (" + myRps + ")! Throw again.";
+      setTimeout(() => { myRps = oppRps = null; }, 900);
+      return;
+    }
     const iWin = (myRps === "rock" && oppRps === "scissors") || (myRps === "paper" && oppRps === "rock") || (myRps === "scissors" && oppRps === "paper");
-    $("rps-throw-area").style.display = "none";
-    if (iWin) { $("rps-choose-area").style.display = "block"; $("rps-status").textContent = "You won RPS (" + myRps + " vs " + oppRps + ")! Choose who goes first."; }
-    else $("rps-status").textContent = oppName + " won RPS (" + oppRps + " vs " + myRps + ") and chooses turn order...";
+    if (iWin) {
+      $("rps-throw-area").style.display = "none";
+      $("rps-choose-area").style.display = "block";
+      $("rps-status").textContent = "You won RPS (" + myRps + " vs " + oppRps + ")! Choose who goes first.";
+    } else {
+      $("rps-throw-area").style.display = "none";
+      $("rps-status").textContent = oppName + " won RPS (" + oppRps + " vs " + myRps + ") and chooses turn order...";
+    }
   }
   document.querySelectorAll("[data-coin]").forEach(btn => btn.onclick = () => {
     if (!isSoloCoin || myCoin) return;
-    const call = btn.dataset.coin, flip = Math.random() < 0.5 ? "heads" : "tails";
+    const call = btn.dataset.coin;
+    const flip = Math.random() < 0.5 ? "heads" : "tails";
     myCoin = { call, flip };
     const setup = soloSetup || { myIdx: 0, cpuIdx: 0, myName, cpuName: oppName };
-    $("coin-throw-area").style.display = "none";
-    if (call === flip) { $("rps-choose-area").style.display = "block"; $("rps-status").textContent = "Coin landed " + flip.toUpperCase() + " — You won! Choose who goes first."; }
-    else {
+    if (call === flip) {
+      $("coin-throw-area").style.display = "none";
+      $("rps-choose-area").style.display = "block";
+      $("rps-status").textContent = "Coin landed " + flip.toUpperCase() + " — You won! Choose who goes first.";
+    } else {
+      $("coin-throw-area").style.display = "none";
       $("rps-status").textContent = "Coin landed " + flip.toUpperCase() + " — CPU won and chooses turn order...";
-      setTimeout(() => { isSoloCoin = false; isSolo = true; role = "host"; oppName = setup.cpuName; initDuel(Math.random() < 0.5, setup.myName, setup.cpuName, setup.myIdx, setup.cpuIdx); }, 900);
+      setTimeout(() => {
+        isSoloCoin = false; isSolo = true; role = "host"; oppName = setup.cpuName;
+        initDuel(Math.random() < 0.5, setup.myName, setup.cpuName, setup.myIdx, setup.cpuIdx);
+      }, 900);
     }
   });
   function launchMatch(iGoFirst) {
@@ -1397,10 +1724,12 @@
       return;
     }
     const firstIsHost = role === "host" ? iGoFirst : !iGoFirst;
-    const hostDeckIdx = role === "host" ? pickedDeck : oppDeckIdx, guestDeckIdx = role === "host" ? oppDeckIdx : pickedDeck;
-    const hName = role === "host" ? myName : oppName, gName = role === "host" ? oppName : myName;
-    const hCards = shuffleDeck((allDecks()[hostDeckIdx] || { cards: [] }).cards);
-    const gCards = shuffleDeck((allDecks()[guestDeckIdx] || { cards: [] }).cards);
+    const hostDeckIdx = role === "host" ? pickedDeck : oppDeckIdx;
+    const guestDeckIdx = role === "host" ? oppDeckIdx : pickedDeck;
+    const hName = role === "host" ? myName : oppName;
+    const gName = role === "host" ? oppName : myName;
+    const hCards = shuffleDeck((allDecks()[hostDeckIdx] || STARTERS[0]).cards);
+    const gCards = shuffleDeck((allDecks()[guestDeckIdx] || STARTERS[0]).cards);
     send({ type: "start_match", firstIsHost, hostName: hName, guestName: gName, hostDeckIdx, guestDeckIdx, hCards, gCards });
     initDuel(firstIsHost, hName, gName, hostDeckIdx, guestDeckIdx, hCards, gCards);
   }
@@ -1414,8 +1743,8 @@
   }
 
   function initDuel(firstIsHost, hName, gName, hDeckIdx, gDeckIdx, preHCards, preGCards) {
-    const hCards = Array.isArray(preHCards) ? preHCards : shuffleDeck((allDecks()[hDeckIdx] || { cards: [] }).cards);
-    const gCards = Array.isArray(preGCards) ? preGCards : shuffleDeck((allDecks()[gDeckIdx] || { cards: [] }).cards);
+    const hCards = Array.isArray(preHCards) ? preHCards : shuffleDeck((allDecks()[hDeckIdx] || STARTERS[0]).cards);
+    const gCards = Array.isArray(preGCards) ? preGCards : shuffleDeck((allDecks()[gDeckIdx] || STARTERS[0]).cards);
     const isHost = role === "host", myTurnFirst = isHost ? firstIsHost : !firstIsHost;
     matchClosed = false;
     G = {
@@ -1454,6 +1783,101 @@
     if (!G || !card) { if (onDone) onDone(false); return false; }
     const opp = side === "p1" ? "p2" : "p1", actor = G[side].name;
     triggerAnim("fx", card.uid); showClashBeam("fx");
+
+    if (card.id === "m25") {
+      const spells = ensureGY(side).map((c, i) => (c && c.type === "spell") ? { c, i } : null).filter(Boolean);
+      showFXCallout("FLIP: Rune Librarian");
+      if (!spells.length) { addLog("Rune Librarian FLIP: no Spells in GY.", actor, side); if (onDone) onDone(false); return false; }
+      if (side === "p1") {
+        pendingFlipPause = true; const wrap = document.createElement("div"); wrap.className = "gy-list";
+        spells.forEach(s => wrap.appendChild(makePickRow(s.c.name, s.c, null, "Top of Deck", "ok", () => { closeModal(); pendingFlipPause = false; G.p1.deck.push(ensureGY("p1").splice(s.i, 1)[0]); addLog("Rune Librarian returned " + s.c.name + " to top of deck!", actor, "p1"); sync(); renderDuel(); if (onDone) onDone(true); }, true)));
+        modal("FLIP: Rune Librarian", "Pick 1 Spell from your GY:", wrap, false); return true;
+      }
+      G.p2.deck.push(ensureGY("p2").splice(spells[0].i, 1)[0]); addLog("Rune Librarian returned a Spell to top of deck.", actor, "p2"); if (onDone) onDone(false); return false;
+    }
+
+    if (card.id === "m105") {
+      const eligible = G[opp].mon
+        .map((m, i) => {
+          if (!m || m.faceDown) return null;
+          const liveAtk = getLiveStats(opp, m).atk;
+          return liveAtk <= 1500 ? { m, i, atk: liveAtk } : null;
+        })
+        .filter(Boolean);
+      if (!eligible.length) {
+        addLog("Meltdown Core FLIP: no face-up Fable with 1500 ATK or less.", actor, side);
+        if (onDone) onDone(false);
+        return false;
+      }
+      const pick = eligible[Math.floor(Math.random() * eligible.length)];
+      cleanupEquips(opp, pick.m.uid);
+      sendToGY(opp, pick.m);
+      G[opp].mon[pick.i] = null;
+      triggerAnim("hit", pick.m.uid);
+      showClashBeam("atk");
+      showFXCallout("FLIP: Meltdown Core destroyed " + pick.m.name + "!");
+      addLog("Meltdown Core destroyed " + pick.m.name + " (" + pick.atk + " ATK)!", actor, side);
+      if (onDone) onDone(false);
+      return false;
+    }
+
+    if (card.id === "m65") {
+      const oppMons = G[opp].mon
+        .map((m, i) => {
+          if (!m || m.faceDown) return null;
+          const st = getLiveStats(opp, m);
+          return { m, i, atk: st.atk, def: st.def };
+        })
+        .filter(Boolean)
+        .sort((a, b) => (b.atk - a.atk) || (b.def - a.def));
+
+      showFXCallout("FLIP: Trap-Jaw Roach");
+      if (!oppMons.length) {
+        addLog("Trap-Jaw Roach FLIP: no valid Fable target.", actor, side);
+        if (onDone) onDone(false);
+        return false;
+      }
+
+      let targetMon;
+      if (oppMons.length === 1) {
+        targetMon = oppMons[0];
+      } else {
+        const slot = oppMons[1];
+        const tied = oppMons.filter(x => x.atk === slot.atk && x.def === slot.def);
+        targetMon = tied.length > 1 ? tied[Math.floor(Math.random() * tied.length)] : slot;
+      }
+
+      const destroyTarget = reason => {
+        cleanupEquips(opp, targetMon.m.uid);
+        sendToGY(opp, targetMon.m);
+        G[opp].mon[targetMon.i] = null;
+        triggerAnim("hit", targetMon.m.uid);
+        showClashBeam("atk");
+        addLog("Trap-Jaw Roach destroyed " + targetMon.m.name + " (" + reason + ")!", actor, side);
+      };
+
+      if (side === "p1") {
+        pendingFlipPause = true;
+        const wrap = document.createElement("div"); wrap.className = "gy-list";
+        const reason = oppMons.length === 1 ? "Only Fable" : "2nd-Highest ATK / DEF Tie-Break";
+        wrap.appendChild(makePickRow(
+          "Destroy (" + reason + "): " + targetMon.m.name + " (" + targetMon.atk + "/" + targetMon.def + ")",
+          targetMon.m, opp, "Destroy", "primary",
+          () => {
+            closeModal(); pendingFlipPause = false;
+            destroyTarget(reason);
+            sync(null, [{ kind: "hit", uid: targetMon.m.uid }]); renderDuel(); if (onDone) onDone(true);
+          },
+          true
+        ));
+        modal("FLIP: Trap-Jaw Roach", "Confirm target destruction:", wrap, false);
+        return true;
+      }
+
+      destroyTarget(oppMons.length === 1 ? "Only Fable" : "2nd-Highest ATK");
+      if (onDone) onDone(false); return false;
+    }
+
     if (card.id === "m26") {
       showFXCallout("FLIP: Mystery Blender • Shuffle & Draw 4"); const drawAnims = [];
       ["p1", "p2"].forEach(s => {
@@ -1466,6 +1890,8 @@
     if (card.id === "m28" && G[side].deck.length) { const dr = G[side].deck.pop(); G[side].hand.push(dr); triggerAnim("draw", dr.uid); showFXCallout("FLIP: Star-Chart Scribe (+1 Draw)"); }
     else if (card.id === "m48") { G[opp].lp = Math.max(0, G[opp].lp - 500); showFXCallout("FLIP: Coffin Creeper (-500 LP)"); }
     else if (card.id === "m89") { G[side].lp += 700; showFXCallout("FLIP: Combat Medic (+700 LP)"); }
+    else if (card.id === "m12") { const eq = ensureGY(side).findIndex(c => c && c.subtype === "Equip"); if (eq !== -1) G[side].hand.push(ensureGY(side).splice(eq, 1)[0]); }
+    else if (card.id === "m121") { const gyI = ensureGY(side).findIndex(c => c && c.id === "s62"), dkI = G[side].deck.findIndex(c => c && c.id === "s62"); if (gyI !== -1) G[side].hand.push(ensureGY(side).splice(gyI, 1)[0]); else if (dkI !== -1) G[side].hand.push(G[side].deck.splice(dkI, 1)[0]); }
     if (onDone) onDone(false); return false;
   }
 
@@ -1531,7 +1957,10 @@
     const avail = []; G.p1.hand.forEach((c, i) => { if (c.type === "monster") avail.push({ loc: "hand", i, c }); }); G.p1.mon.forEach((c, i) => { if (c) avail.push({ loc: "mon", i, c }); });
     const used = [], rem = req.slice();
     for (let r = rem.length - 1; r >= 0; r--) { const idx = avail.findIndex(a => !used.includes(a) && a.c.id === rem[r]); if (idx !== -1) { used.push(avail[idx]); rem.splice(r, 1); } }
-    if (rem.length > 0 && canSubFor300LP) { const subIdx = avail.findIndex(a => !used.includes(a) && a.c.id === "m122"); if (subIdx !== -1) { used.push(avail[subIdx]); rem.pop(); } }
+    if (rem.length > 0 && canSubFor300LP) {
+      const subIdx = avail.findIndex(a => !used.includes(a) && a.c.id === "m122");
+      if (subIdx !== -1) { used.push(avail[subIdx]); rem.pop(); }
+    }
     const missing = rem.length;
     return { ok: missing === 0 || (canSubFor300LP && missing === 1 && G.p1.lp > 300), missing, used };
   }
@@ -1546,10 +1975,15 @@
     if (!summonable.length) return modal("No Valid Fusion", "Missing the required Fable materials for your Extra Deck Fusions.");
     const wrap = document.createElement("div"); wrap.className = "gy-list";
     summonable.forEach(({ fc, check }) => wrap.appendChild(makePickRow(fc.name + " (" + fc.atk + "/" + fc.def + ")" + (check.missing === 1 ? " [Comic Mashup -300 LP]" : ""), fc, null, "Summon", "ok", () => {
-      closeModal(); consumeFusionBond();
+      closeModal();
+      consumeFusionBond();
       if (spellCard.id !== "s62") placeOrActivateSpell(spellCard, fromHand, idx, null);
       else if (fromHand) { G.p1.hand.splice(idx, 1); selHand = null; }
-      if (check.missing === 1) { const mashIdx = G.p1.hand.findIndex(c => c && c.id === "s4"); if (mashIdx !== -1) sendToGY("p1", G.p1.hand.splice(mashIdx, 1)[0]); G.p1.lp = Math.max(0, G.p1.lp - 300); }
+      if (check.missing === 1) {
+        const mashIdx = G.p1.hand.findIndex(c => c && c.id === "s4");
+        if (mashIdx !== -1) sendToGY("p1", G.p1.hand.splice(mashIdx, 1)[0]);
+        G.p1.lp = Math.max(0, G.p1.lp - 300);
+      }
       check.used.filter(u => u.loc === "hand").sort((a, b) => b.i - a.i).forEach(u => sendToGY("p1", G.p1.hand.splice(u.i, 1)[0]));
       check.used.filter(u => u.loc === "mon").forEach(u => { const dead = G.p1.mon[u.i]; if (dead) { cleanupEquips("p1", dead.uid); sendToGY("p1", dead); G.p1.mon[u.i] = null; } });
       const openSlot = G.p1.mon.findIndex(x => !x); if (openSlot === -1) return;
@@ -1574,8 +2008,8 @@
     if (card.eff !== "gy_anchor") return;
     const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
     const targets = [];
-    ensureGY("p1").forEach((c, i) => { if (c && isMonsterType(c)) targets.push({ side: "p1", c, i, label: "Your GY: " + c.name }); });
-    ensureGY("p2").forEach((c, i) => { if (c && isMonsterType(c)) targets.push({ side: "p2", c, i, label: "Opp GY: " + c.name }); });
+    ensureGY("p1").forEach((c, i) => { if (c && (c.type === "monster" || c.type === "fusion")) targets.push({ side: "p1", c, i, label: "Your GY: " + c.name }); });
+    ensureGY("p2").forEach((c, i) => { if (c && (c.type === "monster" || c.type === "fusion")) targets.push({ side: "p2", c, i, label: "Opp GY: " + c.name }); });
     if (!targets.length) return modal("No GY Fables", "No Fables in either GY.");
     const wrap = document.createElement("div"); wrap.className = "gy-list";
     targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.c, null, "Anchor +300", "ok", () => { closeModal(); G.p1.st[idx] = null; sendToGY("p1", card); selFieldST = null; const rev = ensureGY(t.side).splice(t.i, 1)[0]; rev.faceDown = false; rev.pos = "atk"; rev.attacked = true; rev.tempAtk = (rev.tempAtk || 0) + 300; rev.equippedUid = null; G.p1.mon[slot] = rev; addLog("activated Graveyard Anchor for " + rev.name + ".", G.p1.name, "p1"); triggerAnim("lay", rev.uid); triggerAnim("fx", rev.uid); showClashBeam("fx"); sync(null, [{ kind: "lay", uid: rev.uid }, { kind: "fx", uid: rev.uid }]); renderDuel(); }, true)));
@@ -1588,8 +2022,8 @@
     if (card.eff === "revive") {
       const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
       const targets = [];
-      ensureGY("p1").forEach((c, i) => { if (c && isMonsterType(c)) targets.push({ side: "p1", c, i, label: "Your GY: " + c.name }); });
-      ensureGY("p2").forEach((c, i) => { if (c && isMonsterType(c)) targets.push({ side: "p2", c, i, label: "Opp GY: " + c.name }); });
+      ensureGY("p1").forEach((c, i) => { if (c && (c.type === "monster" || c.type === "fusion")) targets.push({ side: "p1", c, i, label: "Your GY: " + c.name }); });
+      ensureGY("p2").forEach((c, i) => { if (c && (c.type === "monster" || c.type === "fusion")) targets.push({ side: "p2", c, i, label: "Opp GY: " + c.name }); });
       if (!targets.length) return modal("No Valid Target", "No Fables in either GY.");
       const wrap = document.createElement("div"); wrap.className = "gy-list";
       targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.c, null, "Revive", "ok", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, null); const rev = ensureGY(t.side).splice(t.i, 1)[0]; rev.faceDown = false; rev.pos = "atk"; rev.attacked = true; rev.equippedUid = null; rev.tempAtk = 0; G.p1.mon[slot] = rev; addLog("activated Second Wind to revive " + rev.name + ".", G.p1.name, "p1"); triggerAnim("lay", rev.uid); triggerAnim("fx", rev.uid); showClashBeam("fx"); sync(null, [{ kind: "lay", uid: rev.uid }, { kind: "fx", uid: rev.uid }]); renderDuel(); }, true)));
@@ -1638,7 +2072,7 @@
       G.p1.hand.forEach((hc, hi) => wrap.appendChild(makePickRow(hc.name, hc, null, "Discard", "primary", () => { closeModal(); sendToGY("p1", G.p1.hand.splice(hi, 1)[0]); G.p1.lp += 800; card.effectUsedTurn = G.turn; addLog("used Pocket Alchemist (+800 LP).", G.p1.name, "p1"); sync(); renderDuel(); }, true)));
       modal("Pocket Alchemist", "Discard 1 card:", wrap, true);
     } else if (card.id === "m131") {
-      const gy = ensureGY("p2"), idx = gy.findIndex(c => c && isMonsterType(c)); if (idx === -1) return;
+      const gy = ensureGY("p2"), idx = gy.findIndex(c => c && (c.type === "monster" || c.type === "fusion")); if (idx === -1) return;
       gy.splice(idx, 1); card.tempAtk = (card.tempAtk || 0) + 400; card.effectUsedTurn = G.turn; addLog("used Grave-Robber Ghoul (+400 ATK).", G.p1.name, "p1"); triggerAnim("fx", card.uid); showClashBeam("fx"); sync(); renderDuel();
     } else if (card.id === "m135") {
       const prevA = card.atk; card.atk = card.def; card.def = prevA; card.effectUsedTurn = G.turn; addLog("swapped Overclocked Sentry ATK/DEF.", G.p1.name, "p1"); triggerAnim("flip", card.uid); showClashBeam("fx"); sync(); renderDuel();
@@ -1657,12 +2091,6 @@
   function declareAttack(atkIdx, defIdx) {
     if (waitingForTrap || pendingFlipPause || bannerLock || matchClosed) return;
     const atkC = G.p1.mon[atkIdx]; if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked) return;
-    if (defIdx >= 0) {
-      const defC = G.p2.mon[defIdx];
-      if (defC && !canAttackTarget(atkC, defC)) {
-        return modal("Cannot Attack Flyer", atkC.name + " is not a Flyer and has no Ranged attack, so it cannot attack Flyer " + defC.name + ".");
-      }
-    }
     const liveAtk = getLiveStats("p1", atkC).atk;
     if (isSolo) return finalizeAttack(atkIdx, defIdx, chooseCPUTrap("attack", liveAtk));
     if (G.p2.st.some(t => isTrapValidForEvent(t, "attack", liveAtk))) {
@@ -1691,7 +2119,10 @@
         sync(null, anims); renderDuel();
       };
       if (defC && defC.faceDown) {
-        defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid }); sync(null, anims);
+        defC.faceDown = false;
+        triggerAnim("flip", defC.uid);
+        anims.push({ kind: "flip", uid: defC.uid });
+        sync(null, anims);
         if (triggerFlipOnReveal("p2", defC, { source: "attack" }, finishBattle)) { renderDuel(); return; }
       }
       finishBattle(); return;
@@ -1723,17 +2154,15 @@
   function stepAIAttack() {
     if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause || bannerLock) return;
     const cpu = G.p2, opp = G.p1, atkIdx = cpu.mon.findIndex(m => m && !m.faceDown && m.pos === "atk" && !m.attacked); if (atkIdx === -1) { aiTimer = setTimeout(endAITurn, 700); return; }
-    const atkC = cpu.mon[atkIdx], atkVal = getLiveStats("p2", atkC).atk;
-    const legalTargets = opp.mon.map((m, i) => (m && canAttackTarget(atkC, m)) ? i : -1).filter(i => i !== -1);
-    const hasAnyOppMon = opp.mon.some(Boolean);
-    if (hasAnyOppMon && !legalTargets.length) { atkC.attacked = true; aiTimer = setTimeout(stepAIAttack, 600); return; }
-    const defIdx = legalTargets.length ? legalTargets[0] : -1;
+    const atkC = cpu.mon[atkIdx], atkVal = getLiveStats("p2", atkC).atk, oppMons = opp.mon.map((m, i) => m ? { m, i } : null).filter(Boolean), defIdx = oppMons.length ? oppMons[0].i : -1;
     const validTraps = opp.st.map((c, i) => isTrapValidForEvent(c, "attack", atkVal) ? { c, i } : null).filter(Boolean);
     if (validTraps.length) {
       const defCard = defIdx >= 0 ? opp.mon[defIdx] : null;
       const wrap = buildTrapPromptUI(
         { eventType: "attack", atkName: atkC.name, atkLv: atkC.lv, atkClass: atkC.cardClass, atkVal, atkDef: atkC.def, defIdx, defName: defCard ? defCard.name : null, atkCard: atkC },
-        validTraps, trapIdx => resolveAIAttack(atkIdx, defIdx, trapIdx), () => resolveAIAttack(atkIdx, defIdx, -1)
+        validTraps,
+        trapIdx => resolveAIAttack(atkIdx, defIdx, trapIdx),
+        () => resolveAIAttack(atkIdx, defIdx, -1)
       );
       modal("Activate a Trap?", oppName + " is attacking!", wrap, false, null, true);
       return;
@@ -1747,7 +2176,12 @@
     if (playerTrapIdx >= 0 && G.p1.st[playerTrapIdx]) { const tr = G.p1.st[playerTrapIdx]; sendToGY("p1", tr); G.p1.st[playerTrapIdx] = null; addLog("activated " + tr.name + " against " + atkC.name + ".", G.p1.name, "p1"); showFXCallout("TRAP: " + tr.name); if (tr.eff === "destroy_atk") { cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null; } else if (tr.eff === "negate_heal") G.p1.lp += tr.val; else if (tr.eff === "negate_burn") G.p2.lp = Math.max(0, G.p2.lp - tr.val); afterAttack(); return; }
     if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p2.name, "p2"); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); afterAttack(); return; }
     const defC = G.p1.mon[defIdx], finishPair = () => { if (defC) defC.faceDown = false; resolveBattlePair("p2", atkIdx, "p1", defIdx, null); afterAttack(); };
-    if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) return; }
+    if (defC && defC.faceDown) {
+      defC.faceDown = false;
+      triggerAnim("flip", defC.uid);
+      renderDuel();
+      if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) { return; }
+    }
     finishPair();
   }
   function endAITurn() { if (!isSolo || !G || G.over) return; while (G.p2.hand.length > 6) sendToGY("p2", G.p2.hand.pop()); G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; } }); if (G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); } addLog("Draw Phase • drew a card.", G.p1.name, "p1"); renderDuel(); showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1"); }
@@ -1770,17 +2204,13 @@
     $("btn-main2").disabled = !mine || G.phase !== "Battle" || locked;
     $("btn-end").disabled = !mine || locked;
 
-    const atkCard = (mine && G.phase === "Battle" && selAtk !== null) ? G.p1.mon[selAtk] : null;
-
     const drawRow = (id, side, isMon) => {
       const el = $(id); el.innerHTML = "";
       G[side][isMon ? "mon" : "st"].forEach((c, i) => {
-        const z = document.createElement("div");
-        const canTarget = !!(atkCard && side === "p2" && isMon && c && canAttackTarget(atkCard, c));
-        const blockedTarget = !!(atkCard && side === "p2" && isMon && c && !canAttackTarget(atkCard, c));
+        const z = document.createElement("div"), hi = mine && G.phase === "Battle" && side === "p2" && isMon && selAtk !== null;
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         const isHorizDef = !!(c && isMon && (c.faceDown || c.pos === "def"));
-        z.className = "zone" + (isHorizDef ? " def" : "") + (canTarget ? " target-ok" : "") + (blockedTarget ? " target-blocked" : "") + (isSel ? " sel" : "");
+        z.className = "zone" + (isHorizDef ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
         const animCls = c ? ((c.uid === lastLaidUid ? " just-laid" : "") + (c.uid === lastFlippedUid ? " just-flipped" : "") + (c.uid === lastAtkUid ? " atk-lunge" : "") + (c.uid === lastHitUid ? " hit-shake" : "") + (c.uid === lastFxUid ? " fx-glow" : "")) : "";
         const stateCls = c ? (c.faceDown ? " is-facedown" : " is-faceup") : "";
         const posCls = (c && isMon) ? (c.pos === "def" ? " pos-def" : " pos-atk") : "";
@@ -1788,26 +2218,16 @@
         else if (c.faceDown && !isMon) z.innerHTML = '<div class="c-tile c-back' + stateCls + animCls + '"><span class="pos-tag">SET S/T</span></div>';
         else if (c.faceDown && side === "p2") z.innerHTML = '<div class="c-tile c-back' + stateCls + posCls + animCls + '"><span class="pos-tag">FACE DOWN DEF</span></div>';
         else if (c.faceDown && side === "p1") z.innerHTML = '<div class="c-tile c-own-facedown' + stateCls + posCls + animCls + '"><div><span class="pos-tag">FACE DOWN DEF</span></div><div>' + c.name + "</div></div>";
-        else if (isMonsterType(c)) {
+        else if (c.type === "monster" || c.type === "fusion") {
           const st = getLiveStats(side, c), posLabel = formatPosLabel(c);
           const atkTxt = st.atkBonus ? ('<span class="boosted">' + st.atk + "</span>") : st.atk;
           const defTxt = st.defBonus ? ('<span class="boosted">' + st.def + "</span>") : st.def;
           const art = cardSprite(c.id), artImg = art ? '<img class="tile-art" src="' + art + '" alt="">' : "";
-          const kwChips = (isFlyer(c) ? '<span class="kw-chip">FLY</span>' : "") + (hasRanged(c) ? '<span class="kw-chip">RNG</span>' : "");
-          z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + stateCls + posCls + animCls + '">' + artImg + '<div><span class="pos-tag">' + posLabel + '</span>' + kwChips + ' <strong>' + c.name + "</strong></div><div>" + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : "") + "</div></div>";
+          z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + stateCls + posCls + animCls + '">' + artImg + '<div><span class="pos-tag">' + posLabel + '</span> <strong>' + c.name + "</strong></div><div>" + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : "") + "</div></div>";
         } else z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + '"><div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
         z.onclick = () => {
           if (locked) return;
-          if (mine && G.phase === "Battle" && isMon) {
-            if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) { selAtk = i; selHand = selField = selFieldST = null; renderDuel(); return; }
-            if (side === "p2" && selAtk !== null) {
-              if (c && !canAttackTarget(atkCard, c)) {
-                modal("Cannot Attack Flyer", atkCard.name + " is not a Flyer and has no Ranged attack, so it cannot attack Flyer " + c.name + ".");
-                return;
-              }
-              declareAttack(selAtk, c ? i : -1); return;
-            }
-          }
+          if (mine && G.phase === "Battle" && isMon) { if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) { selAtk = i; selHand = selField = selFieldST = null; renderDuel(); return; } if (side === "p2" && selAtk !== null) { declareAttack(selAtk, c ? i : -1); return; } }
           if (side === "p1" && isMon && c) { selHand = selFieldST = null; selField = i; renderDuel(); return; }
           if (side === "p1" && !isMon && c) { selHand = selField = null; selFieldST = i; renderDuel(); return; }
           if (c && !c.faceDown) viewCardPopup(c, side);
@@ -1818,12 +2238,7 @@
     drawRow("p2-st", "p2", false); drawRow("p2-mon", "p2", true); drawRow("p1-mon", "p1", true); drawRow("p1-st", "p1", false);
 
     const hr = $("my-hand"); hr.innerHTML = "";
-    G.p1.hand.forEach((c, i) => {
-      const kwChips = (isFlyer(c) ? '<span class="kw-chip">FLY</span>' : "") + (hasRanged(c) ? '<span class="kw-chip">RNG</span>' : "");
-      const div = document.createElement("div"); div.className = "c-tile c-" + c.type + (c.type === "monster" && c.isEffect ? " has-effect" : "") + (selHand === i ? " selected" : "") + ((lastDrawnUid && c.uid === lastDrawnUid) ? " just-drawn" : "");
-      div.innerHTML = "<div><strong>" + c.name + "</strong><br>" + (c.type === "monster" ? ("Lv" + c.lv + " " + c.cardClass) : (c.subtype || c.type).toUpperCase()) + '</div><div><span class="stat-chip">' + (c.type === "monster" ? (c.atk + "/" + c.def) : "VIEW") + "</span>" + kwChips + "</div>";
-      div.onclick = () => { selField = selFieldST = null; selHand = selHand === i ? null : i; renderDuel(); }; hr.appendChild(div);
-    });
+    G.p1.hand.forEach((c, i) => { const div = document.createElement("div"); div.className = "c-tile c-" + c.type + (c.type === "monster" && c.isEffect ? " has-effect" : "") + (selHand === i ? " selected" : "") + ((lastDrawnUid && c.uid === lastDrawnUid) ? " just-drawn" : ""); div.innerHTML = "<div><strong>" + c.name + "</strong><br>" + (c.type === "monster" ? ("Lv" + c.lv + " " + c.cardClass) : (c.subtype || c.type).toUpperCase()) + '</div><div><span class="stat-chip">' + (c.type === "monster" ? (c.atk + "/" + c.def) : "VIEW") + "</span></div>"; div.onclick = () => { selField = selFieldST = null; selHand = selHand === i ? null : i; renderDuel(); }; hr.appendChild(div); });
 
     const acts = $("my-actions"); acts.innerHTML = "";
     if (selField !== null && G.p1.mon[selField]) {
@@ -1867,9 +2282,17 @@
     const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
     const yes = document.createElement("button"); yes.type = "button"; yes.className = "surr-btn"; yes.textContent = "Yes, Surrender";
     yes.onclick = () => {
-      closeModal(); G.over = true; const mId = activeMatchId;
-      if (!isSolo && mqttClient && mqttClient.connected && matchTopic) mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg: { type: "surrender_end", matchId: mId } }), { qos: 1 });
-      setTimeout(() => { matchClosed = true; markMatchClosed(mId); modal("Defeat", "You surrendered. Tap OK to return to Main Menu.", null, true, returnToMainMenu); }, 150);
+      closeModal();
+      G.over = true;
+      const mId = activeMatchId;
+      if (!isSolo && mqttClient && mqttClient.connected && matchTopic) {
+        mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg: { type: "surrender_end", matchId: mId } }), { qos: 1 });
+      }
+      setTimeout(() => {
+        matchClosed = true;
+        markMatchClosed(mId);
+        modal("Defeat", "You surrendered. Tap OK to return to Main Menu.", null, true, returnToMainMenu);
+      }, 150);
     };
     const no = document.createElement("button"); no.type = "button"; no.textContent = "Keep Playing"; no.onclick = () => closeModal();
     wrap.append(yes, no); modal("Surrender?", "End the match and surrender?", wrap, false);
