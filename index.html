@@ -415,7 +415,7 @@
         </div>
       </div>
       <div id="gtab-strat" class="guide-body" style="display:none;">
-        <div class="guide-card"><h3>Control &amp; Delay</h3><p>Use <strong>Veilhex Familiar</strong> (Ranged) to tutor any Spell from your Deck while locking down battles, and swing games with <strong>Mindshackle Pact</strong>.</p></div>
+        <div class="guide-card"><h3>Control &amp; Draw</h3><p>Use <strong>Lanternshade Seer</strong> (Ranged) to cycle your deck on summon and again on battle destruction, <strong>Veilhex Familiar</strong> (Ranged) to tutor any Spell while locking down battles, and swing games with <strong>Mindshackle Pact</strong>.</p></div>
       </div>
     </div>
   </section>
@@ -658,6 +658,17 @@
   // New Card Pool
   const CARDS = [
     M(
+      "m_lanternshade",
+      "Lanternshade Seer",
+      "DARK",
+      "Arcane",
+      4,
+      1800,
+      1000,
+      "When summoned, you can draw 1 card. When destroyed by battle and sent to the graveyard, draw 1 card.",
+      { isEffect: true, limit: 3, rangeMode: "ranged" }
+    ),
+    M(
       "m_veilhex",
       "Veilhex Familiar",
       "DARK",
@@ -697,7 +708,7 @@
   }
 
   const STARTERS = [
-    { name: "Test Pool (Veilhex + Mindshackle)", starter: true, extra: [], cards: ["m_veilhex", "s_mindshackle"] }
+    { name: "Test Pool (Lanternshade + Veilhex + Mindshackle)", starter: true, extra: [], cards: ["m_lanternshade", "m_veilhex", "s_mindshackle"] }
   ];
 
   let customDecks = null;
@@ -711,7 +722,7 @@
     return deckExtra(d).map(byId).filter(Boolean);
   }
 
-  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m_veilhex";
+  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m_lanternshade";
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
   let myRps = null, oppRps = null, myCoin = null, isSoloCoin = false, soloSetup = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
@@ -1173,6 +1184,25 @@
 
   function sendToGY(side, card) { if (card) ensureGY(side).push(Object.assign({}, card)); }
 
+  function drawCards(side, count, reasonLabel) {
+    const p = G[side];
+    let drawn = 0;
+    for (let i = 0; i < count; i++) {
+      if (!p.deck.length) break;
+      const dr = p.deck.pop();
+      p.hand.push(dr);
+      if (side === "p1") triggerAnim("draw", dr.uid);
+      drawn++;
+    }
+    if (drawn > 0) {
+      addLog((reasonLabel ? (reasonLabel + ": ") : "") + "drew " + drawn + " card(s).", p.name, side);
+      if (reasonLabel) showFXCallout(reasonLabel + ": Drew " + drawn + "!");
+    } else if (reasonLabel) {
+      addLog(reasonLabel + ": no cards left in Deck.", p.name, side);
+    }
+    return drawn;
+  }
+
   function triggerVeilhexBattleDestroy(ownerSide) {
     const p = G[ownerSide];
     const stSlot = p.st.findIndex(x => !x);
@@ -1236,7 +1266,11 @@
       else if (atkStats.atk < defStats.atk) { const diff = defStats.atk - atkStats.atk; cleanupEquips(atkSide, atkC.uid); sendToGY(atkSide, atkC); G[atkSide].mon[atkIdx] = null; G[atkSide].lp = Math.max(0, G[atkSide].lp - diff); destroyed.push({ side: atkSide, card: atkC }); addLog(defC.name + " defeated " + atkC.name + " (-" + diff + " LP).", G[defSide].name, defSide); }
       else { cleanupEquips(atkSide, atkC.uid); sendToGY(atkSide, atkC); G[atkSide].mon[atkIdx] = null; cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null; destroyed.push({ side: atkSide, card: atkC }, { side: defSide, card: defC }); addLog("Double KO!", G[atkSide].name, atkSide); }
     }
-    destroyed.forEach(d => { if (d.card && d.card.id === "m_veilhex") triggerVeilhexBattleDestroy(d.side); });
+    destroyed.forEach(d => {
+      if (!d.card) return;
+      if (d.card.id === "m_veilhex") triggerVeilhexBattleDestroy(d.side);
+      if (d.card.id === "m_lanternshade") drawCards(d.side, 1, "Lanternshade Seer");
+    });
   }
 
   function summonMonster(card, handIdx, faceDown, tribSlots) {
@@ -1248,6 +1282,17 @@
     G.p1.mon[slot] = card; G.summonUsed = true;
     addLog(faceDown ? "set a Fable in FACE DOWN DEF." : ("summoned " + card.name + " (" + rangeLabel(card) + ") in ATK (" + card.atk + " ATK)."), G.p1.name, "p1");
     triggerAnim("lay", card.uid); sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel();
+
+    // Lanternshade Seer: When summoned, you can draw 1 card.
+    if (!faceDown && card.id === "m_lanternshade" && G.p1.deck.length > 0) {
+      const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
+      const yesBtn = document.createElement("button"); yesBtn.type = "button"; yesBtn.className = "ok"; yesBtn.textContent = "Draw 1 Card";
+      yesBtn.onclick = () => { closeModal(); drawCards("p1", 1, "Lanternshade Seer"); sync(); renderDuel(); };
+      const noBtn = document.createElement("button"); noBtn.type = "button"; noBtn.textContent = "Skip";
+      noBtn.onclick = () => closeModal();
+      wrap.append(yesBtn, noBtn);
+      modal("Lanternshade Seer", "When summoned, you can draw 1 card.", wrap, false);
+    }
   }
 
   function activateSpellCard(card, fromHand, idx) {
@@ -1318,7 +1363,13 @@
     const cpu = G.p2, freeMon = cpu.mon.findIndex(x => !x);
     if (!G.summonUsed && freeMon !== -1) {
       const mIdx = cpu.hand.findIndex(c => c.type === "monster" && tribReq(c) <= 0);
-      if (mIdx !== -1) { const c = cpu.hand.splice(mIdx, 1)[0]; c.faceDown = false; c.pos = "atk"; c.attacked = false; cpu.mon[freeMon] = c; G.summonUsed = true; addLog("summoned " + c.name + " (" + rangeLabel(c) + ") in ATK.", cpu.name, "p2"); }
+      if (mIdx !== -1) {
+        const c = cpu.hand.splice(mIdx, 1)[0];
+        c.faceDown = false; c.pos = "atk"; c.attacked = false;
+        cpu.mon[freeMon] = c; G.summonUsed = true;
+        addLog("summoned " + c.name + " (" + rangeLabel(c) + ") in ATK.", cpu.name, "p2");
+        if (c.id === "m_lanternshade") drawCards("p2", 1, "Lanternshade Seer");
+      }
     }
     renderDuel(); aiTimer = setTimeout(endAITurn, 900);
   }
