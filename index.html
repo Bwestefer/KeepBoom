@@ -618,7 +618,7 @@
   function showClashBeam(kind) { const el = document.createElement("div"); el.className = "clash-beam" + (kind === "fx" ? " fx-beam" : ""); document.body.appendChild(el); setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1350); }
   function returnToMainMenu() {
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
-    isSolo = false;
+    isSolo = false; isSoloRps = false;
     notifyMatchLeave();
     disconnectAll();
     $("srv-pill").textContent = "NOT CONNECTED";
@@ -747,7 +747,7 @@
     M("m102","Armored Mech Mk. II","Construct",4,1500,1800,"Heavy steel frontline bot.", false),
     M("m103","Scrapyard Turret","Construct",3,800,1900,"Stationary defense cannon.", false),
     M("m104","Field Medic Bot","Construct",3,1100,1500,"Patches up allied plating.", false),
-    M("m105","Meltdown Core","Construct",3,900,900,"FLIP: Wipe all face-up Fables; set 1 Lv 4 or lower Fable from hand."),
+    M("m105","Meltdown Core","Construct",3,900,900,"FLIP: Destroy 1 random face-up Fable on your opponent's field with 1500 ATK or less (if none exist, do nothing)."),
     M("m106","Toaster Golem","Construct",2,500,1300,"Surprisingly sturdy kitchen bot.", false),
     M("m107","Vending Machine Brute","Construct",4,1400,1850,"Drops heavy cans and blocks hits.", false),
     M("m108","Forklift Crusher","Construct",4,1700,1200,"Warehouse beater with attitude.", false),
@@ -941,7 +941,7 @@
 
   let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m3";
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
-  let myRps = null, oppRps = null;
+  let myRps = null, oppRps = null, isSoloRps = false, soloSetup = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
   let waitingForTrap = false, pendingFlipPause = false;
   let lastDrawnUid = null, lastLaidUid = null, lastFlippedUid = null, lastAtkUid = null, lastHitUid = null, lastFxUid = null;
@@ -975,8 +975,18 @@
       ? (validIdx.length ? validIdx[Math.floor(Math.random() * validIdx.length)] : fallbackIdx)
       : (Number.isFinite(Number(cpuVal)) && validIdx.includes(Number(cpuVal)) ? Number(cpuVal) : fallbackIdx);
     pickedDeck = myIdx;
-    isSolo = true; role = "host"; myName = $("p-name").value.trim() || "You"; oppName = "CPU (" + soloDiff.charAt(0).toUpperCase() + soloDiff.slice(1) + ")";
-    initDuel(Math.random() < 0.5, myName, oppName, myIdx, cpuIdx);
+    soloSetup = {
+      myIdx,
+      cpuIdx,
+      myName: $("p-name").value.trim() || "You",
+      cpuName: "CPU (" + soloDiff.charAt(0).toUpperCase() + soloDiff.slice(1) + ")"
+    };
+    isSoloRps = true;
+    myRps = null; oppRps = null;
+    $("rps-throw-area").style.display = "grid";
+    $("rps-choose-area").style.display = "none";
+    $("rps-status").textContent = "Solo RPS: Pick Rock, Paper, or Scissors to decide who chooses turn order!";
+    show("s-rps");
   };
 
   function addLog(text, actor) {
@@ -1317,7 +1327,7 @@
   }
 
   function enterMatch(newMatchId, isHost, opponentId, opponentName) {
-    isSolo = false; matchClosed = false; activeMatchId = newMatchId; role = isHost ? "host" : "guest"; oppId = opponentId; oppName = opponentName || "Opponent";
+    isSolo = false; isSoloRps = false; matchClosed = false; activeMatchId = newMatchId; role = isHost ? "host" : "guest"; oppId = opponentId; oppName = opponentName || "Opponent";
     myDeckOk = oppDeckOk = false; myRps = oppRps = null; matchTopic = "keepboom275/match/" + newMatchId;
     matchPeers = { [myClientId]: Date.now() };
     saveLastMatchMeta(newMatchId, isHost, oppName, pickedDeck);
@@ -1383,7 +1393,6 @@
       modal("Victory!", oppName + " surrendered! Tap OK to return to Main Menu.", null, true, returnToMainMenu);
       return;
     }
-    if (matchClosed) return;
     if (msg.type === "player_left") {
       delete matchPeers[from];
       return;
@@ -1404,9 +1413,8 @@
     } else if (msg.type === "trap_response" && waitingForTrap && G && !matchClosed) {
       waitingForTrap = false; $("modal").classList.remove("open");
       if (msg.eventType === "summon") finalizeSummonTrap(msg.monIdx, msg.trapIdx); else finalizeAttack(msg.atkIdx, msg.defIdx, msg.trapIdx);
-    } else if (msg.type === "state" && msg.G && !matchClosed) {
+    } else if (msg.type === "state" && msg.G) {
       G = msg.G; ensureGY("p1"); ensureGY("p2"); if (!Array.isArray(G.log)) G.log = [];
-      saveLastState();
       selHand = selField = selFieldST = selAtk = null;
       if (Array.isArray(msg.anims)) { if (msg.anims.some(a => a.kind === "atk")) showClashBeam("atk"); else if (msg.anims.some(a => a.kind === "fx")) showClashBeam("fx"); msg.anims.forEach(a => triggerAnim(a.kind, a.uid)); }
       if (msg.banner && msg.banner.title) showPhaseBanner(msg.banner.title, msg.banner.sub);
@@ -1418,6 +1426,8 @@
         const iWon = G.p2.lp <= 0 && G.p1.lp > 0;
         const draw = G.p1.lp <= 0 && G.p2.lp <= 0;
         modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), "Match ended. Tap OK to return to Main Menu.", null, true, returnToMainMenu);
+      } else if (!matchClosed) {
+        saveLastState();
       }
     } else if (msg.type === "opponent_left") {
       modal("Opponent Disconnected", oppName + " left the match. You can stay in the match and wait, or return to the lobby.", null, true, () => { show("s-lobby"); });
@@ -1459,14 +1469,48 @@
   }
   $("btn-confirm-deck").onclick = () => { const d = allDecks()[pickedDeck]; if (!d || d.cards.length < 40 || d.cards.length > 60) return; myDeckOk = true; saveLastMatchMeta(activeMatchId, role === "host", oppName, pickedDeck); send({ type: "deck_confirm", deckIdx: pickedDeck }); renderPicker(); if (myDeckOk && oppDeckOk) goToRPS(); };
 
-  function goToRPS() { myRps = oppRps = null; $("rps-throw-area").style.display = "grid"; $("rps-choose-area").style.display = "none"; $("rps-status").textContent = "Pick Rock, Paper, or Scissors!"; show("s-rps"); }
-  document.querySelectorAll("[data-rps]").forEach(btn => btn.onclick = () => { if (myRps) return; myRps = btn.dataset.rps; send({ type: "rps_throw", throw: myRps }); checkRpsResult(); });
+  function goToRPS() { isSoloRps = false; myRps = oppRps = null; $("rps-throw-area").style.display = "grid"; $("rps-choose-area").style.display = "none"; $("rps-status").textContent = "Pick Rock, Paper, or Scissors!"; show("s-rps"); }
+  const RPS_BEATS = { rock: "scissors", paper: "rock", scissors: "paper" };
+  document.querySelectorAll("[data-rps]").forEach(btn => btn.onclick = () => {
+    if (myRps) return;
+    myRps = btn.dataset.rps;
+    if (isSoloRps) {
+      const throws = ["rock", "paper", "scissors"];
+      oppRps = throws[Math.floor(Math.random() * throws.length)];
+      if (myRps === oppRps) {
+        $("rps-status").textContent = "Tie (" + myRps + ")! Throw again.";
+        setTimeout(() => { myRps = oppRps = null; }, 700);
+        return;
+      }
+      if (RPS_BEATS[myRps] === oppRps) {
+        $("rps-throw-area").style.display = "none";
+        $("rps-choose-area").style.display = "block";
+        $("rps-status").textContent = "You beat CPU (" + myRps + " vs " + oppRps + ")! Choose turn order.";
+      } else {
+        $("rps-throw-area").style.display = "none";
+        $("rps-status").textContent = "CPU won RPS (" + oppRps + " vs " + myRps + ") and chooses turn order...";
+        setTimeout(() => {
+          const setup = soloSetup || { myIdx: 0, cpuIdx: 0, myName, cpuName: oppName };
+          isSoloRps = false; isSolo = true; role = "host"; oppName = setup.cpuName;
+          initDuel(Math.random() < 0.5, setup.myName, setup.cpuName, setup.myIdx, setup.cpuIdx);
+        }, 900);
+      }
+      return;
+    }
+    send({ type: "rps_throw", throw: myRps }); checkRpsResult();
+  });
   function checkRpsResult() {
     if (!myRps || !oppRps) return; if (myRps === oppRps) { setTimeout(() => { myRps = oppRps = null; }, 900); return; }
-    const iWin = (myRps === "rock" && oppRps === "scissors") || (myRps === "paper" && oppRps === "rock") || (myRps === "scissors" && oppRps === "paper");
+    const iWin = RPS_BEATS[myRps] === oppRps;
     if (iWin) { $("rps-throw-area").style.display = "none"; $("rps-choose-area").style.display = "block"; } else $("rps-throw-area").style.display = "none";
   }
   function launchMatch(iGoFirst) {
+    if (isSoloRps) {
+      const setup = soloSetup || { myIdx: 0, cpuIdx: 0, myName, cpuName: oppName };
+      isSoloRps = false; isSolo = true; role = "host"; oppName = setup.cpuName;
+      initDuel(!!iGoFirst, setup.myName, setup.cpuName, setup.myIdx, setup.cpuIdx);
+      return;
+    }
     const firstIsHost = role === "host" ? iGoFirst : !iGoFirst;
     const hostDeckIdx = role === "host" ? pickedDeck : oppDeckIdx;
     const guestDeckIdx = role === "host" ? oppDeckIdx : pickedDeck;
@@ -1541,37 +1585,28 @@
     }
 
     if (card.id === "m105") {
-      showFXCallout("FLIP: Meltdown Core • Field Wipe");
-      ["p1", "p2"].forEach(s => {
-        G[s].mon.forEach((m, i) => {
-          if (m && !m.faceDown) { cleanupEquips(s, m.uid); sendToGY(s, m); G[s].mon[i] = null; triggerAnim("hit", m.uid); }
-        });
-      });
-      if (side === "p1") {
-        const settable = G.p1.hand.map((c, i) => (c && c.type === "monster" && (c.lv || 0) <= 4) ? { c, i } : null).filter(Boolean);
-        if (settable.length) {
-          pendingFlipPause = true; const wrap = document.createElement("div"); wrap.className = "gy-list";
-          settable.forEach(t => wrap.appendChild(makePickRow("Set Lv" + t.c.lv + ": " + t.c.name, t.c, null, "Set DEF", "ok", () => {
-            $("modal").classList.remove("open"); pendingFlipPause = false;
-            const slot = G.p1.mon.findIndex(x => !x);
-            if (slot !== -1) {
-              const cardSet = G.p1.hand.splice(t.i, 1)[0];
-              cardSet.faceDown = true; cardSet.pos = "def"; cardSet.attacked = false;
-              cardSet.summonedTurn = G.turn; cardSet.switchedTurn = G.turn; cardSet.tempAtk = 0; cardSet.flipTriggered = false;
-              G.p1.mon[slot] = cardSet; triggerAnim("lay", cardSet.uid);
-            }
-            addLog("Meltdown Core wiped Fables and set 1 Lv4 or lower!", actor);
-            sync(); renderDuel(); if (onDone) onDone(true);
-          }, true)));
-          const skip = document.createElement("button"); skip.type = "button"; skip.textContent = "Skip Set"; skip.style.marginTop = "6px";
-          skip.onclick = () => { $("modal").classList.remove("open"); pendingFlipPause = false; sync(); renderDuel(); if (onDone) onDone(true); };
-          wrap.appendChild(skip);
-          modal("FLIP: Meltdown Core", "Choose 1 Lv4 or lower Fable from your hand to set face-down:", wrap, false);
-          return true;
-        }
+      const eligible = G[opp].mon
+        .map((m, i) => {
+          if (!m || m.faceDown) return null;
+          const liveAtk = getLiveStats(opp, m).atk;
+          return liveAtk <= 1500 ? { m, i, atk: liveAtk } : null;
+        })
+        .filter(Boolean);
+      if (!eligible.length) {
+        addLog("Meltdown Core FLIP: no face-up Fable with 1500 ATK or less.", actor);
+        if (onDone) onDone(false);
+        return false;
       }
-      addLog("Meltdown Core wiped all face-up Fables!", actor);
-      if (onDone) onDone(false); return false;
+      const pick = eligible[Math.floor(Math.random() * eligible.length)];
+      cleanupEquips(opp, pick.m.uid);
+      sendToGY(opp, pick.m);
+      G[opp].mon[pick.i] = null;
+      triggerAnim("hit", pick.m.uid);
+      showClashBeam("atk");
+      showFXCallout("FLIP: Meltdown Core destroyed " + pick.m.name + "!");
+      addLog("Meltdown Core destroyed " + pick.m.name + " (" + pick.atk + " ATK)!", actor);
+      if (onDone) onDone(false);
+      return false;
     }
 
     if (card.id === "m65") {
