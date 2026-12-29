@@ -410,12 +410,12 @@
           <p>You only discard at the end of your turn if you have <strong>7 or more</strong> cards in hand—if you end with more than 6 (7+), discard down until you have <strong>6 cards</strong>.</p>
         </div>
         <div class="guide-card">
-          <h3>Zones &amp; Flying / Ranged Rules</h3>
-          <p>Each side has <strong>5 Fable Zones</strong> and <strong>5 Spell/Trap Zones</strong>. <strong>Flying</strong> Fables can attack anyone, and non-Flyers cannot attack Flyers unless they are <strong>Ranged</strong>.</p>
+          <h3>Zones &amp; Combat Roles</h3>
+          <p>Each Fable is <strong>Flyer</strong>, <strong>Ranged</strong>, or <strong>Melee</strong>. <strong>Flyers</strong> and <strong>Ranged</strong> Fables can attack any target; <strong>Melee</strong> Fables cannot attack face-up Flyers.</p>
         </div>
       </div>
       <div id="gtab-strat" class="guide-body" style="display:none;">
-        <div class="guide-card"><h3>Control &amp; Delay</h3><p>Use <strong>Veilhex Familiar</strong> to tutor any Spell from your Deck while locking down battles, and swing games with <strong>Mindshackle Pact</strong>.</p></div>
+        <div class="guide-card"><h3>Control &amp; Delay</h3><p>Use <strong>Veilhex Familiar</strong> (Ranged) to tutor any Spell from your Deck while locking down battles, and swing games with <strong>Mindshackle Pact</strong>.</p></div>
       </div>
     </div>
   </section>
@@ -629,20 +629,33 @@
     ["tut", "strat"].forEach(k => $("gtab-" + k).style.display = btn.dataset.gtab === k ? "block" : "none");
   });
 
-  // Card Helpers
-  const M = (id, name, attr, cardClass, lv, atk, def, desc, opts = {}) => ({
-    id, name, attr, type: "monster", cardClass, lv, atk, def, desc,
-    isEffect: opts.isEffect !== false,
-    limit: opts.limit || 3,
-    flying: !!opts.flying,
-    ranged: !!opts.ranged
-  });
+  // Card Helpers — Fables use rangeMode: "flyer" | "ranged" | "melee"
+  const normalizeRangeMode = mode => (mode === "flyer" || mode === "ranged" || mode === "melee") ? mode : "melee";
+  const rangeLabel = c => {
+    const mode = normalizeRangeMode(c && c.rangeMode);
+    return mode === "flyer" ? "Flyer" : mode === "ranged" ? "Ranged" : "Melee";
+  };
+  const rangeIcon = c => {
+    const mode = normalizeRangeMode(c && c.rangeMode);
+    return mode === "flyer" ? "🕊️" : mode === "ranged" ? "🏹" : "🗡️";
+  };
+  const M = (id, name, attr, cardClass, lv, atk, def, desc, opts = {}) => {
+    const rangeMode = normalizeRangeMode(opts.rangeMode || (opts.flying ? "flyer" : opts.ranged ? "ranged" : "melee"));
+    return {
+      id, name, attr, type: "monster", cardClass, lv, atk, def, desc,
+      isEffect: opts.isEffect !== false,
+      limit: opts.limit || 3,
+      rangeMode,
+      flying: rangeMode === "flyer",
+      ranged: rangeMode === "ranged"
+    };
+  };
   const S = (id, name, subtype, eff, val, desc, opts = {}) => ({
     id, name, type: "spell", subtype, cardClass: subtype + " Spell", lv: 0, atk: 0, def: 0,
     eff, val, desc, targetClass: opts.targetClass || "all", limit: opts.limit || 3
   });
 
-  // New Card Pool (2 Cards Added)
+  // New Card Pool
   const CARDS = [
     M(
       "m_veilhex",
@@ -653,7 +666,7 @@
       400,
       300,
       "Limited (1). If destroyed by battle: reveal 1 Spell from your Deck, Set it to your field (cannot be activated), and if it survives 3 of your opponent's turns, add it to your hand.",
-      { isEffect: true, limit: 1, flying: false, ranged: false }
+      { isEffect: true, limit: 1, rangeMode: "ranged" }
     ),
     S(
       "s_mindshackle",
@@ -672,16 +685,17 @@
   const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c ? 0 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
-  // Flying / Ranged attack legality rule
+  // Flyer / Ranged / Melee attack legality rule
   function canAttackTarget(atkCard, defCard) {
     if (!atkCard) return false;
     if (!defCard || defCard.faceDown) return true;
-    if (atkCard.flying) return true;
-    if (defCard.flying && !atkCard.ranged) return false;
+    const atkMode = normalizeRangeMode(atkCard.rangeMode);
+    const defMode = normalizeRangeMode(defCard.rangeMode);
+    if (atkMode === "flyer" || atkMode === "ranged") return true;
+    if (defMode === "flyer") return false;
     return true;
   }
 
-  // Empty Starter Slot placeholder until full 40-60 card decks are built
   const STARTERS = [
     { name: "Test Pool (Veilhex + Mindshackle)", starter: true, extra: [], cards: ["m_veilhex", "s_mindshackle"] }
   ];
@@ -802,8 +816,7 @@
   function ensureGY(side) { if (!G || !G[side]) return []; if (!Array.isArray(G[side].gy)) G[side].gy = []; return G[side].gy; }
   function getModifiersForMonster(side, m) {
     const mods = []; if (!m || !G || !G[side] || m.faceDown) return mods;
-    if (m.flying) mods.push({ from: "Keyword", text: "Flying" });
-    if (m.ranged) mods.push({ from: "Keyword", text: "Ranged" });
+    mods.push({ from: "Combat Role", text: rangeLabel(m) });
     if (m.borrowedFrom) mods.push({ from: "Mindshackle Pact", text: "Returns to owner at End Phase (Cannot Tribute/Material)" });
     if (m.tempAtk) mods.push({ from: "Effect", text: "+" + m.tempAtk + " ATK (this turn)" });
     return mods;
@@ -824,7 +837,7 @@
     const vmArt = $("vm-art"), artUrl = cardSprite(c.id);
     if (artUrl) { vmArt.src = artUrl; vmArt.alt = c.name; vmArt.style.display = "block"; } else { vmArt.style.display = "none"; vmArt.src = ""; }
     let body = c.type === "monster"
-      ? ("FABLE • " + (c.attr || "") + " • [ " + c.cardClass + (c.flying ? " / Flying" : "") + (c.ranged ? " / Ranged" : "") + " ]")
+      ? ("FABLE • " + (c.attr || "") + " • [ " + c.cardClass + " / " + rangeLabel(c) + " ]")
       : (c.cardClass || c.type || "").toUpperCase();
     const modsEl = $("vm-mods");
     if (c.type === "monster" || c.type === "fusion") {
@@ -935,7 +948,7 @@
     const maxCopies = c.limit || 3;
     $("v-name").textContent = c.name;
     $("v-type").textContent = c.type === "monster" ? (c.attr + " • FABLE") : (c.subtype ? (c.subtype.toUpperCase() + " " + c.type.toUpperCase()) : c.type.toUpperCase());
-    $("v-meta").textContent = (c.type === "monster" || c.type === "fusion") ? ("Level " + c.lv + " • [ " + c.cardClass + (c.flying ? " / Flying" : "") + (c.ranged ? " / Ranged" : "") + " ]") : ("Type: " + c.cardClass + " • Limit (" + maxCopies + ")");
+    $("v-meta").textContent = (c.type === "monster" || c.type === "fusion") ? ("Level " + c.lv + " • [ " + c.cardClass + " / " + rangeLabel(c) + " ]") : ("Type: " + c.cardClass + " • Limit (" + maxCopies + ")");
     $("v-stats").textContent = (c.type === "monster" || c.type === "fusion") ? ("ATK " + c.atk + "  /  DEF " + c.def) : "";
     $("v-mods").style.display = "none"; $("v-desc").textContent = c.desc;
     $("v-add").disabled = !!d.starter || copies >= maxCopies || d.cards.length >= 60;
@@ -975,7 +988,7 @@
       const div = document.createElement("div");
       div.className = "c-tile c-" + c.type + (c.type === "monster" && c.isEffect ? " has-effect" : "") + (viewId === c.id ? " selected" : "");
       const statLine = (c.type === "monster" || c.type === "fusion") ? ('<span class="stat-chip">' + c.atk + "/" + c.def + "</span>") : ('<span class="stat-chip">' + (c.subtype || c.type).toUpperCase() + "</span>");
-      div.innerHTML = "<div><strong>" + c.name + '</strong><br><span style="opacity:.88">' + ((c.type === "monster" || c.type === "fusion") ? ("Lv" + c.lv + " " + c.cardClass) : c.cardClass) + "</span></div><div>" + statLine + "</div>";
+      div.innerHTML = "<div><strong>" + c.name + '</strong><br><span style="opacity:.88">' + ((c.type === "monster" || c.type === "fusion") ? ("Lv" + c.lv + " " + c.cardClass + " • " + rangeLabel(c)) : c.cardClass) + "</span></div><div>" + statLine + "</div>";
       div.onclick = () => { inspectCard(c.id); renderDB(); }; pool.appendChild(div);
     });
     const list = $("db-list"); list.innerHTML = ""; const counts = {};
@@ -1128,12 +1141,17 @@
   // ---------------- DUEL ENGINE ----------------
   function shuffleDeck(ids) {
     const a = ids.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    return a.map(id => Object.assign({}, byId(id), {
-      uid: Math.random().toString(36).slice(2, 9),
-      faceDown: false, pos: "atk", attacked: false, summonedTurn: 0, switchedTurn: 0,
-      equippedUid: null, tempAtk: 0, veilhexLocked: false, veilhexTurnsLeft: 0,
-      borrowedFrom: null, originalOwnerSide: null
-    }));
+    return a.map(id => {
+      const base = byId(id) || {};
+      const rangeMode = normalizeRangeMode(base.rangeMode || (base.flying ? "flyer" : base.ranged ? "ranged" : "melee"));
+      return Object.assign({}, base, {
+        uid: Math.random().toString(36).slice(2, 9),
+        rangeMode, flying: rangeMode === "flyer", ranged: rangeMode === "ranged",
+        faceDown: false, pos: "atk", attacked: false, summonedTurn: 0, switchedTurn: 0,
+        equippedUid: null, tempAtk: 0, veilhexLocked: false, veilhexTurnsLeft: 0,
+        borrowedFrom: null, originalOwnerSide: null
+      });
+    });
   }
 
   function initDuel(firstIsHost, hName, gName, hDeckIdx, gDeckIdx, preHCards, preGCards) {
@@ -1155,7 +1173,6 @@
 
   function sendToGY(side, card) { if (card) ensureGY(side).push(Object.assign({}, card)); }
 
-  // Veilhex Familiar: destroyed by battle -> reveal 1 Spell from Deck, Set it (locked for 3 opp turns)
   function triggerVeilhexBattleDestroy(ownerSide) {
     const p = G[ownerSide];
     const stSlot = p.st.findIndex(x => !x);
@@ -1165,40 +1182,28 @@
 
     const lockSpell = (spellIdx) => {
       const sp = p.deck.splice(spellIdx, 1)[0];
-      sp.faceDown = true;
-      sp.veilhexLocked = true;
-      sp.veilhexTurnsLeft = 3;
+      sp.faceDown = true; sp.veilhexLocked = true; sp.veilhexTurnsLeft = 3;
       p.st[stSlot] = sp;
       addLog("Veilhex Familiar revealed and Set " + sp.name + " (locked for 3 opp turns)!", p.name, ownerSide);
-      triggerAnim("lay", sp.uid);
-      showFXCallout("Veilhex Familiar: Set " + sp.name + " (3 Turns)");
+      triggerAnim("lay", sp.uid); showFXCallout("Veilhex Familiar: Set " + sp.name + " (3 Turns)");
     };
 
     if (ownerSide === "p1") {
       const wrap = document.createElement("div"); wrap.className = "gy-list";
-      spells.forEach(s => wrap.appendChild(makePickRow(s.c.name, s.c, null, "Set Locked", "ok", () => {
-        closeModal();
-        lockSpell(s.i);
-        sync(); renderDuel();
-      }, true)));
+      spells.forEach(s => wrap.appendChild(makePickRow(s.c.name, s.c, null, "Set Locked", "ok", () => { closeModal(); lockSpell(s.i); sync(); renderDuel(); }, true)));
       modal("Veilhex Familiar — Choose a Spell", "Set 1 Spell from your Deck (locked until it survives 3 opponent turns):", wrap, false);
     } else {
       lockSpell(spells[0].i);
     }
   }
 
-  // Called when an opponent's turn ends to tick Veilhex counters & return Mindshackle targets
   function processEndPhaseEffects(endingSide) {
     const oppSide = endingSide === "p1" ? "p2" : "p1";
-
-    // 1. Tick down Veilhex-locked Spells on the opponent's field (surviving `endingSide`'s turn)
     G[oppSide].st.forEach((s, idx) => {
       if (s && s.veilhexLocked && s.veilhexTurnsLeft > 0) {
         s.veilhexTurnsLeft--;
         if (s.veilhexTurnsLeft <= 0) {
-          G[oppSide].st[idx] = null;
-          s.veilhexLocked = false;
-          s.faceDown = false;
+          G[oppSide].st[idx] = null; s.veilhexLocked = false; s.faceDown = false;
           G[oppSide].hand.push(s);
           addLog(s.name + " survived 3 opponent turns and moved to hand!", G[oppSide].name, oppSide);
           showFXCallout("Veilhex Ready: " + s.name + " → Hand!");
@@ -1207,22 +1212,13 @@
         }
       }
     });
-
-    // 2. Return Mindshackle Pact borrowed Fables to their original owner
     G[endingSide].mon.forEach((m, idx) => {
       if (m && m.borrowedFrom) {
-        const retSide = m.borrowedFrom;
-        m.borrowedFrom = null;
+        const retSide = m.borrowedFrom; m.borrowedFrom = null;
         const openSlot = G[retSide].mon.findIndex(x => !x);
         G[endingSide].mon[idx] = null;
-        if (openSlot !== -1) {
-          m.attacked = false;
-          G[retSide].mon[openSlot] = m;
-          addLog(m.name + " returned to " + G[retSide].name + " (Mindshackle Pact ended).", G[endingSide].name, endingSide);
-        } else {
-          sendToGY(retSide, m);
-          addLog(m.name + " sent to GY (owner's board full).", G[endingSide].name, endingSide);
-        }
+        if (openSlot !== -1) { m.attacked = false; G[retSide].mon[openSlot] = m; addLog(m.name + " returned to " + G[retSide].name + " (Mindshackle Pact ended).", G[endingSide].name, endingSide); }
+        else { sendToGY(retSide, m); addLog(m.name + " sent to GY (owner's board full).", G[endingSide].name, endingSide); }
       }
     });
   }
@@ -1250,7 +1246,7 @@
     G.p1.hand.splice(handIdx, 1); selHand = null;
     card.faceDown = !!faceDown; card.pos = faceDown ? "def" : "atk"; card.attacked = false; card.summonedTurn = G.turn; card.switchedTurn = G.turn; card.tempAtk = 0;
     G.p1.mon[slot] = card; G.summonUsed = true;
-    addLog(faceDown ? "set a Fable in FACE DOWN DEF." : ("summoned " + card.name + " in ATK (" + card.atk + " ATK)."), G.p1.name, "p1");
+    addLog(faceDown ? "set a Fable in FACE DOWN DEF." : ("summoned " + card.name + " (" + rangeLabel(card) + ") in ATK (" + card.atk + " ATK)."), G.p1.name, "p1");
     triggerAnim("lay", card.uid); sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel();
   }
 
@@ -1267,23 +1263,17 @@
         closeModal();
         if (fromHand) { G.p1.hand.splice(idx, 1); selHand = null; } else { G.p1.st[idx] = null; selFieldST = null; }
         sendToGY("p1", card);
-        G.p1.lp = Math.max(0, G.p1.lp - 600);
-        G.p2.lp += 300;
-        G.p2.mon[i] = null;
-        m.borrowedFrom = "p2";
-        m.attacked = false;
-        G.p1.mon[openSlot] = m;
+        G.p1.lp = Math.max(0, G.p1.lp - 600); G.p2.lp += 300;
+        G.p2.mon[i] = null; m.borrowedFrom = "p2"; m.attacked = false; G.p1.mon[openSlot] = m;
         addLog("activated Mindshackle Pact (-600 LP, Opp +300 LP) and took control of " + m.name + " until End Phase!", G.p1.name, "p1");
         triggerAnim("fx", m.uid); showClashBeam("fx"); showFXCallout("Mindshackle Pact: Control Stolen!");
         sync(null, [{ kind: "fx", uid: m.uid }]); renderDuel();
       }, !m.faceDown)));
       modal("Mindshackle Pact", "Pay 600 LP (Opp gains 300 LP). Pick 1 opponent Fable:", wrap, true);
-      return;
     }
   }
 
   function openTributePicker(card, handIdx, faceDown, req) {
-    // Borrowed Fables (Mindshackle Pact) cannot be Tributed!
     const live = G.p1.mon.map((m, i) => (m && !m.borrowedFrom) ? i : -1).filter(i => i !== -1);
     if (live.length < req) return modal("Need Tributes", "Need " + req + " tribute(s) (borrowed Fables cannot be Tributed).");
     const picked = new Set(), wrap = document.createElement("div"); wrap.className = "gy-list";
@@ -1298,7 +1288,7 @@
     const atkC = G.p1.mon[atkIdx]; if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked) return;
     if (defIdx !== -1) {
       const defC = G.p2.mon[defIdx];
-      if (!canAttackTarget(atkC, defC)) return modal("Cannot Attack Flyer", "Non-Flying Fables cannot attack Flying Fables unless they are Ranged.");
+      if (!canAttackTarget(atkC, defC)) return modal("Cannot Attack Flyer", "Melee Fables cannot attack Flyers. Use a Flyer or Ranged Fable.");
     }
     const atkVal = getLiveStats("p1", atkC).atk; atkC.attacked = true; selAtk = null;
     const anims = [{ kind: "atk", uid: atkC.uid }]; triggerAnim("atk", atkC.uid); showClashBeam("atk");
@@ -1309,10 +1299,7 @@
 
   function checkMatchOver(animList) {
     if (!G || G.over) return false;
-    if (G.p1.lp <= 0 || G.p2.lp <= 0) {
-      G.over = true; const iWon = G.p2.lp <= 0 && G.p1.lp > 0;
-      modal(iWon ? "Victory!" : "Defeat", "Match ended.", null, true, returnToMainMenu); return true;
-    }
+    if (G.p1.lp <= 0 || G.p2.lp <= 0) { G.over = true; const iWon = G.p2.lp <= 0 && G.p1.lp > 0; modal(iWon ? "Victory!" : "Defeat", "Match ended.", null, true, returnToMainMenu); return true; }
     return false;
   }
 
@@ -1331,10 +1318,9 @@
     const cpu = G.p2, freeMon = cpu.mon.findIndex(x => !x);
     if (!G.summonUsed && freeMon !== -1) {
       const mIdx = cpu.hand.findIndex(c => c.type === "monster" && tribReq(c) <= 0);
-      if (mIdx !== -1) { const c = cpu.hand.splice(mIdx, 1)[0]; c.faceDown = false; c.pos = "atk"; c.attacked = false; cpu.mon[freeMon] = c; G.summonUsed = true; addLog("summoned " + c.name + " in ATK.", cpu.name, "p2"); }
+      if (mIdx !== -1) { const c = cpu.hand.splice(mIdx, 1)[0]; c.faceDown = false; c.pos = "atk"; c.attacked = false; cpu.mon[freeMon] = c; G.summonUsed = true; addLog("summoned " + c.name + " (" + rangeLabel(c) + ") in ATK.", cpu.name, "p2"); }
     }
-    renderDuel();
-    aiTimer = setTimeout(endAITurn, 900);
+    renderDuel(); aiTimer = setTimeout(endAITurn, 900);
   }
   function endAITurn() {
     if (!isSolo || !G || G.over) return;
@@ -1365,7 +1351,9 @@
     const drawRow = (id, side, isMon) => {
       const el = $(id); el.innerHTML = "";
       G[side][isMon ? "mon" : "st"].forEach((c, i) => {
-        const z = document.createElement("div"), hi = mine && G.phase === "Battle" && side === "p2" && isMon && selAtk !== null;
+        const z = document.createElement("div");
+        const atkCandidate = (mine && G.phase === "Battle" && side === "p1" && selAtk !== null) ? G.p1.mon[selAtk] : null;
+        const hi = mine && G.phase === "Battle" && side === "p2" && isMon && selAtk !== null && canAttackTarget(atkCandidate, c);
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         z.className = "zone" + (c && isMon && (c.faceDown || c.pos === "def") ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
         const stateCls = c ? (c.faceDown ? " is-facedown" : " is-faceup") : "";
@@ -1376,7 +1364,7 @@
         else if (c.faceDown && side === "p1") z.innerHTML = '<div class="c-tile c-own-facedown' + stateCls + posCls + '"><div><span class="pos-tag">FACE DOWN DEF</span></div><div>' + c.name + "</div></div>";
         else if (c.type === "monster" || c.type === "fusion") {
           const st = getLiveStats(side, c);
-          z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + stateCls + posCls + '"><div><span class="pos-tag">' + formatPosLabel(c) + (c.borrowedFrom ? " • CTRL" : "") + '</span> <strong>' + c.name + "</strong></div><div>" + st.atk + "/" + st.def + (c.flying ? " 🕊️" : "") + (c.ranged ? " 🏹" : "") + "</div></div>";
+          z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + stateCls + posCls + '"><div><span class="pos-tag">' + formatPosLabel(c) + (c.borrowedFrom ? " • CTRL" : "") + '</span> <strong>' + c.name + "</strong></div><div>" + st.atk + "/" + st.def + " " + rangeIcon(c) + " " + rangeLabel(c) + "</div></div>";
         } else z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + '"><div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div></div>";
         z.onclick = () => {
           if (locked) return;
@@ -1394,7 +1382,7 @@
     G.p1.hand.forEach((c, i) => {
       const div = document.createElement("div");
       div.className = "c-tile c-" + c.type + (c.type === "monster" && c.isEffect ? " has-effect" : "") + (selHand === i ? " selected" : "");
-      div.innerHTML = "<div><strong>" + c.name + "</strong><br>" + (c.type === "monster" ? ("Lv" + c.lv + " " + c.cardClass) : (c.subtype || c.type).toUpperCase()) + '</div><div><span class="stat-chip">' + (c.type === "monster" ? (c.atk + "/" + c.def) : "SPELL") + "</span></div>";
+      div.innerHTML = "<div><strong>" + c.name + "</strong><br>" + (c.type === "monster" ? ("Lv" + c.lv + " " + c.cardClass + " • " + rangeLabel(c)) : (c.subtype || c.type).toUpperCase()) + '</div><div><span class="stat-chip">' + (c.type === "monster" ? (c.atk + "/" + c.def) : "SPELL") + "</span></div>";
       div.onclick = () => { selField = selFieldST = null; selHand = selHand === i ? null : i; renderDuel(); };
       hr.appendChild(div);
     });
