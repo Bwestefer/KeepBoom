@@ -415,7 +415,7 @@
         </div>
       </div>
       <div id="gtab-strat" class="guide-body" style="display:none;">
-        <div class="guide-card"><h3>Control &amp; Draw</h3><p>Use <strong>Lanternshade Seer</strong> (Ranged) to cycle your deck on summon and again on battle destruction, <strong>Veilhex Familiar</strong> (Ranged) to tutor any Spell while locking down battles, and swing games with <strong>Mindshackle Pact</strong>.</p></div>
+        <div class="guide-card"><h3>Control &amp; Draw</h3><p>Use <strong>Lanternshade Seer</strong> (Ranged) to cycle your deck on summon and again on battle destruction, <strong>Veilhex Familiar</strong> (Ranged) to tutor any Spell while locking down battles, stall with <strong>Arcanery Wall</strong>, recycle Arcane Fables with <strong>Dawnflask Alchemist</strong>, weaken threats with <strong>Malicevial Alchemist</strong>, and swing games with <strong>Mindshackle Pact</strong>.</p></div>
       </div>
     </div>
   </section>
@@ -655,7 +655,7 @@
     eff, val, desc, targetClass: opts.targetClass || "all", limit: opts.limit || 3
   });
 
-  // New Card Pool
+  // Card Pool
   const CARDS = [
     M(
       "m_lanternshade",
@@ -679,6 +679,39 @@
       "Limited (1). If destroyed by battle: reveal 1 Spell from your Deck, Set it to your field (cannot be activated), and if it survives 3 of your opponent's turns, add it to your hand.",
       { isEffect: true, limit: 1, rangeMode: "ranged" }
     ),
+    M(
+      "m_astral_hatchling",
+      "Astral Hatchling",
+      "FIRE",
+      "Dragon",
+      2,
+      600,
+      400,
+      "Semi-Limited (2). When this card is destroyed on the battlefield and sent to the GY: you can pay 1000 LP; add 1 \"Astral Wyrm\" from your Deck to your hand.",
+      { isEffect: true, limit: 2, rangeMode: "flyer" }
+    ),
+    M(
+      "m_dawnflask",
+      "Dawnflask Alchemist",
+      "LIGHT",
+      "Arcane",
+      4,
+      1600,
+      1300,
+      "Once per turn: reveal 1 Spell in your hand; gain 500 LP and add 1 Arcane Fable (1700 ATK or less, non-Bind) from your GY to your hand. If used as Bind material: banish 1 face-up card your opponent controls.",
+      { isEffect: true, limit: 3, rangeMode: "ranged" }
+    ),
+    M(
+      "m_malicevial",
+      "Malicevial Alchemist",
+      "DARK",
+      "Arcane",
+      4,
+      1600,
+      1200,
+      "Once per turn, during your Main Phase: you can send 1 Spell from your hand or field to the GY to target 1 face-up Fable your opponent controls; it loses 600 ATK until the end of this turn. If used as Bind material: add 1 Bind card from your GY to your hand.",
+      { isEffect: true, limit: 3, rangeMode: "ranged" }
+    ),
     S(
       "s_mindshackle",
       "Mindshackle Pact",
@@ -687,6 +720,15 @@
       0,
       "Limited (1). Pay 600 LP and your opponent gains 300 LP, then target 1 Fable your opponent controls; take control of it until the End Phase. It can attack, but cannot be Tributed or used as material for a Special Summon.",
       { limit: 1 }
+    ),
+    S(
+      "s_arcanery_wall",
+      "Arcanery Wall",
+      "Continuous",
+      "arcanery_wall",
+      0,
+      "When activated: change all face-down Fables your opponent controls to face-up Attack Position. Remains on the battlefield for 3 of your opponent's turns. While face-up, Fables your opponent controls cannot declare an attack.",
+      { limit: 3 }
     )
   ];
 
@@ -707,8 +749,26 @@
     return true;
   }
 
+  function hasActiveArcaneryWall(side) {
+    if (!G || !G[side]) return false;
+    return G[side].st.some(s => s && !s.faceDown && s.id === "s_arcanery_wall" && s.wallTurnsLeft > 0);
+  }
+
   const STARTERS = [
-    { name: "Test Pool (Lanternshade + Veilhex + Mindshackle)", starter: true, extra: [], cards: ["m_lanternshade", "m_veilhex", "s_mindshackle"] }
+    {
+      name: "Test Pool (All 7 Cards)",
+      starter: true,
+      extra: [],
+      cards: [
+        "m_lanternshade",
+        "m_veilhex",
+        "m_astral_hatchling",
+        "m_dawnflask",
+        "m_malicevial",
+        "s_mindshackle",
+        "s_arcanery_wall"
+      ]
+    }
   ];
 
   let customDecks = null;
@@ -747,10 +807,11 @@
   }
 
   $("btn-start-solo").onclick = () => {
+    const decks = allDecks();
     const rawMyIdx = Number($("solo-my-deck").value);
     const myIdx = Number.isFinite(rawMyIdx) ? rawMyIdx : 0;
     const cpuVal = $("solo-cpu-deck").value;
-    const cpuIdx = cpuVal === "random" ? 0 : (Number.isFinite(Number(cpuVal)) ? Number(cpuVal) : 0);
+    const cpuIdx = cpuVal === "random" ? Math.floor(Math.random() * decks.length) : (Number.isFinite(Number(cpuVal)) ? Number(cpuVal) : 0);
     pickedDeck = myIdx;
     soloSetup = { myIdx, cpuIdx, myName: $("p-name").value.trim() || "You", cpuName: "CPU (" + soloDiff.charAt(0).toUpperCase() + soloDiff.slice(1) + ")" };
     isSoloCoin = true; myCoin = null;
@@ -829,7 +890,7 @@
     const mods = []; if (!m || !G || !G[side] || m.faceDown) return mods;
     mods.push({ from: "Combat Role", text: rangeLabel(m) });
     if (m.borrowedFrom) mods.push({ from: "Mindshackle Pact", text: "Returns to owner at End Phase (Cannot Tribute/Material)" });
-    if (m.tempAtk) mods.push({ from: "Effect", text: "+" + m.tempAtk + " ATK (this turn)" });
+    if (m.tempAtk) mods.push({ from: "Effect", text: (m.tempAtk > 0 ? "+" : "") + m.tempAtk + " ATK (this turn)" });
     return mods;
   }
   function getLiveStats(side, m) {
@@ -860,6 +921,7 @@
     } else modsEl.style.display = "none";
     body += "\n\n" + (c.desc || "");
     if (c.veilhexTurnsLeft > 0) body += "\n\n⏳ Veilhex lock: " + c.veilhexTurnsLeft + " opponent turn(s) remaining.";
+    if (c.wallTurnsLeft > 0) body += "\n\n🛡️ Arcanery Wall: " + c.wallTurnsLeft + " opponent turn(s) remaining.";
     $("vm-title").textContent = c.name || "Card"; $("vm-body").textContent = body; $("view-modal").classList.add("open");
   }
   $("vm-ok").onclick = () => $("view-modal").classList.remove("open");
@@ -959,7 +1021,7 @@
     const maxCopies = c.limit || 3;
     $("v-name").textContent = c.name;
     $("v-type").textContent = c.type === "monster" ? (c.attr + " • FABLE") : (c.subtype ? (c.subtype.toUpperCase() + " " + c.type.toUpperCase()) : c.type.toUpperCase());
-    $("v-meta").textContent = (c.type === "monster" || c.type === "fusion") ? ("Level " + c.lv + " • [ " + c.cardClass + " / " + rangeLabel(c) + " ]") : ("Type: " + c.cardClass + " • Limit (" + maxCopies + ")");
+    $("v-meta").textContent = (c.type === "monster" || c.type === "fusion") ? ("Level " + c.lv + " • [ " + c.cardClass + " / " + rangeLabel(c) + " ] • Limit (" + maxCopies + ")") : ("Type: " + c.cardClass + " • Limit (" + maxCopies + ")");
     $("v-stats").textContent = (c.type === "monster" || c.type === "fusion") ? ("ATK " + c.atk + "  /  DEF " + c.def) : "";
     $("v-mods").style.display = "none"; $("v-desc").textContent = c.desc;
     $("v-add").disabled = !!d.starter || copies >= maxCopies || d.cards.length >= 60;
@@ -993,6 +1055,15 @@
       if (q && !c.name.toLowerCase().includes(q) && !c.cardClass.toLowerCase().includes(q)) return false;
       return true;
     });
+    if (dbSort === "atk-desc") filtered.sort((a, b) => (b.atk || 0) - (a.atk || 0));
+    else if (dbSort === "atk-asc") filtered.sort((a, b) => (a.atk || 0) - (b.atk || 0));
+    else if (dbSort === "def-desc") filtered.sort((a, b) => (b.def || 0) - (a.def || 0));
+    else if (dbSort === "def-asc") filtered.sort((a, b) => (a.def || 0) - (b.def || 0));
+    else if (dbSort === "lv-desc") filtered.sort((a, b) => (b.lv || 0) - (a.lv || 0));
+    else if (dbSort === "lv-asc") filtered.sort((a, b) => (a.lv || 0) - (b.lv || 0));
+    else if (dbSort === "name-asc") filtered.sort((a, b) => a.name.localeCompare(b.name));
+    else if (dbSort === "class-asc") filtered.sort((a, b) => a.cardClass.localeCompare(b.cardClass));
+
     $("pool-count").textContent = filtered.length;
     const pool = $("db-pool"); pool.innerHTML = "";
     filtered.forEach(c => {
@@ -1004,7 +1075,7 @@
     });
     const list = $("db-list"); list.innerHTML = ""; const counts = {};
     d.cards.forEach(id => counts[id] = (counts[id] || 0) + 1);
-    Object.entries(counts).forEach(([id, n]) => { const c = byId(id); if (!c) return; const row = document.createElement("div"); row.className = "deck-row"; row.innerHTML = "<span>" + n + "× " + c.name + "</span><span class=\"muted\">Lv" + c.lv + "</span>"; row.onclick = () => inspectCard(id); list.appendChild(row); });
+    Object.entries(counts).forEach(([id, n]) => { const c = byId(id); if (!c) return; const row = document.createElement("div"); row.className = "deck-row"; row.innerHTML = "<span>" + n + "× " + c.name + "</span><span class=\"muted\">" + (c.lv ? ("Lv" + c.lv) : (c.subtype || c.type).toUpperCase()) + "</span>"; row.onclick = () => inspectCard(id); list.appendChild(row); });
     const exList = $("db-extra-list"); exList.innerHTML = "";
     if (!ex.length) exList.innerHTML = '<div class="muted">No Fusions in Extra Deck (max 2).</div>';
     inspectCard(viewId);
@@ -1106,7 +1177,12 @@
         if (m.type === "deck_confirm") { oppDeckOk = true; oppDeckIdx = m.deckIdx || 0; renderPicker(); if (myDeckOk && oppDeckOk) goToRPS(); }
         else if (m.type === "rps_throw") { oppRps = m.throw; checkRpsResult(); }
         else if (m.type === "start_match") initDuel(m.firstIsHost, m.hostName, m.guestName, m.hostDeckIdx, m.guestDeckIdx, m.hCards, m.gCards);
-        else if (m.type === "state" && m.G) { G = m.G; show("s-duel"); renderDuel(); }
+        else if (m.type === "state" && m.G) {
+          G = m.G;
+          show("s-duel");
+          renderDuel();
+          if (m.banner) showPhaseBanner(m.banner.title, m.banner.sub);
+        }
       }
     });
   };
@@ -1160,6 +1236,7 @@
         rangeMode, flying: rangeMode === "flyer", ranged: rangeMode === "ranged",
         faceDown: false, pos: "atk", attacked: false, summonedTurn: 0, switchedTurn: 0,
         equippedUid: null, tempAtk: 0, veilhexLocked: false, veilhexTurnsLeft: 0,
+        wallTurnsLeft: 0, dawnflaskUsedTurn: 0, malicevialUsedTurn: 0,
         borrowedFrom: null, originalOwnerSide: null
       });
     });
@@ -1227,8 +1304,36 @@
     }
   }
 
+  function triggerAstralHatchlingDestroy(ownerSide) {
+    const p = G[ownerSide];
+    if (p.lp < 1000) { addLog("Astral Hatchling triggered, but not enough LP (need 1000).", p.name, ownerSide); return; }
+    const wyrmIdx = p.deck.findIndex(c => c && (c.id === "m_astral_wyrm" || c.name === "Astral Wyrm"));
+    if (wyrmIdx === -1) { addLog("Astral Hatchling triggered, but no Astral Wyrm in Deck.", p.name, ownerSide); return; }
+
+    const grabWyrm = () => {
+      const wyrm = p.deck.splice(wyrmIdx, 1)[0];
+      p.lp = Math.max(0, p.lp - 1000);
+      p.hand.push(wyrm);
+      if (ownerSide === "p1") triggerAnim("draw", wyrm.uid);
+      addLog("Astral Hatchling (-1000 LP): added " + wyrm.name + " from Deck to hand!", p.name, ownerSide);
+      showFXCallout("Astral Hatchling: +" + wyrm.name + "!");
+    };
+
+    if (ownerSide === "p1") {
+      const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
+      const yes = document.createElement("button"); yes.type = "button"; yes.className = "ok"; yes.textContent = "Pay 1000 LP & Add";
+      yes.onclick = () => { closeModal(); grabWyrm(); sync(); renderDuel(); };
+      const no = document.createElement("button"); no.type = "button"; no.textContent = "Skip"; no.onclick = () => closeModal();
+      wrap.append(yes, no);
+      modal("Astral Hatchling", "Pay 1000 LP to add 1 \"Astral Wyrm\" from your Deck to your hand?", wrap, false);
+    } else {
+      grabWyrm();
+    }
+  }
+
   function processEndPhaseEffects(endingSide) {
     const oppSide = endingSide === "p1" ? "p2" : "p1";
+    // Veilhex locked Spells on opp side
     G[oppSide].st.forEach((s, idx) => {
       if (s && s.veilhexLocked && s.veilhexTurnsLeft > 0) {
         s.veilhexTurnsLeft--;
@@ -1241,7 +1346,20 @@
           addLog("Veilhex lock on set Spell: " + s.veilhexTurnsLeft + " opp turn(s) left.", G[oppSide].name, oppSide);
         }
       }
+      // Arcanery Wall on opp side
+      if (s && !s.faceDown && s.id === "s_arcanery_wall" && s.wallTurnsLeft > 0) {
+        s.wallTurnsLeft--;
+        if (s.wallTurnsLeft <= 0) {
+          G[oppSide].st[idx] = null;
+          sendToGY(oppSide, s);
+          addLog("Arcanery Wall expired and was sent to the GY.", G[oppSide].name, oppSide);
+          showFXCallout("Arcanery Wall Expired");
+        } else {
+          addLog("Arcanery Wall: " + s.wallTurnsLeft + " opp turn(s) left.", G[oppSide].name, oppSide);
+        }
+      }
     });
+    // Mindshackle Pact return
     G[endingSide].mon.forEach((m, idx) => {
       if (m && m.borrowedFrom) {
         const retSide = m.borrowedFrom; m.borrowedFrom = null;
@@ -1270,6 +1388,7 @@
       if (!d.card) return;
       if (d.card.id === "m_veilhex") triggerVeilhexBattleDestroy(d.side);
       if (d.card.id === "m_lanternshade") drawCards(d.side, 1, "Lanternshade Seer");
+      if (d.card.id === "m_astral_hatchling") triggerAstralHatchlingDestroy(d.side);
     });
   }
 
@@ -1283,7 +1402,6 @@
     addLog(faceDown ? "set a Fable in FACE DOWN DEF." : ("summoned " + card.name + " (" + rangeLabel(card) + ") in ATK (" + card.atk + " ATK)."), G.p1.name, "p1");
     triggerAnim("lay", card.uid); sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel();
 
-    // Lanternshade Seer: When summoned, you can draw 1 card.
     if (!faceDown && card.id === "m_lanternshade" && G.p1.deck.length > 0) {
       const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
       const yesBtn = document.createElement("button"); yesBtn.type = "button"; yesBtn.className = "ok"; yesBtn.textContent = "Draw 1 Card";
@@ -1295,8 +1413,77 @@
     }
   }
 
+  function activateDawnflaskEffect(monIdx) {
+    const m = G.p1.mon[monIdx]; if (!m || m.faceDown || m.id !== "m_dawnflask") return;
+    if (m.dawnflaskUsedTurn === G.turn) return modal("Already Used", "Dawnflask Alchemist's effect can only be used once per turn.");
+    const hasSpellInHand = G.p1.hand.some(c => c && c.type === "spell");
+    if (!hasSpellInHand) return modal("No Spell in Hand", "You need to reveal 1 Spell in your hand to activate Dawnflask Alchemist.");
+    const gyTargets = ensureGY("p1").map((c, i) => (c && c.type === "monster" && c.cardClass && c.cardClass.includes("Arcane") && c.atk <= 1700) ? { c, i } : null).filter(Boolean);
+    if (!gyTargets.length) return modal("No Valid GY Target", "No Arcane Fable (1700 ATK or less) in your GY.");
+    const wrap = document.createElement("div"); wrap.className = "gy-list";
+    gyTargets.forEach(({ c, i }) => wrap.appendChild(makePickRow(c.name + " (" + c.atk + "/" + c.def + ")", c, null, "Add to Hand", "ok", () => {
+      closeModal();
+      m.dawnflaskUsedTurn = G.turn;
+      G.p1.lp += 500;
+      const picked = G.p1.gy.splice(i, 1)[0];
+      G.p1.hand.push(picked);
+      triggerAnim("fx", m.uid); showFXCallout("Dawnflask: +500 LP & +" + picked.name);
+      addLog("activated Dawnflask Alchemist (+500 LP, returned " + picked.name + " from GY to hand).", G.p1.name, "p1");
+      sync(); renderDuel();
+    }, true)));
+    modal("Dawnflask Alchemist", "Reveal 1 Spell from hand, gain 500 LP, and pick 1 Arcane Fable (≤1700 ATK) from GY:", wrap, true);
+  }
+
+  function activateMalicevialEffect(monIdx) {
+    const m = G.p1.mon[monIdx]; if (!m || m.faceDown || m.id !== "m_malicevial") return;
+    if (m.malicevialUsedTurn === G.turn) return modal("Already Used", "Malicevial Alchemist's effect can only be used once per turn.");
+    const handSpells = G.p1.hand.map((c, i) => (c && c.type === "spell") ? { from: "hand", c, i } : null).filter(Boolean);
+    const fieldSpells = G.p1.st.map((c, i) => (c && c.type === "spell") ? { from: "field", c, i } : null).filter(Boolean);
+    const allSpells = handSpells.concat(fieldSpells);
+    if (!allSpells.length) return modal("No Spell to Send", "Send 1 Spell from your hand or field to the GY.");
+    const oppTargets = G.p2.mon.map((om, i) => (om && !om.faceDown) ? { m: om, i } : null).filter(Boolean);
+    if (!oppTargets.length) return modal("No Valid Target", "Opponent controls no face-up Fables.");
+
+    const pickTarget = (cost) => {
+      const tw = document.createElement("div"); tw.className = "gy-list";
+      oppTargets.forEach(({ m: om, i }) => tw.appendChild(makePickRow(om.name + " (" + getLiveStats("p2", om).atk + " ATK)", om, "p2", "-600 ATK", "primary", () => {
+        closeModal();
+        if (cost.from === "hand") G.p1.hand.splice(cost.i, 1);
+        else G.p1.st[cost.i] = null;
+        sendToGY("p1", cost.c);
+        om.tempAtk = (om.tempAtk || 0) - 600;
+        m.malicevialUsedTurn = G.turn;
+        triggerAnim("fx", om.uid); showFXCallout("Malicevial: -600 ATK!");
+        addLog("activated Malicevial Alchemist (sent " + cost.c.name + " to GY): " + om.name + " lost 600 ATK this turn!", G.p1.name, "p1");
+        sync(); renderDuel();
+      }, true)));
+      modal("Malicevial Alchemist — Choose Target", "Select 1 face-up opponent Fable to lose 600 ATK:", tw, true);
+    };
+
+    const cw = document.createElement("div"); cw.className = "gy-list";
+    allSpells.forEach(s => cw.appendChild(makePickRow(s.c.name + " (" + s.from.toUpperCase() + ")", s.c, null, "Send to GY", "primary", () => { closeModal(); pickTarget(s); }, true)));
+    modal("Malicevial Alchemist — Cost", "Send 1 Spell from your hand or field to the GY:", cw, true);
+  }
+
   function activateSpellCard(card, fromHand, idx) {
     if (card.veilhexLocked) return modal("Locked by Veilhex Familiar", "This Spell cannot be activated yet (" + card.veilhexTurnsLeft + " opponent turn(s) remaining).");
+
+    if (card.eff === "arcanery_wall") {
+      const stSlot = fromHand ? G.p1.st.findIndex(x => !x) : idx;
+      if (stSlot === -1) return modal("Board Full", "All 5 S/T Zones are full.");
+      if (fromHand) { G.p1.hand.splice(idx, 1); selHand = null; }
+      card.faceDown = false; card.wallTurnsLeft = 3;
+      G.p1.st[stSlot] = card;
+      let flipped = 0;
+      G.p2.mon.forEach(m => {
+        if (m && m.faceDown) { m.faceDown = false; m.pos = "atk"; triggerAnim("flip", m.uid); flipped++; }
+      });
+      addLog("activated Arcanery Wall (flipped " + flipped + " opp Fable(s) face-up ATK; blocks attacks for 3 opp turns).", G.p1.name, "p1");
+      triggerAnim("lay", card.uid); showClashBeam("fx"); showFXCallout("Arcanery Wall Active (3 Turns)");
+      sync(); renderDuel();
+      return;
+    }
+
     if (card.eff === "mindshackle") {
       if (G.p1.lp <= 600) return modal("Not Enough LP", "You need more than 600 LP to pay for Mindshackle Pact.");
       const openSlot = G.p1.mon.findIndex(x => !x);
@@ -1330,6 +1517,7 @@
 
   function declareAttack(atkIdx, defIdx) {
     if (waitingForTrap || pendingFlipPause || bannerLock || matchClosed) return;
+    if (hasActiveArcaneryWall("p2")) return modal("Blocked by Arcanery Wall", "Your Fables cannot declare an attack while your opponent's Arcanery Wall is face-up.");
     const atkC = G.p1.mon[atkIdx]; if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked) return;
     if (defIdx !== -1) {
       const defC = G.p2.mon[defIdx];
@@ -1404,7 +1592,7 @@
       G[side][isMon ? "mon" : "st"].forEach((c, i) => {
         const z = document.createElement("div");
         const atkCandidate = (mine && G.phase === "Battle" && side === "p1" && selAtk !== null) ? G.p1.mon[selAtk] : null;
-        const hi = mine && G.phase === "Battle" && side === "p2" && isMon && selAtk !== null && canAttackTarget(atkCandidate, c);
+        const hi = mine && G.phase === "Battle" && side === "p2" && isMon && selAtk !== null && canAttackTarget(atkCandidate, c) && !hasActiveArcaneryWall("p2");
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         z.className = "zone" + (c && isMon && (c.faceDown || c.pos === "def") ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
         const stateCls = c ? (c.faceDown ? " is-facedown" : " is-faceup") : "";
@@ -1416,7 +1604,10 @@
         else if (c.type === "monster" || c.type === "fusion") {
           const st = getLiveStats(side, c);
           z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + stateCls + posCls + '"><div><span class="pos-tag">' + formatPosLabel(c) + (c.borrowedFrom ? " • CTRL" : "") + '</span> <strong>' + c.name + "</strong></div><div>" + st.atk + "/" + st.def + " " + rangeIcon(c) + " " + rangeLabel(c) + "</div></div>";
-        } else z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + '"><div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div></div>";
+        } else {
+          const wallTag = (c.id === "s_arcanery_wall" && c.wallTurnsLeft > 0) ? (" • " + c.wallTurnsLeft + "T") : "";
+          z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + '"><div><span class="pos-tag">FACE UP S/T' + wallTag + '</span> <strong>' + c.name + "</strong></div></div>";
+        }
         z.onclick = () => {
           if (locked) return;
           if (mine && G.phase === "Battle" && isMon) { if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) { selAtk = i; renderDuel(); return; } if (side === "p2" && selAtk !== null) { declareAttack(selAtk, c ? i : -1); return; } }
@@ -1439,7 +1630,20 @@
     });
 
     const acts = $("my-actions"); acts.innerHTML = "";
-    if (selFieldST !== null && G.p1.st[selFieldST]) {
+    if (selField !== null && G.p1.mon[selField]) {
+      const m = G.p1.mon[selField], idx = selField;
+      const bv = document.createElement("button"); bv.textContent = "View"; bv.onclick = () => viewCardPopup(m, "p1"); acts.append(bv);
+      if (mine && G.phase !== "Battle" && !locked && !m.faceDown) {
+        if (m.id === "m_dawnflask") {
+          const bf = document.createElement("button"); bf.className = "ok"; bf.textContent = "Use Dawnflask Effect";
+          bf.disabled = m.dawnflaskUsedTurn === G.turn; bf.onclick = () => activateDawnflaskEffect(idx); acts.append(bf);
+        }
+        if (m.id === "m_malicevial") {
+          const bm = document.createElement("button"); bm.className = "primary"; bm.textContent = "Use Malicevial Effect";
+          bm.disabled = m.malicevialUsedTurn === G.turn; bm.onclick = () => activateMalicevialEffect(idx); acts.append(bm);
+        }
+      }
+    } else if (selFieldST !== null && G.p1.st[selFieldST]) {
       const c = G.p1.st[selFieldST], idx = selFieldST;
       if (c.veilhexLocked) { const info = document.createElement("span"); info.className = "muted"; info.textContent = "Locked by Veilhex Familiar (" + c.veilhexTurnsLeft + " opp turn(s) left)."; acts.append(info); }
       else if (!c.faceDown) { const bv = document.createElement("button"); bv.textContent = "View"; bv.onclick = () => viewCardPopup(c, null); acts.append(bv); }
@@ -1458,7 +1662,7 @@
         acts.append(b1, b2);
       }
     }
-    if (mine && G.phase === "Battle" && selAtk !== null && !G.p2.mon.some(Boolean) && !locked) { const bd = document.createElement("button"); bd.className = "primary"; bd.textContent = "Direct Attack!"; bd.onclick = () => declareAttack(selAtk, -1); acts.append(bd); }
+    if (mine && G.phase === "Battle" && selAtk !== null && !G.p2.mon.some(Boolean) && !locked && !hasActiveArcaneryWall("p2")) { const bd = document.createElement("button"); bd.className = "primary"; bd.textContent = "Direct Attack!"; bd.onclick = () => declareAttack(selAtk, -1); acts.append(bd); }
   }
 
   $("btn-battle").onclick = () => { if (G && G.active === "p1" && G.turn > 1) { G.phase = "Battle"; addLog("entered Battle Phase.", G.p1.name, "p1"); renderDuel(); } };
