@@ -386,7 +386,6 @@
       <div class="tab-bar">
         <button type="button" class="tab-btn active-tab" data-gtab="tut">Quick Tutorial</button>
         <button type="button" class="tab-btn" data-gtab="strat">Strategies &amp; Builds</button>
-        <button type="button" class="tab-btn" data-gtab="tips">Deck-Building Tips</button>
       </div>
 
       <div id="gtab-tut" class="guide-body">
@@ -417,21 +416,6 @@
         <div class="guide-card"><h3>Class &amp; Type Synergy</h3><p>Centers on one or two classes or corner badges so Continuous buffs, Equip pieces, and support payoffs stack across multiple Fables.</p></div>
         <div class="guide-card"><h3>Stall / Wall</h3><p>Leans on high-DEF Fables, LP recovery, and Graveyard revival to outlast aggressive boards.</p></div>
         <div class="guide-card"><h3>Chaos / Flip</h3><p>Runs heavy FLIP Fables, hand-reset/draw engines, and high-variance effects to swing momentum unexpectedly.</p></div>
-      </div>
-
-      <div id="gtab-tips" class="guide-body" style="display:none;">
-        <div class="guide-card">
-          <h3>Fable Types (Top-Right Corner Badges)</h3>
-          <p><strong>LIGHT</strong> (radiant, holy, solar, celestial) • <strong>DARK</strong> (void, shadow, cursed, undead) • <strong>FIRE</strong> (magma, lava, forge, infernal) • <strong>WATER</strong> (tide, mist, frost, deep-sea) • <strong>WIND</strong> (sky, gale, storm, winged) • <strong>EARTH</strong> (stone, fortress, iron, wildlands)</p>
-        </div>
-        <div class="guide-card">
-          <h3>Fable Classes (Description Box Brackets)</h3>
-          <p>Shown as <strong>[ Class ]</strong> or <strong>[ Class / Subtype ]</strong> at the top of the card text box: <strong>Warrior</strong>, <strong>Arcane</strong>, <strong>Dragon</strong>, <strong>Beast</strong>, <strong>Undead</strong>, <strong>Machine</strong>, or <strong>Dual-Class</strong> (e.g., <em>[ Arcane / Warrior ]</em>).</p>
-        </div>
-        <div class="guide-card">
-          <h3>Frame &amp; Badge Clarity</h3>
-          <p>Summoning and effect tags like Fusion or Effect are shown through card styling—such as a <strong>midnight blue frame</strong> for Fusions—and the effect text, rather than crowding the corner badge.</p>
-        </div>
       </div>
     </div>
   </section>
@@ -634,7 +618,7 @@
   document.querySelectorAll("[data-gtab]").forEach(btn => btn.onclick = () => {
     document.querySelectorAll("[data-gtab]").forEach(b => b.classList.remove("active-tab"));
     btn.classList.add("active-tab");
-    ["tut", "strat", "tips"].forEach(k => $("gtab-" + k).style.display = btn.dataset.gtab === k ? "block" : "none");
+    ["tut", "strat"].forEach(k => $("gtab-" + k).style.display = btn.dataset.gtab === k ? "block" : "none");
   });
 
   const M = (id, name, cardClass, lv, atk, def, desc, isEffect = true) => ({ id, name, type: "monster", cardClass, lv, atk, def, desc, isEffect });
@@ -1311,7 +1295,9 @@
   function mirror(state) { return { turn: state.turn, active: state.active === "p1" ? "p2" : "p1", phase: state.phase, summonUsed: state.summonUsed, over: state.over, lastLog: state.lastLog, log: state.log || [], p1: state.p2, p2: state.p1 }; }
   function sync(extraBanner, animList) {
     saveLastState();
-    if (!isSolo && !matchClosed) send({ type: "state", G: mirror(G), banner: extraBanner || null, anims: animList || [] });
+    if (!isSolo && !matchClosed && mqttClient && mqttClient.connected && matchTopic) {
+      mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg: { type: "state", matchId: activeMatchId, G: mirror(G), banner: extraBanner || null, anims: animList || [] } }), { qos: 1 });
+    }
   }
 
   function renderLobbyPlayers() {
@@ -1358,11 +1344,11 @@
     if (!G || G.over) return false;
     if (G.p1.lp <= 0 || G.p2.lp <= 0) {
       G.over = true;
-      matchClosed = true;
-      markMatchClosed(activeMatchId);
       const iWon = G.p2.lp <= 0 && G.p1.lp > 0;
       const draw = G.p1.lp <= 0 && G.p2.lp <= 0;
       if (!isSolo) sync(null, animList || []);
+      matchClosed = true;
+      markMatchClosed(activeMatchId);
       renderDuel();
       modal(
         draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"),
@@ -1425,7 +1411,13 @@
         markMatchClosed(activeMatchId);
         const iWon = G.p2.lp <= 0 && G.p1.lp > 0;
         const draw = G.p1.lp <= 0 && G.p2.lp <= 0;
-        modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), "Match ended. Tap OK to return to Main Menu.", null, true, returnToMainMenu);
+        modal(
+          draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"),
+          draw ? "Both players hit 0 LP. Tap OK to return to Main Menu." : (iWon ? "You reduced your opponent to 0 LP! Tap OK to return to Main Menu." : "Your LP hit 0. Tap OK to return to Main Menu."),
+          null,
+          true,
+          returnToMainMenu
+        );
       } else if (!matchClosed) {
         saveLastState();
       }
