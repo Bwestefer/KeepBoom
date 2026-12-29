@@ -374,7 +374,7 @@
         <div class="guide-card"><h3>Combat Roles</h3><p><strong>Flyers</strong> and <strong>Ranged</strong> can attack any Fable; <strong>Melee</strong> cannot attack face-up Flyers.</p></div>
       </div>
       <div id="gtab-strat" class="guide-body" style="display:none;">
-        <div class="guide-card"><h3>New Pool Highlights</h3><p>Cycle with <strong>Lanternshade Seer</strong> &amp; <strong>Bribe</strong>, lock fields with <strong>Arcanery Wall</strong> &amp; <strong>Veilhex Familiar</strong>, recover Spells with <strong>Sunlit Tomekeeper</strong> &amp; <strong>Dawnlit Herald</strong>, and swing with <strong>Mindshackle Pact</strong> &amp; <strong>Honest Trade</strong>.</p></div>
+        <div class="guide-card"><h3>New Pool Highlights</h3><p>Cycle with <strong>Lanternshade Seer</strong> &amp; <strong>Bribe</strong>, lock fields with <strong>Arcanery Wall</strong> &amp; <strong>Veilhex Familiar</strong>, recover Spells with <strong>Sunlit Tomekeeper</strong> &amp; <strong>Dawnlit Herald</strong>, wipe boards with <strong>Chronosage Seer</strong>, recur Undead with <strong>Sir Clatterbones</strong>, and swing with <strong>Mindshackle Pact</strong> &amp; <strong>Honest Trade</strong>.</p></div>
       </div>
     </div>
   </section>
@@ -454,6 +454,7 @@
             <option value="all">Class: All</option>
             <option value="Warrior">Warrior</option><option value="Arcane">Arcane</option><option value="Undead">Undead</option>
             <option value="Dragon">Dragon</option><option value="Winged Beast">Winged Beast</option><option value="Beast">Beast</option>
+            <option value="Fiend">Fiend</option>
           </select>
           <select id="db-sort" style="flex:1;padding:6px 8px;font-size:0.82rem;">
             <option value="default">Sort: Default</option><option value="atk-desc">ATK (High → Low)</option><option value="atk-asc">ATK (Low → High)</option>
@@ -604,6 +605,10 @@
     id, name, type: "spell", subtype, cardClass: subtype + " Spell", lv: 0, atk: 0, def: 0,
     eff, val, desc, targetClass: opts.targetClass || "all", limit: opts.limit || 3
   });
+  const T = (id, name, subtype, eff, val, desc, opts = {}) => ({
+    id, name, type: "trap", subtype, cardClass: subtype + " Trap", lv: 0, atk: 0, def: 0,
+    eff, val, desc, targetClass: opts.targetClass || "all", limit: opts.limit || 3
+  });
 
   const CARDS = [
     // Core / Existing
@@ -630,13 +635,26 @@
     M("m_aetherbrew_sovereign", "Aetherbrew Sovereign", "DARK", "Arcane", 9, 3200, 2600, "Must first be Bind Summoned using Malicevial Alchemist + Dawnflask Alchemist. On Bind Summon: destroy up to 2 opponent cards (+800 LP each). Quick Effect (1/turn): banish 1 GY Spell; negate 1 activation, +400 ATK this turn.", { rangeMode: "ranged" }),
     M("m_dusk_mage", "Dusk Mage", "DARK", "Arcane", 7, 2800, 2100, "Cannot be Normal Summoned/Set. Must first be Special Summoned (from hand or GY) by banishing 1 LIGHT and 1 DARK Fable from GY. Once per turn, instead of attacking: banish 1 opponent Fable; also banish 1 Spell from your GY.", { rangeMode: "ranged" }),
 
+    // Batch 3 Confirmed
+    M("m_zephyrfiend_revenant", "Zephyrfiend Revenant", "WIND", "Fiend", 6, 2100, 1200, "Semi-Limited (2). This card's name is also treated as a Wind Tribute staple while in the GY or on the field.", { limit: 2, rangeMode: "melee" }),
+    M("m_chronosage_seer", "Chronosage Seer", "LIGHT", "Arcane", 2, 500, 400, "Semi-Limited (2). Once per turn during your turn: toss a coin and call it. If right, destroy all opponent Fables and your opponent rolls a 6-sided die, losing 500 LP per pip. If wrong, you roll and lose 500 LP per pip instead.", { limit: 2, rangeMode: "ranged" }),
+    M("m_sir_clatterbones", "Sir Clatterbones", "DARK", "Undead", 4, 1500, 1100, "When this card is sent to the graveyard: you can Special Summon 1 Level 3 or lower Undead monster from your graveyard.", { rangeMode: "melee" }),
+    M("m_galebound_griffin", "Galebound Griffin", "WIND", "Beast", 4, 1700, 1000, "A swift wind-born griffin whose balanced might anchors aerial formations.", { isEffect: false, rangeMode: "flyer" }),
+    M("m_tempestmaw_griffin", "Tempestmaw Griffin", "WIND", "Beast", 8, 2900, 1000, "Limited (1). Cannot be Normal Summoned/Set. Must first be Special Summoned (from your hand) by banishing 3 WIND Fables from your GY.", { limit: 1, rangeMode: "flyer" }),
+    M("m_burrowfang_weaver", "Burrowfang Weaver", "EARTH", "Beast", 2, 700, 1100, "FLIP: If this card is flipped face-up by an opponent's attack: destroy the attacking monster.", { isFlip: true, rangeMode: "flyer" }),
+    M("m_loamguard_cub", "Loamguard Cub", "EARTH", "Beast", 1, 300, 400, "When your opponent's Fable declares an attack: you can discard this card from your hand to the GY; negate that attack.", { rangeMode: "melee" }),
+    M("m_starlit_familiar", "Starlit Familiar", "LIGHT", "Arcane", 1, 300, 200, "If this card is Normal or Flip Summoned: add 1 Bind card or 1 Arcane Fable with 1700 ATK from your Deck to your hand.", { rangeMode: "ranged" }),
+
     // Spells
     S("s_mindshackle", "Mindshackle Pact", "Normal", "mindshackle", 0, "Limited (1). Pay 600 LP (opp +300 LP); take control of 1 opp Fable until End Phase.", { limit: 1 }),
     S("s_arcanery_wall", "Arcanery Wall", "Continuous", "arcanery_wall", 0, "Flip all opp face-down Fables to face-up ATK. Blocks opp attacks for 3 opp turns."),
     S("s_oathbreakers_purge", "Oathbreaker's Purge", "Normal", "oathbreaker_purge", 0, "Limited (1). Destroy 1 face-down Fable; if Flip, banish it & matching copies from both Decks.", { limit: 1 }),
     S("s_bribe", "Bribe", "Normal", "bribe", 0, "Pay 300 LP; draw 3 cards, then discard 1 card."),
     S("s_honest_trade", "Honest Trade", "Normal", "honest_trade", 0, "Swap control of 1 face-up Fable you control and 1 face-up Fable your opponent controls. During the End Phase, destroy both regardless of effects."),
-    S("s_bind", "Bind", "Normal", "bind", 0, "During your Main Phase, if you have materials for a Bind card in your hand, field, or both, and choose to Bind, you must use this card unless another card's effect allows otherwise.")
+    S("s_bind", "Bind", "Normal", "bind", 0, "During your Main Phase, if you have materials for a Bind card in your hand, field, or both, and choose to Bind, you must use this card unless another card's effect allows otherwise."),
+
+    // Traps
+    T("t_coffin_switch", "Coffin Switch", "Normal", "coffin_switch", 0, "Limited (1). Activate when your monster is targeted for an attack, if you have at least 3 open zones. Target 2 cards in your GY, shuffle them with the attacked monster, and Set all 3 face-down. Your opponent picks 1: if they pick the attacked monster, proceed normally; otherwise, negate the attack and return the cards.", { limit: 1 })
   ];
 
   const byId = id => CARDS.find(c => c.id === id);
@@ -830,7 +848,7 @@
     filtered.forEach(c => {
       const div = document.createElement("div");
       div.className = `c-tile c-${c.type}${c.isEffect ? " has-effect" : ""}${viewId === c.id ? " selected" : ""}`;
-      div.innerHTML = `<div><strong>${c.name}</strong><br>${c.type === "monster" ? `${c.attr} • ${rangeLabel(c)}` : c.subtype}</div><div><span class="stat-chip">${c.type === "monster" ? `${c.atk}/${c.def}` : "SPELL"}</span></div>`;
+      div.innerHTML = `<div><strong>${c.name}</strong><br>${c.type === "monster" ? `${c.attr} • ${rangeLabel(c)}` : c.subtype}</div><div><span class="stat-chip">${c.type === "monster" ? `${c.atk}/${c.def}` : c.type.toUpperCase()}</span></div>`;
       div.onclick = () => { inspectCard(c.id); renderDB(); }; pool.appendChild(div);
     });
     const counts = {}; d.cards.forEach(id => counts[id] = (counts[id] || 0) + 1);
@@ -952,7 +970,7 @@
     return a.map(id => {
       const base = byId(id) || {};
       const rangeMode = normalizeRangeMode(base.rangeMode);
-      return Object.assign({}, base, { uid: Math.random().toString(36).slice(2, 9), rangeMode, faceDown: false, pos: "atk", attacked: false, tempAtk: 0, veilhexLocked: false, veilhexTurnsLeft: 0, wallTurnsLeft: 0, borrowedFrom: null, honestSwap: false });
+      return Object.assign({}, base, { uid: Math.random().toString(36).slice(2, 9), rangeMode, faceDown: false, pos: "atk", attacked: false, tempAtk: 0, effUsed: false, veilhexLocked: false, veilhexTurnsLeft: 0, wallTurnsLeft: 0, borrowedFrom: null, honestSwap: false });
     });
   }
   function initDuel(firstIsHost, hName, gName, hDeckIdx, gDeckIdx, preHCards, preGCards) {
@@ -971,7 +989,7 @@
     showPhaseBanner("TURN 1", myTurnFirst ? "YOUR TURN • MAIN PHASE 1" : (oppName.toUpperCase() + "'S TURN"), () => { if (isSolo && G && !G.over && G.active === "p2") scheduleAITurn(); });
   }
 
-  function triggerFlipEffect(side, card) {
+  function triggerFlipEffect(side, card, attackerSide, attackerSlot) {
     if (!card) return;
     if (card.id === "m_sunlit_tomekeeper") {
       const spells = ensureGY(side).map((c, i) => c?.type === "spell" ? { c, i } : null).filter(Boolean);
@@ -983,6 +1001,15 @@
       const opp = side === "p1" ? "p2" : "p1";
       const idx = G[opp].st.findIndex(s => s && !s.faceDown);
       if (idx !== -1) { const b = G[opp].st.splice(idx, 1, null)[0]; G[opp].hand.push(b); addLog("Galawing Harrier bounced " + b.name + ".", G[side].name, side); }
+    } else if (card.id === "m_burrowfang_weaver" && attackerSide && attackerSlot !== undefined) {
+      if (G[attackerSide].mon[attackerSlot]) {
+        const name = G[attackerSide].mon[attackerSlot].name;
+        destroyMonster(attackerSide, attackerSlot, false, false);
+        addLog("Burrowfang Weaver FLIP: destroyed attacking " + name + "!", G[side].name, side);
+      }
+    } else if (card.id === "m_starlit_familiar") {
+      const ti = G[side].deck.findIndex(x => x.id === "s_bind" || (x.type === "monster" && x.cardClass.includes("Arcane") && x.atk === 1700));
+      if (ti !== -1) { const found = G[side].deck.splice(ti, 1)[0]; G[side].hand.push(found); addLog("Starlit Familiar added " + found.name + " to hand.", G[side].name, side); }
     }
   }
 
@@ -999,6 +1026,14 @@
       addLog("Steamforge Wyrm paid 2000 LP to top-deck (skip 2 Draw Phases).", G[side].name, side); return;
     }
     sendToGY(side, c);
+    if (c.id === "m_sir_clatterbones") {
+      const ui = ensureGY(side).findIndex(x => x.type === "monster" && x.cardClass.includes("Undead") && x.lv <= 3);
+      const os = G[side].mon.findIndex(x => !x);
+      if (ui !== -1 && os !== -1) {
+        const rev = G[side].gy.splice(ui, 1)[0]; rev.faceDown = false; rev.pos = "atk"; G[side].mon[os] = rev;
+        addLog("Sir Clatterbones revived " + rev.name + " from GY!", G[side].name, side);
+      }
+    }
     if (viaBattle && c.id === "m_lanternshade" && G[side].deck.length) G[side].hand.push(G[side].deck.pop());
     if (viaBattle && c.id === "m_dawnlit_herald" && c.pos === "atk") {
       const si = ensureGY(side).findIndex(x => x.type === "spell" && x.id !== "s_bribe");
@@ -1008,6 +1043,32 @@
       const wi = G[side].deck.findIndex(x => x.id === "m_astral_wyrm");
       if (wi !== -1) { G[side].lp -= 1000; G[side].hand.push(G[side].deck.splice(wi, 1)[0]); addLog("Astral Hatchling tutored Astral Wyrm!", G[side].name, side); }
     }
+  }
+
+  function activateChronosage(card) {
+    if (!card || card.effUsed) return;
+    const w = document.createElement("div"); w.className = "row"; w.style.justifyContent = "center";
+    ["heads", "tails"].forEach(call => {
+      const b = document.createElement("button"); b.className = "ok"; b.textContent = call.toUpperCase();
+      b.onclick = () => {
+        closeModal();
+        card.effUsed = true;
+        const flip = Math.random() < 0.5 ? "heads" : "tails";
+        const die = Math.floor(Math.random() * 6) + 1;
+        const burn = die * 500;
+        if (call === flip) {
+          G.p2.mon.forEach((m, i) => { if (m) destroyMonster("p2", i, false, false); });
+          G.p2.lp = Math.max(0, G.p2.lp - burn);
+          addLog(`Chronosage Seer called ${call.toUpperCase()} — HIT! Destroyed opp Fables & rolled ${die} (-${burn} LP).`, G.p1.name, "p1");
+        } else {
+          G.p1.lp = Math.max(0, G.p1.lp - burn);
+          addLog(`Chronosage Seer called ${call.toUpperCase()} — MISS (${flip.toUpperCase()})! Rolled ${die} (-${burn} LP to you).`, G.p1.name, "p1");
+        }
+        sync(); renderDuel();
+      };
+      w.appendChild(b);
+    });
+    modal("Chronosage Seer", "Call Heads or Tails:", w, false);
   }
 
   function activateSpellCard(card, fromHand, idx) {
@@ -1054,7 +1115,6 @@
       addLog("stole " + m.name + " with Mindshackle Pact!", G.p1.name, "p1");
       sync(); renderDuel(); return;
     }
-    // Generic fallback so utility Spells like Bind resolve cleanly
     if (stSlot === -1) return modal("Board Full", "All 5 S/T Zones are full.");
     consumeSpell(); card.faceDown = false; G.p1.st[stSlot] = card;
     addLog("activated " + card.name + ".", G.p1.name, "p1");
@@ -1064,9 +1124,10 @@
   function summonMonster(card, handIdx, faceDown) {
     const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return;
     G.p1.hand.splice(handIdx, 1); selHand = null;
-    card.faceDown = !!faceDown; card.pos = faceDown ? "def" : "atk"; card.attacked = false; card.tempAtk = 0;
+    card.faceDown = !!faceDown; card.pos = faceDown ? "def" : "atk"; card.attacked = false; card.tempAtk = 0; card.effUsed = false;
     G.p1.mon[slot] = card; G.summonUsed = true;
     if (!faceDown && card.id === "m_lanternshade" && G.p1.deck.length) G.p1.hand.push(G.p1.deck.pop());
+    if (!faceDown && card.id === "m_starlit_familiar") triggerFlipEffect("p1", card);
     addLog(faceDown ? "set a Fable." : "summoned " + card.name + ".", G.p1.name, "p1");
     triggerAnim("lay", card.uid); sync(); renderDuel();
   }
@@ -1078,7 +1139,7 @@
     atkC.attacked = true; selAtk = null; showClashBeam("atk");
     if (defIdx === -1) { G.p2.lp = Math.max(0, G.p2.lp - getLiveStats("p1", atkC).atk); addLog(atkC.name + " attacked directly!", G.p1.name, "p1"); }
     else {
-      const defC = G.p2.mon[defIdx]; if (defC.faceDown) { defC.faceDown = false; triggerFlipEffect("p2", defC); }
+      const defC = G.p2.mon[defIdx]; if (defC.faceDown) { defC.faceDown = false; triggerFlipEffect("p2", defC, "p1", atkIdx); if (!G.p1.mon[atkIdx]) { sync(); renderDuel(); return; } }
       const aAtk = getLiveStats("p1", atkC).atk, dVal = defC.pos === "def" ? defC.def : getLiveStats("p2", defC).atk;
       if (defC.pos === "def") {
         if (aAtk > dVal) destroyMonster("p2", defIdx, true, false);
@@ -1095,7 +1156,7 @@
     G.p2.st.forEach((s, i) => { if (s?.veilhexTurnsLeft > 0) { s.veilhexTurnsLeft--; if (!s.veilhexTurnsLeft) { G.p2.hand.push(s); G.p2.st[i] = null; } } if (s?.wallTurnsLeft > 0) { s.wallTurnsLeft--; if (!s.wallTurnsLeft) { sendToGY("p2", s); G.p2.st[i] = null; } } });
     G.p1.mon.forEach((m, i) => { if (m?.borrowedFrom) { const r = m.borrowedFrom; m.borrowedFrom = null; G.p1.mon[i] = null; const os = G[r].mon.findIndex(x => !x); if (os !== -1) G[r].mon[os] = m; else sendToGY(r, m); } });
     G.turn++; G.active = "p2"; G.phase = "Main 1"; G.summonUsed = false;
-    G.p2.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; } });
+    G.p2.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; m.effUsed = false; } });
     if (G.p2.skipDrawTurns > 0) G.p2.skipDrawTurns--; else if (G.p2.deck.length) G.p2.hand.push(G.p2.deck.pop());
     sync({ title: "TURN " + G.turn, sub: "YOUR TURN" }); renderDuel();
     showPhaseBanner("TURN " + G.turn, G.p2.name.toUpperCase() + " • MAIN PHASE 1", () => { if (isSolo && G && !G.over) scheduleAITurn(); });
@@ -1109,7 +1170,7 @@
       renderDuel();
       aiTimer = setTimeout(() => {
         G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false;
-        G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; } });
+        G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; m.effUsed = false; } });
         if (G.p1.skipDrawTurns > 0) G.p1.skipDrawTurns--; else if (G.p1.deck.length) G.p1.hand.push(G.p1.deck.pop());
         renderDuel(); showPhaseBanner("TURN " + G.turn, "YOUR TURN");
       }, 900);
@@ -1139,7 +1200,7 @@
         else if (c.faceDown && side === "p2") z.innerHTML = `<div class="c-tile c-back"><span class="pos-tag">SET</span></div>`;
         else if (c.faceDown && side === "p1") z.innerHTML = `<div class="c-tile c-own-facedown"><div>${c.name}</div></div>`;
         else if (isMon) z.innerHTML = `<div class="c-tile c-monster has-effect pos-${c.pos}"><div><strong>${c.name}</strong></div><div>${getLiveStats(side, c).atk}/${c.def} ${rangeIcon(c)}</div></div>`;
-        else z.innerHTML = `<div class="c-tile c-spell"><div><strong>${c.name}</strong>${c.wallTurnsLeft ? ` (${c.wallTurnsLeft}T)` : ""}</div></div>`;
+        else z.innerHTML = `<div class="c-tile c-${c.type}"><div><strong>${c.name}</strong>${c.wallTurnsLeft ? ` (${c.wallTurnsLeft}T)` : ""}</div></div>`;
         z.onclick = () => {
           if (mine && G.phase === "Battle" && isMon) {
             if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) { selAtk = i; return renderDuel(); }
@@ -1158,7 +1219,7 @@
     G.p1.hand.forEach((c, i) => {
       const d = document.createElement("div");
       d.className = `c-tile c-${c.type}${c.isEffect ? " has-effect" : ""}${selHand === i ? " selected" : ""}`;
-      d.innerHTML = `<div><strong>${c.name}</strong><br>${c.type === "monster" ? `Lv${c.lv} • ${rangeLabel(c)}` : c.subtype}</div><div><span class="stat-chip">${c.type === "monster" ? `${c.atk}/${c.def}` : "SPELL"}</span></div>`;
+      d.innerHTML = `<div><strong>${c.name}</strong><br>${c.type === "monster" ? `Lv${c.lv} • ${rangeLabel(c)}` : c.subtype}</div><div><span class="stat-chip">${c.type === "monster" ? `${c.atk}/${c.def}` : c.type.toUpperCase()}</span></div>`;
       d.onclick = () => { selField = selFieldST = null; selHand = selHand === i ? null : i; renderDuel(); };
       hr.appendChild(d);
     });
@@ -1167,14 +1228,17 @@
     if (selField !== null && G.p1.mon[selField]) {
       const m = G.p1.mon[selField];
       const bv = document.createElement("button"); bv.textContent = "View"; bv.onclick = () => viewCardPopup(m); acts.append(bv);
-      if (mine && G.phase !== "Battle" && m.faceDown && m.isFlip) {
+      if (mine && G.phase !== "Battle" && !m.faceDown && m.id === "m_chronosage_seer" && !m.effUsed) {
+        const be = document.createElement("button"); be.className = "ok"; be.textContent = "Coin / Die Effect"; be.onclick = () => activateChronosage(m); acts.append(be);
+      }
+      if (mine && G.phase !== "Battle" && m.faceDown && (m.isFlip || m.id === "m_starlit_familiar")) {
         const bf = document.createElement("button"); bf.className = "ok"; bf.textContent = "Flip Summon";
         bf.onclick = () => { m.faceDown = false; m.pos = "atk"; triggerFlipEffect("p1", m); sync(); renderDuel(); }; acts.append(bf);
       }
     } else if (selFieldST !== null && G.p1.st[selFieldST]) {
       const c = G.p1.st[selFieldST], idx = selFieldST;
       const bv = document.createElement("button"); bv.textContent = "View"; bv.onclick = () => viewCardPopup(c); acts.append(bv);
-      if (mine && G.phase !== "Battle" && c.faceDown && !c.veilhexLocked) {
+      if (mine && G.phase !== "Battle" && c.faceDown && !c.veilhexLocked && c.type === "spell") {
         const ba = document.createElement("button"); ba.className = "ok"; ba.textContent = "Activate Spell"; ba.onclick = () => activateSpellCard(c, false, idx); acts.append(ba);
       }
     } else if (selHand !== null && G.p1.hand[selHand]) {
@@ -1184,10 +1248,13 @@
         const b1 = document.createElement("button"); b1.className = "primary"; b1.textContent = "Summon ATK"; b1.disabled = !canAct || G.summonUsed; b1.onclick = () => summonMonster(c, i, false);
         const b2 = document.createElement("button"); b2.textContent = "Set DEF"; b2.disabled = !canAct || G.summonUsed; b2.onclick = () => summonMonster(c, i, true);
         acts.append(b1, b2);
-      } else {
+      } else if (c.type === "spell") {
         const b1 = document.createElement("button"); b1.className = "ok"; b1.textContent = "Activate"; b1.disabled = !canAct; b1.onclick = () => activateSpellCard(c, true, i);
         const b2 = document.createElement("button"); b2.textContent = "Set"; b2.disabled = !canAct; b2.onclick = () => { const s = G.p1.st.findIndex(x => !x); if (s === -1) return; G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c; sync(); renderDuel(); };
         acts.append(b1, b2);
+      } else {
+        const b2 = document.createElement("button"); b2.textContent = "Set Trap"; b2.disabled = !canAct; b2.onclick = () => { const s = G.p1.st.findIndex(x => !x); if (s === -1) return; G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c; sync(); renderDuel(); };
+        acts.append(b2);
       }
     }
     if (mine && G.phase === "Battle" && selAtk !== null && !G.p2.mon.some(Boolean) && !hasActiveArcaneryWall("p2")) {
