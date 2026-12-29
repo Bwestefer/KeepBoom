@@ -533,27 +533,9 @@
         </div>
         <div class="row" style="margin-bottom:8px;">
           <select id="db-class-filter" style="flex:1;padding:6px 8px;font-size:0.82rem;">
-            <option value="all">Type: All</option>
-            <option value="Arcane">Arcane</option>
-            <option value="Warrior">Warrior</option>
-            <option value="Dragon">Dragon</option>
-            <option value="Beast">Beast</option>
-            <option value="Winged Beast">Winged Beast</option>
-            <option value="Fiend">Fiend</option>
-            <option value="Undead">Undead</option>
-            <option value="Machine">Machine</option>
-            <option value="Insect">Insect</option>
-            <option value="Beast-Warrior">Beast-Warrior</option>
-            <option value="Aqua">Aqua</option>
-            <option value="Fish">Fish</option>
-            <option value="Sea Serpent">Sea Serpent</option>
-            <option value="Pyro">Pyro</option>
-            <option value="Thunder">Thunder</option>
-            <option value="Rock">Rock</option>
-            <option value="Plant">Plant</option>
-            <option value="Dinosaur">Dinosaur</option>
-            <option value="Reptile">Reptile</option>
-            <option value="Fairy">Fairy</option>
+            <option value="all">Class: All</option>
+            <option value="Warrior">Warrior</option><option value="Arcane">Arcane</option><option value="Undead">Undead</option>
+            <option value="Dragon">Dragon</option><option value="Beast">Beast</option><option value="Military">Military</option><option value="Construct">Construct</option>
           </select>
           <select id="db-sort" style="flex:1;padding:6px 8px;font-size:0.82rem;">
             <option value="default">Sort: Default</option><option value="atk-desc">ATK (High → Low)</option><option value="atk-asc">ATK (Low → High)</option>
@@ -958,108 +940,6 @@
     T("t56","Decoy Bomb","Normal","destroy_atk",0,"Destroy target.","other",0)
   ];
 
-  const REMOVED_IDS = new Set(["m1", "m2", "m4", "m5", "m134", "m137", "m138", "m139", "m140"]);
-  for (let i = CARDS.length - 1; i >= 0; i--) {
-    if (REMOVED_IDS.has(CARDS[i].id)) CARDS.splice(i, 1);
-  }
-  const EXPORTED_33 = [
-    { id: "m_lanternshade", name: "Lanternshade Seer", type: "monster", attrs: ["DARK"], attr: "DARK", cardClass: "Arcane", lv: 4, atk: 1800, def: 1000, rangeMode: "ranged", isFlip: false, isEffect: true, limit: 3, desc: "When summoned, draw 1. When destroyed by battle & sent to GY, draw 1." },
-    { id: "m_veilhex", name: "Veilhex Familiar", type: "monster", attrs: ["DARK"], attr: "DARK", cardClass: "Arcane", lv: 2, atk: 400, def: 300, rangeMode: "ranged", isFlip: false, isEffect: true, limit: 1, desc: "Limited (1). If destroyed by battle: reveal 1 Spell from Deck, Set it locked for 3 opp turns." },
-    { id: "m_astral_hatchling_fire", name: "Astral Hatchling (Fire)", type: "monster", attrs: ["FIRE"], attr: "FIRE", cardClass: "Dragon", lv: 2, atk: 600, def: 400, rangeMode: "flyer", isFlip: false, isEffect: true, limit: 2, desc: "Semi-Limited (2). Destroyed on field & sent to GY: pay 1000 LP; add 1 Astral Wyrm from Deck to hand." },
-    { id: "m_astral_hatchling_water", name: "Astral Hatchling (Water)", type: "monster", attrs: ["WATER"], attr: "WATER", cardClass: "Dragon", lv: 2, atk: 600, def: 400, rangeMode: "flyer", isFlip: false, isEffect: true, limit: 2, desc: "Semi-Limited (2). Destroyed on field & sent to GY: pay 1000 LP; add 1 Astral Wyrm from Deck to hand." },
-    { id: "m_dawnflask", name: "Dawnflask Alchemist", type: "monster", attrs: ["LIGHT"], attr: "LIGHT", cardClass: "Arcane", lv: 4, atk: 1600, def: 1300, rangeMode: "ranged", isFlip: false, isEffect: true, limit: 3, desc: "Once per turn: reveal 1 Spell in hand; gain 500 LP and add 1 Arcane Fable (<=1700 ATK) from GY." },
-    { id: "m_malicevial", name: "Malicevial Alchemist", type: "monster", attrs: ["DARK"], attr: "DARK", cardClass: "Arcane", lv: 4, atk: 1600, def: 1200, rangeMode: "ranged", isFlip: false, isEffect: true, limit: 3, desc: "Once per turn: send 1 Spell from hand/field to GY; target 1 face-up Fable to lose 600 ATK this turn." },
-    { id: "m_sunlit_tomekeeper", name: "Sunlit Tomekeeper", type: "monster", attrs: ["LIGHT"], attr: "LIGHT", cardClass: "Arcane", lv: 2, atk: 600, def: 1200, rangeMode: "ranged", isFlip: true, isEffect: true, limit: 3, desc: "FLIP: Target 1 Spell in your GY; add it to your hand." },
-    { id: "m_bucket_head_knight", name: "Bucket Head Knight", type: "monster", attrs: ["EARTH"], attr: "EARTH", cardClass: "Warrior / Earth", lv: 4, atk: 1700, def: 1400, rangeMode: "melee", isFlip: false, isEffect: false, limit: 3, desc: "A fearless knight wearing a dented bucket." },
-    { id: "m_galawing_harrier", name: "Galawing Harrier", type: "monster", attrs: ["WIND"], attr: "WIND", cardClass: "Winged Beast", lv: 4, atk: 300, def: 1800, rangeMode: "flyer", isFlip: true, isEffect: true, limit: 1, desc: "Limited (1). Flip Summon: return 1 face-up opp Spell/Trap to hand." },
-    { id: "m_steamforge_wyrm", name: "Steamforge Wyrm", type: "monster", attrs: ["WATER", "FIRE"], attr: "WATER/FIRE", cardClass: "Dragon", lv: 7, atk: 2600, def: 2100, rangeMode: "melee", isFlip: false, isEffect: true, limit: 3, desc: "Special Summon by banishing 1 WATER & 1 FIRE Fable from GY. Destroyed: pay 2000 LP to top-deck & skip 2 Draw Phases." },
-    { id: "m_silver_winged_sovereign", name: "Silver-Winged Sovereign", type: "monster", attrs: ["LIGHT"], attr: "LIGHT", cardClass: "Dragon", lv: 8, atk: 3000, def: 2400, rangeMode: "flyer", isFlip: false, isEffect: false, limit: 3, desc: "An ancient silver-winged sovereign flying high in the sky." },
-    { id: "m_reefcoil_drake", name: "Reefcoil Drake", type: "monster", attrs: ["WATER"], attr: "WATER", cardClass: "Dragon", lv: 4, atk: 0, def: 2600, rangeMode: "melee", isFlip: false, isEffect: true, limit: 3, desc: "If attacked in DEF, flip to ATK after damage calc." },
-    { id: "m_astral_wyrm", name: "Astral Wyrm", type: "monster", attrs: ["FIRE"], attr: "FIRE", cardClass: "Dragon", lv: 8, atk: 3000, def: 2400, rangeMode: "melee", isFlip: false, isEffect: false, limit: 3, desc: "Pure force incarnate-no tricks, no mercy." },
-    { id: "m_tidecrest_drake", name: "Tidecrest Drake", type: "monster", attrs: ["WATER"], attr: "WATER", cardClass: "Dragon", lv: 4, atk: 1700, def: 1700, rangeMode: "flyer", isFlip: false, isEffect: false, limit: 3, desc: "A sleek dragon carved from deep currents." },
-    { id: "m_dawnlit_herald", name: "Dawnlit Herald", type: "monster", attrs: ["LIGHT"], attr: "LIGHT", cardClass: "Arcane", lv: 4, atk: 1300, def: 1200, rangeMode: "ranged", isFlip: false, isEffect: true, limit: 3, desc: "If destroyed in ATK: add 1 Spell from GY (except Bribe)." },
-    { id: "m_duskveil_adept", name: "Duskveil Adept", type: "monster", attrs: ["DARK"], attr: "DARK", cardClass: "Arcane", lv: 4, atk: 1900, def: 1300, rangeMode: "ranged", isFlip: false, isEffect: false, limit: 3, desc: "An elite disciple of the dusk veil." },
-    { id: "m_aetherbrew_sovereign", name: "Aetherbrew Sovereign", type: "monster", attrs: ["DARK"], attr: "DARK", cardClass: "Arcane", lv: 9, atk: 3200, def: 2600, rangeMode: "ranged", isFlip: false, isEffect: true, limit: 3, desc: "Bind Summon with Malicevial + Dawnflask. On summon: pop up to 2 opp cards (+800 LP each). 1/turn: banish GY Spell to negate & +400 ATK." },
-    { id: "m_dusk_mage", name: "Dusk Mage", type: "monster", attrs: ["DARK"], attr: "DARK", cardClass: "Arcane", lv: 7, atk: 2800, def: 2100, rangeMode: "ranged", isFlip: false, isEffect: true, limit: 3, desc: "Special Summon from hand/GY by banishing 1 LIGHT & 1 DARK Fable from GY. Alt attack: banish 1 opp Fable & 1 GY Spell." },
-    { id: "m_zephyrfiend_revenant", name: "Zephyrfiend Revenant", type: "monster", attrs: ["WIND"], attr: "WIND", cardClass: "Fiend", lv: 6, atk: 2100, def: 1200, rangeMode: "melee", isFlip: false, isEffect: true, limit: 2, desc: "Semi-Limited (2). Treated as a Wind Tribute staple in GY or on field." },
-    { id: "m_chronosage_seer", name: "Chronosage Seer", type: "monster", attrs: ["LIGHT"], attr: "LIGHT", cardClass: "Arcane", lv: 2, atk: 500, def: 400, rangeMode: "ranged", isFlip: false, isEffect: true, limit: 2, desc: "Semi-Limited (2). 1/turn: coin flip-hit destroys opp Fables & rolls die (500/pip opp); miss rolls die (500/pip you)." },
-    { id: "m_sir_clatterbones", name: "Sir Clatterbones", type: "monster", attrs: ["DARK"], attr: "DARK", cardClass: "Undead", lv: 4, atk: 1500, def: 1100, rangeMode: "melee", isFlip: false, isEffect: true, limit: 3, desc: "When sent to GY: Special Summon 1 Lv 3 or lower Undead from GY." },
-    { id: "m_galebound_griffin", name: "Galebound Griffin", type: "monster", attrs: ["WIND"], attr: "WIND", cardClass: "Beast", lv: 4, atk: 1700, def: 1000, rangeMode: "flyer", isFlip: false, isEffect: false, limit: 3, desc: "A swift wind-born griffin." },
-    { id: "m_tempestmaw_griffin", name: "Tempestmaw Griffin", type: "monster", attrs: ["WIND"], attr: "WIND", cardClass: "Beast", lv: 8, atk: 2900, def: 1000, rangeMode: "flyer", isFlip: false, isEffect: true, limit: 1, desc: "Limited (1). Special Summon from hand by banishing 3 WIND Fables from GY." },
-    { id: "m_burrowfang_weaver", name: "Burrowfang Weaver", type: "monster", attrs: ["EARTH"], attr: "EARTH", cardClass: "Beast", lv: 2, atk: 700, def: 1100, rangeMode: "flyer", isFlip: true, isEffect: true, limit: 3, desc: "FLIP by attack: destroy attacking monster." },
-    { id: "m_loamguard_cub", name: "Loamguard Cub", type: "monster", attrs: ["EARTH"], attr: "EARTH", cardClass: "Beast", lv: 1, atk: 300, def: 400, rangeMode: "melee", isFlip: false, isEffect: true, limit: 3, desc: "Hand trap: discard on opp attack declaration to negate." },
-    { id: "m_starlit_familiar", name: "Starlit Familiar", type: "monster", attrs: ["LIGHT"], attr: "LIGHT", cardClass: "Arcane", lv: 1, atk: 300, def: 200, rangeMode: "ranged", isFlip: false, isEffect: true, limit: 3, desc: "Normal/Flip Summon: add 1 Bind or 1700-ATK Arcane Fable from Deck." },
-    { id: "s_mindshackle", name: "Mindshackle Pact", type: "spell", subtype: "Normal", cardClass: "Normal Spell", eff: "mindshackle", val: 0, limit: 1, desc: "Limited (1). Pay 600 LP (opp +300 LP); steal 1 opp Fable until End Phase." },
-    { id: "s_arcanery_wall", name: "Arcanery Wall", type: "spell", subtype: "Continuous", cardClass: "Continuous Spell", eff: "arcanery_wall", val: 0, limit: 3, desc: "Flip opp face-downs to ATK; blocks opp attacks for 3 opp turns." },
-    { id: "s_oathbreakers_purge", name: "Oathbreaker's Purge", type: "spell", subtype: "Normal", cardClass: "Normal Spell", eff: "oathbreaker_purge", val: 0, limit: 1, desc: "Limited (1). Destroy 1 face-down Fable; if Flip, banish & purge matching Deck copies." },
-    { id: "s_bribe", name: "Bribe", type: "spell", subtype: "Normal", cardClass: "Normal Spell", eff: "bribe", val: 0, limit: 3, desc: "Pay 300 LP; draw 3, discard 1." },
-    { id: "s_honest_trade", name: "Honest Trade", type: "spell", subtype: "Normal", cardClass: "Normal Spell", eff: "honest_trade", val: 0, limit: 3, desc: "Swap 1 face-up Fable with opp; both destroyed at End Phase." },
-    { id: "s_bind", name: "Bind", type: "spell", subtype: "Normal", cardClass: "Normal Spell", eff: "bind", val: 0, limit: 3, desc: "You must use this spell card in order to bind summon unless you have an effect that does otherwise but as long as the fable needed to bind are in your hand, field, or both you can use this spell at anytime on your turn to do bind summon" },
-    { id: "t_coffin_switch", name: "Coffin Switch", type: "trap", subtype: "Normal", cardClass: "Normal Trap", eff: "coffin_switch", val: 0, limit: 1, desc: "Limited (1). On attack target with 3+ open zones & 2+ GY cards: shuffle & Set 3 face-down; opp picks 1." }
-  ];
-  EXPORTED_33.forEach(ec => {
-    if (ec.id === "m_bucket_head_knight") {
-      const m3 = CARDS.find(c => c.id === "m3");
-      if (m3) Object.assign(m3, { attrs: ec.attrs, attr: ec.attr, cardClass: ec.cardClass, rangeMode: ec.rangeMode, desc: ec.desc });
-    } else if (!CARDS.some(c => c.id === ec.id)) {
-      CARDS.push(ec);
-    }
-  });
-
-
-  // --- Yu-Gi-Oh! Type & 6-Attribute Normalization (no DIVINE; names, effects, stats untouched) ---
-  const LEGACY_CLASS_FIX = {
-    // Re-tag Military -> Machine or Warrior
-    "m84": "Machine", "m88": "Machine", "m103": "Machine",
-    // Construct -> Machine is handled by string replace below
-  };
-  const DEFAULT_ATTR_BY_ID = {
-    // Warriors (mostly EARTH / LIGHT / FIRE / WIND)
-    "m3":"EARTH","m6":"EARTH","m7":"EARTH","m8":"EARTH","m9":"WIND","m10":"LIGHT","m11":"WATER","m12":"FIRE",
-    "m13":"LIGHT","m14":"WIND","m15":"EARTH","m16":"EARTH","m17":"EARTH","m18":"LIGHT","m19":"EARTH","m20":"EARTH",
-    "m122":"LIGHT","m127":"EARTH","m128":"FIRE",
-    // Arcane (LIGHT / DARK / WIND / WATER / FIRE)
-    "m21":"LIGHT","m22":"LIGHT","m23":"EARTH","m24":"LIGHT","m25":"LIGHT","m26":"DARK","m27":"LIGHT","m28":"LIGHT",
-    "m29":"WATER","m30":"FIRE","m31":"WATER","m32":"LIGHT","m33":"DARK","m34":"LIGHT","m35":"LIGHT","m36":"FIRE",
-    "m37":"DARK","m38":"WATER","m39":"DARK","m40":"DARK","m121":"DARK","m123":"LIGHT","m124":"LIGHT","m133":"LIGHT",
-    // Undead (DARK / EARTH)
-    "m41":"DARK","m42":"DARK","m43":"EARTH","m44":"DARK","m45":"EARTH","m46":"DARK","m47":"DARK","m48":"DARK",
-    "m49":"DARK","m50":"WIND","m51":"EARTH","m52":"EARTH","m53":"DARK","m54":"DARK","m55":"EARTH","m56":"DARK",
-    "m57":"DARK","m58":"DARK","m59":"DARK","m60":"DARK","m126":"DARK","m131":"DARK","m132":"DARK",
-    // Dragon & Beast (FIRE / WATER / WIND / EARTH / DARK / LIGHT)
-    "m61":"DARK","m62":"FIRE","m63":"DARK","m64":"FIRE","m65":"EARTH","m66":"WIND","m67":"WATER","m68":"EARTH",
-    "m69":"FIRE","m70":"WIND","m71":"EARTH","m72":"WATER","m73":"FIRE","m74":"WATER","m75":"EARTH","m76":"DARK",
-    "m77":"WIND","m78":"EARTH","m79":"FIRE","m80":"WIND","m125":"FIRE","m136":"EARTH",
-    // Former Military -> Warrior / Machine
-    "m81":"EARTH","m82":"EARTH","m83":"EARTH","m84":"WIND","m85":"EARTH","m86":"FIRE","m87":"EARTH","m88":"FIRE",
-    "m89":"LIGHT","m90":"EARTH","m91":"LIGHT","m92":"EARTH","m93":"EARTH","m94":"WIND","m95":"WIND","m96":"LIGHT",
-    "m97":"FIRE","m98":"EARTH","m99":"EARTH","m100":"DARK","m129":"LIGHT","m130":"EARTH",
-    // Former Construct -> Machine
-    "m101":"EARTH","m102":"EARTH","m103":"EARTH","m104":"LIGHT","m105":"FIRE","m106":"FIRE","m107":"EARTH",
-    "m108":"EARTH","m109":"WIND","m110":"EARTH","m111":"LIGHT","m112":"EARTH","m113":"FIRE","m114":"LIGHT",
-    "m115":"EARTH","m116":"DARK","m117":"EARTH","m118":"EARTH","m119":"EARTH","m120":"EARTH","m135":"LIGHT",
-    // Fusions
-    "x1":"LIGHT","x2":"DARK","x3":"FIRE","x4":"EARTH","x5":"DARK","x6":"LIGHT","x7":"DARK","x8":"WIND",
-    "x9":"EARTH","x10":"EARTH","x11":"DARK","x12":"WIND","x13":"FIRE","x14":"DARK","x15":"LIGHT","x16":"DARK",
-    "x17":"EARTH","x18":"DARK","x19":"FIRE","x20":"EARTH"
-  };
-  CARDS.forEach(c => {
-    if (c.type !== "monster" && c.type !== "fusion") return;
-    // Update legacy class names only (never touch name, desc, lv, atk, def)
-    if (LEGACY_CLASS_FIX[c.id]) {
-      c.cardClass = LEGACY_CLASS_FIX[c.id];
-    } else if (typeof c.cardClass === "string") {
-      c.cardClass = c.cardClass
-        .replace(/\bConstruct\b/g, "Machine")
-        .replace(/\bMilitary\b/g, "Warrior");
-    }
-    // Ensure every Fable/Fusion has one of the 6 attributes (no DIVINE)
-    if (!c.attr && DEFAULT_ATTR_BY_ID[c.id]) {
-      c.attr = DEFAULT_ATTR_BY_ID[c.id];
-      c.attrs = [c.attr];
-    }
-  });
-
   const FUSION_RECIPES = {
     x1: ["m21", "m2"], x2: ["m61", "m61", "m61"], x3: ["m86", "m62"], x4: ["m3", "m101"],
     x5: ["m43", "m82"], x6: ["m22", "m88"], x7: ["m41", "m64"], x8: ["m4", "m94"],
@@ -1069,7 +949,6 @@
   };
 
   const byId = id => CARDS.find(c => c.id === id);
-  STARTERS.forEach(st => { st.cards = st.cards.filter(id => !REMOVED_IDS.has(id)); });
   const SPRITES = {};
   const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c || c.id === "m42" ? 99 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
@@ -1243,31 +1122,18 @@
   }
   function cleanupEquips(side, deadMonUid) { if (!deadMonUid || !G || !G[side]) return; G[side].st.forEach((s, idx) => { if (s && s.equippedUid === deadMonUid) { sendToGY(side, s); G[side].st[idx] = null; } }); }
   function formatPosLabel(card) { if (!card) return ""; if (card.faceDown) return "FACE DOWN DEF"; return card.pos === "def" ? "FACE UP DEF" : "ATK"; }
-  function getRangeMode(c) { return !c ? "melee" : (c.rangeMode || "melee"); }
-  function canAttackTarget(atkCard, defCard) {
-    if (!defCard) return true;
-    const aMode = getRangeMode(atkCard), dMode = getRangeMode(defCard);
-    if (aMode === "flyer" || aMode === "ranged") return true;
-    return dMode !== "flyer";
-  }
-  function getAttrText(c) {
-    if (!c) return "";
-    if (c.attr) return c.attr;
-    if (Array.isArray(c.attrs) && c.attrs.length) return c.attrs.join("/");
-    return "";
-  }
 
   function hasFusionBondReady() {
     if (!G || !G.p1) return false;
-    const inHand = G.p1.hand.some(c => c && (c.id === "s62" || c.id === "s_bind"));
-    const inST = G.p1.st.some(c => c && (c.id === "s62" || c.id === "s_bind"));
+    const inHand = G.p1.hand.some(c => c && c.id === "s62");
+    const inST = G.p1.st.some(c => c && c.id === "s62");
     return inHand || inST;
   }
   function consumeFusionBond() {
     if (!G || !G.p1) return false;
-    const hIdx = G.p1.hand.findIndex(c => c && (c.id === "s62" || c.id === "s_bind"));
+    const hIdx = G.p1.hand.findIndex(c => c && c.id === "s62");
     if (hIdx !== -1) { sendToGY("p1", G.p1.hand.splice(hIdx, 1)[0]); return true; }
-    const sIdx = G.p1.st.findIndex(c => c && (c.id === "s62" || c.id === "s_bind"));
+    const sIdx = G.p1.st.findIndex(c => c && c.id === "s62");
     if (sIdx !== -1) { sendToGY("p1", G.p1.st[sIdx]); G.p1.st[sIdx] = null; return true; }
     return false;
   }
@@ -1464,9 +1330,7 @@
     const copies = c.type === "fusion" ? ex.filter(x => x === id).length : d.cards.filter(x => x === id).length;
     $("v-name").textContent = c.name;
     $("v-type").textContent = c.type === "fusion" ? "FUSION" : c.type === "monster" ? (c.isEffect ? "EFFECT FABLE" : "FABLE") : (c.subtype ? (c.subtype.toUpperCase() + " " + c.type.toUpperCase()) : c.type.toUpperCase());
-    const attrStr = getAttrText(c) ? (" • " + getAttrText(c)) : "";
-    const rngStr = (c.type === "monster" || c.type === "fusion") ? (" • " + getRangeMode(c).toUpperCase()) : "";
-    $("v-meta").textContent = (c.type === "monster" || c.type === "fusion") ? ("Level " + c.lv + " • " + c.cardClass + attrStr + rngStr) : ("Type: " + c.cardClass + attrStr);
+    $("v-meta").textContent = (c.type === "monster" || c.type === "fusion") ? ("Level " + c.lv + " • " + c.cardClass) : ("Type: " + c.cardClass);
     $("v-stats").textContent = (c.type === "monster" || c.type === "fusion") ? ("ATK " + c.atk + "  /  DEF " + c.def) : "";
     $("v-mods").style.display = "none"; $("v-desc").textContent = c.desc;
     if (c.type === "fusion") {
@@ -2113,7 +1977,7 @@
     summonable.forEach(({ fc, check }) => wrap.appendChild(makePickRow(fc.name + " (" + fc.atk + "/" + fc.def + ")" + (check.missing === 1 ? " [Comic Mashup -300 LP]" : ""), fc, null, "Summon", "ok", () => {
       closeModal();
       consumeFusionBond();
-      if (spellCard.id !== "s62" && spellCard.id !== "s_bind") placeOrActivateSpell(spellCard, fromHand, idx, null);
+      if (spellCard.id !== "s62") placeOrActivateSpell(spellCard, fromHand, idx, null);
       else if (fromHand) { G.p1.hand.splice(idx, 1); selHand = null; }
       if (check.missing === 1) {
         const mashIdx = G.p1.hand.findIndex(c => c && c.id === "s4");
@@ -2154,7 +2018,7 @@
 
   function activateSpellCard(card, fromHand, idx) {
     if (card.eff === "greedy_draw") return runGreedySatchel(card, fromHand, idx);
-    if (card.eff === "fusion" || card.eff === "fusion_sub" || card.eff === "bind") return openFusionSummon(card, fromHand, idx);
+    if (card.eff === "fusion" || card.eff === "fusion_sub") return openFusionSummon(card, fromHand, idx);
     if (card.eff === "revive") {
       const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
       const targets = [];
@@ -2227,8 +2091,6 @@
   function declareAttack(atkIdx, defIdx) {
     if (waitingForTrap || pendingFlipPause || bannerLock || matchClosed) return;
     const atkC = G.p1.mon[atkIdx]; if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked) return;
-    const defC = defIdx >= 0 ? G.p2.mon[defIdx] : null;
-    if (defC && !canAttackTarget(atkC, defC)) return modal("Out of Reach!", atkC.name + " is MELEE and cannot attack a FLYER (" + defC.name + ") without an effect.");
     const liveAtk = getLiveStats("p1", atkC).atk;
     if (isSolo) return finalizeAttack(atkIdx, defIdx, chooseCPUTrap("attack", liveAtk));
     if (G.p2.st.some(t => isTrapValidForEvent(t, "attack", liveAtk))) {
