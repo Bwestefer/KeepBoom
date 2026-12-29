@@ -443,8 +443,8 @@
           <p>You only discard at the end of your turn if you have <strong>7 or more</strong> cards in hand—if you end with more than 6 (7+), discard down until you have <strong>6 cards</strong>.</p>
         </div>
         <div class="guide-card">
-          <h3>Flyers &amp; Ranged Attacks</h3>
-          <p><strong>Flyers</strong> can attack any opponent Fable (including other flyers). <strong>Non-flyers</strong> cannot attack Flyers unless they have a <strong>Ranged</strong> attack.</p>
+          <h3>Flyer &amp; Ranged Combat Rules</h3>
+          <p><strong>Flyers</strong> can attack any opponent Fable (including other Flyers). <strong>Non-Flyers</strong> cannot attack Flyers unless they have a <strong>Ranged</strong> attack.</p>
         </div>
         <div class="guide-card">
           <h3>Zones &amp; Positions</h3>
@@ -570,8 +570,8 @@
         <button type="button" class="primary" style="width:100%;" id="btn-save-deck">Save Deck</button>
       </div>
       <div class="panel viewer-box">
-        <div class="row between"><h3 id="v-name" style="margin:0;font-size:1.1rem;">Card</h3><span class="pill" id="v-type">FABLE</span></div>
-        <div class="muted" id="v-meta" style="margin:6px 0;">Level • Class</div>
+        <div class="row between"><h3 id="v-name" style="margin:0;font-size:1.1rem;">Card</h3><span class="pill" id="v-type">EMPTY</span></div>
+        <div class="muted" id="v-meta" style="margin:6px 0;">No card selected</div>
         <div class="row between" id="v-stats" style="font-weight:900;color:var(--gold);font-size:1.05rem;"></div>
         <div id="v-mods" class="viewer-mod" style="display:none;"></div>
         <div class="viewer-desc" id="v-desc"></div>
@@ -599,14 +599,14 @@
           </div>
         </div>
         <div class="lp-bar" id="p2-bar">
-          <div class="row"><strong id="p2-name">Opponent</strong><span class="pill" id="p2-meta">Hand 5 • Deck 0</span><button type="button" class="small gy-btn" id="btn-p2-gy">Opp GY (0)</button></div>
+          <div class="row"><strong id="p2-name">Opponent</strong><span class="pill" id="p2-meta">Hand 0 • Deck 0</span><button type="button" class="small gy-btn" id="btn-p2-gy">Opp GY (0)</button></div>
           <div class="lp-val" id="p2-lp">8000 LP</div>
         </div>
         <div class="opp-hand-bar" id="p2-hand-visual"></div>
         <div class="board-half"><div class="zrow" id="p2-st"></div><div class="zrow" id="p2-mon"></div></div>
         <div class="board-half"><div class="zrow" id="p1-mon"></div><div class="zrow" id="p1-st"></div></div>
         <div class="lp-bar" id="p1-bar">
-          <div class="row"><strong id="p1-name">You</strong><span class="pill" id="p1-meta">Hand 5 • Deck 0</span><button type="button" class="small gy-btn" id="btn-p1-gy">My GY (0)</button><button type="button" class="small ex-btn" id="btn-p1-extra">Extra Deck (0/2)</button></div>
+          <div class="row"><strong id="p1-name">You</strong><span class="pill" id="p1-meta">Hand 0 • Deck 0</span><button type="button" class="small gy-btn" id="btn-p1-gy">My GY (0)</button><button type="button" class="small ex-btn" id="btn-p1-extra">Extra Deck (0/2)</button></div>
           <div class="lp-val" id="p1-lp">8000 LP</div>
         </div>
         <div class="status-line" id="duel-status">Duel started.</div>
@@ -631,7 +631,7 @@
 
 <script>
 (() => {
-  const DECKS_KEY = "kb275_decks_v2";
+  const DECKS_KEY = "kb275_decks_wiped_v3";
   const LAST_MATCH_KEY = "kb275_last_match_v1";
   const LAST_STATE_KEY = "kb275_last_state_v1";
   const CLOSED_MATCHES_KEY = "kb275_closed_matches_v1";
@@ -692,9 +692,11 @@
   const S = (id, name, subtype, eff, val, desc, targetClass = "all") => ({ id, name, type: "spell", subtype, cardClass: subtype + " Spell", lv: 0, atk: 0, def: 0, eff, val, desc, targetClass });
   const T = (id, name, subtype, eff, val, desc, trigger = "attack", minAtk = 0) => ({ id, name, type: "trap", subtype, cardClass: subtype + " Trap", lv: 0, atk: 0, def: 0, eff, val, desc, trigger, minAtk });
 
-  // All cards removed so you can redo the card system yourself.
+  // Completely empty card pool, recipes, and decks.
   const CARDS = [];
   const FUSION_RECIPES = {};
+  const STARTERS = [];
+  const customDecks = [];
 
   const isMonsterType = c => !!c && (c.type === "monster" || c.type === "fusion");
   const isFlyer = c => !!(c && isMonsterType(c) && c.flyer);
@@ -710,22 +712,16 @@
   const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c || c.id === "m42" ? 99 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
-  const STARTERS = [];
-
-  let customDecks = null;
-  try { customDecks = JSON.parse(localStorage.getItem(DECKS_KEY)); } catch (_) {}
-  if (!Array.isArray(customDecks)) customDecks = Array.from({ length: 5 }, (_, i) => ({ name: "Custom Deck " + (i + 1), cards: [], extra: [] }));
-  customDecks.forEach(d => { if (!Array.isArray(d.extra)) d.extra = []; });
   const allDecks = () => STARTERS.concat(customDecks);
   const deckExtra = d => Array.isArray(d && d.extra) ? d.extra.slice(0, MAX_EXTRA_FUSIONS) : [];
   function getAvailableFusionsForDeck(deckIdx) {
     const d = allDecks()[deckIdx];
     const ex = deckExtra(d);
-    return ex.length ? ex.map(byId).filter(Boolean) : CARDS.filter(c => c.type === "fusion").slice(0, MAX_EXTRA_FUSIONS);
+    return ex.length ? ex.map(byId).filter(Boolean) : [];
   }
 
-  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = null;
-  let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
+  let dbSlot = -1, dbFilter = "all", dbEffectFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = null;
+  let pickedDeck = -1, myDeckOk = false, oppDeckOk = false, oppDeckIdx = -1;
   let myRps = null, oppRps = null, myCoin = null, isSoloCoin = false, soloSetup = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
   let waitingForTrap = false, pendingFlipPause = false;
@@ -741,21 +737,23 @@
   function renderSoloSetup() {
     const decks = allDecks(), mySel = $("solo-my-deck"), cpuSel = $("solo-cpu-deck");
     mySel.innerHTML = ""; cpuSel.innerHTML = "";
+    if (!decks.length) {
+      const o1 = document.createElement("option"); o1.value = ""; o1.textContent = "No decks available"; o1.disabled = true; mySel.appendChild(o1);
+      const o2 = document.createElement("option"); o2.value = ""; o2.textContent = "No decks available"; o2.disabled = true; cpuSel.appendChild(o2);
+      return;
+    }
     const randOpt = document.createElement("option"); randOpt.value = "random"; randOpt.textContent = "🎲 Random Deck"; cpuSel.appendChild(randOpt);
     decks.forEach((d, i) => {
       const valid = d.cards.length >= 40 && d.cards.length <= 60;
       const o1 = document.createElement("option"); o1.value = String(i); o1.textContent = d.name + " (" + d.cards.length + " cards)" + (valid ? "" : " — incomplete"); o1.disabled = !valid; mySel.appendChild(o1);
       if (valid) { const o2 = document.createElement("option"); o2.value = String(i); o2.textContent = d.name; cpuSel.appendChild(o2); }
     });
-    if (!mySel.options.length) {
-      const o = document.createElement("option"); o.value = "0"; o.textContent = "No 40–60 card decks yet"; o.disabled = true; mySel.appendChild(o);
-    }
   }
 
   $("btn-start-solo").onclick = () => {
     const decks = allDecks();
     const validIdx = decks.map((d, i) => (d.cards.length >= 40 && d.cards.length <= 60) ? i : -1).filter(i => i !== -1);
-    if (!validIdx.length) return modal("No Valid Decks", "Add cards to CARDS and build a 40–60 card deck in Deck Builder first.");
+    if (!validIdx.length) return modal("No Decks", "There are no decks available. Add cards and decks to play.");
     const rawMyIdx = Number($("solo-my-deck").value);
     const myIdx = Number.isFinite(rawMyIdx) && validIdx.includes(rawMyIdx) ? rawMyIdx : validIdx[0];
     const cpuVal = $("solo-cpu-deck").value;
@@ -1035,42 +1033,48 @@
     viewId = id; const c = id ? byId(id) : null;
     const oldArt = document.querySelector(".viewer-box .card-art"); if (oldArt) oldArt.remove();
     if (!c) {
-      $("v-name").textContent = "Card Pool Empty";
+      $("v-name").textContent = "Empty";
       $("v-type").textContent = "EMPTY";
-      $("v-meta").textContent = "Add cards to CARDS in code";
+      $("v-meta").textContent = "No cards in pool";
       $("v-stats").textContent = "";
       $("v-mods").style.display = "none";
-      $("v-desc").textContent = "All cards were removed so you can build your new card system. Add cards via M(), F(), S(), and T() inside CARDS.";
+      $("v-desc").textContent = "";
       $("v-add").disabled = true; $("v-rem").disabled = true;
       return;
     }
     const artUrl = cardSprite(c.id); if (artUrl) $("v-desc").insertAdjacentHTML("beforebegin", '<img class="card-art" src="' + artUrl + '" alt="' + c.name + '">');
     const d = allDecks()[dbSlot], ex = deckExtra(d);
-    const copies = c.type === "fusion" ? ex.filter(x => x === id).length : d.cards.filter(x => x === id).length;
+    const copies = c.type === "fusion" ? ex.filter(x => x === id).length : (d ? d.cards.filter(x => x === id).length : 0);
     const kw = [isFlyer(c) ? "FLYER" : null, hasRanged(c) ? "RANGED" : null].filter(Boolean);
     $("v-name").textContent = c.name;
     $("v-type").textContent = c.type === "fusion" ? "FUSION" : c.type === "monster" ? (c.isEffect ? "EFFECT FABLE" : "FABLE") : (c.subtype ? (c.subtype.toUpperCase() + " " + c.type.toUpperCase()) : c.type.toUpperCase());
     $("v-meta").textContent = (isMonsterType(c) ? ("Level " + c.lv + " • " + c.cardClass + (kw.length ? " • " + kw.join("/") : "")) : ("Type: " + c.cardClass));
     $("v-stats").textContent = isMonsterType(c) ? ("ATK " + c.atk + "  /  DEF " + c.def) : "";
     $("v-mods").style.display = "none"; $("v-desc").textContent = c.desc;
+    if (!d) { $("v-add").disabled = true; $("v-rem").disabled = true; return; }
     if (c.type === "fusion") {
-      $("v-add").disabled = !!(d && d.starter) || ex.length >= MAX_EXTRA_FUSIONS;
-      $("v-rem").disabled = !!(d && d.starter) || copies <= 0;
+      $("v-add").disabled = !!d.starter || ex.length >= MAX_EXTRA_FUSIONS;
+      $("v-rem").disabled = !!d.starter || copies <= 0;
     } else {
-      $("v-add").disabled = !!(d && d.starter) || copies >= 3 || d.cards.length >= 60;
-      $("v-rem").disabled = !!(d && d.starter) || copies <= 0;
+      $("v-add").disabled = !!d.starter || copies >= 3 || d.cards.length >= 60;
+      $("v-rem").disabled = !!d.starter || copies <= 0;
     }
   }
 
   function renderDB() {
     const slots = $("db-slots"); slots.innerHTML = "";
-    allDecks().forEach((d, idx) => {
-      const b = document.createElement("button"); b.type = "button"; b.style.textAlign = "left";
-      b.style.borderColor = dbSlot === idx ? "var(--gold)" : "var(--line)";
-      b.textContent = d.name + " (" + d.cards.length + "/" + deckExtra(d).length + "F)";
-      b.onclick = () => { dbSlot = idx; renderDB(); }; slots.appendChild(b);
-    });
-    const d = allDecks()[dbSlot], ex = deckExtra(d);
+    const decks = allDecks();
+    if (!decks.length) {
+      slots.innerHTML = '<div class="muted">No decks.</div>';
+    } else {
+      decks.forEach((d, idx) => {
+        const b = document.createElement("button"); b.type = "button"; b.style.textAlign = "left";
+        b.style.borderColor = dbSlot === idx ? "var(--gold)" : "var(--line)";
+        b.textContent = d.name + " (" + d.cards.length + "/" + deckExtra(d).length + "F)";
+        b.onclick = () => { dbSlot = idx; renderDB(); }; slots.appendChild(b);
+      });
+    }
+    const d = decks[dbSlot], ex = deckExtra(d);
     $("db-name").value = d ? d.name : ""; $("db-name").disabled = !d || !!d.starter;
     $("db-count").textContent = d ? d.cards.length : 0; $("db-extra-count").textContent = ex.length;
     $("db-valid").textContent = (d && d.cards.length >= 40 && d.cards.length <= 60) ? "Main Deck Valid ✓" : "Need 40–60 Main";
@@ -1103,9 +1107,6 @@
 
     $("pool-count").textContent = filtered.length;
     const pool = $("db-pool"); pool.innerHTML = "";
-    if (!filtered.length) {
-      pool.innerHTML = '<div class="muted" style="grid-column:1/-1;padding:14px;">Card pool is empty. Add cards to <code>CARDS</code> in the script to populate the builder.</div>';
-    }
     filtered.forEach(c => {
       const div = document.createElement("div");
       div.className = "c-tile c-" + c.type + (c.type === "monster" && c.isEffect ? " has-effect" : "") + (viewId === c.id ? " selected" : "");
@@ -1131,22 +1132,20 @@
   document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { dbFilter = b.dataset.f; renderDB(); });
   document.querySelectorAll("[data-ef]").forEach(b => b.onclick = () => { dbEffectFilter = b.dataset.ef; renderDB(); });
   $("v-add").onclick = () => {
-    if (dbSlot < STARTERS.length) return;
-    const d = customDecks[dbSlot - STARTERS.length], c = byId(viewId); if (!c) return;
+    const d = allDecks()[dbSlot], c = byId(viewId); if (!d || d.starter || !c) return;
     if (c.type === "fusion") { if (!Array.isArray(d.extra)) d.extra = []; if (d.extra.length < MAX_EXTRA_FUSIONS) { d.extra.push(viewId); renderDB(); } }
     else if (d.cards.length < 60 && d.cards.filter(x => x === viewId).length < 3) { d.cards.push(viewId); renderDB(); }
   };
   $("v-rem").onclick = () => {
-    if (dbSlot < STARTERS.length) return;
-    const d = customDecks[dbSlot - STARTERS.length], c = byId(viewId); if (!c) return;
+    const d = allDecks()[dbSlot], c = byId(viewId); if (!d || d.starter || !c) return;
     if (c.type === "fusion" && Array.isArray(d.extra)) { const i = d.extra.indexOf(viewId); if (i !== -1) { d.extra.splice(i, 1); renderDB(); } }
     else { const i = d.cards.indexOf(viewId); if (i !== -1) { d.cards.splice(i, 1); renderDB(); } }
   };
   $("btn-save-deck").onclick = () => {
-    if (dbSlot < STARTERS.length) return modal("Starter Deck", "Starter decks are locked. Select a Custom Deck slot.");
-    const d = customDecks[dbSlot - STARTERS.length]; d.name = $("db-name").value.trim() || ("Custom Deck " + (dbSlot - STARTERS.length + 1));
+    const d = allDecks()[dbSlot]; if (!d || d.starter) return;
+    d.name = $("db-name").value.trim() || "Deck";
     d.extra = deckExtra(d);
-    localStorage.setItem(DECKS_KEY, JSON.stringify(customDecks)); renderDB(); modal("Saved", 'Saved "' + d.name + '" (' + d.cards.length + " main, " + d.extra.length + " Extra).");
+    localStorage.setItem(DECKS_KEY, JSON.stringify(customDecks)); renderDB();
   };
 
   // ---------------- LOBBY + REJOIN + LIFECYCLE ----------------
@@ -1350,9 +1349,14 @@
   $("p-name").oninput = () => { myName = $("p-name").value.trim() || "Duelist"; };
 
   function renderPicker() {
-    $("pick-room-pill").textContent = "VS " + oppName; $("pick-status").textContent = "You: " + (myDeckOk ? "CONFIRMED" : "Picking") + " • " + oppName + ": " + (oppDeckOk ? "CONFIRMED" : "Picking");
-    $("btn-confirm-deck").disabled = myDeckOk; const grid = $("pick-grid"); grid.innerHTML = "";
-    allDecks().forEach((d, i) => {
+    $("pick-room-pill").textContent = "VS " + oppName;
+    const decks = allDecks();
+    $("pick-status").textContent = decks.length
+      ? ("You: " + (myDeckOk ? "CONFIRMED" : "Picking") + " • " + oppName + ": " + (oppDeckOk ? "CONFIRMED" : "Picking"))
+      : "No decks available.";
+    $("btn-confirm-deck").disabled = myDeckOk || !decks.length;
+    const grid = $("pick-grid"); grid.innerHTML = "";
+    decks.forEach((d, i) => {
       const valid = d.cards.length >= 40 && d.cards.length <= 60, div = document.createElement("div");
       div.className = "deck-opt" + (pickedDeck === i ? " selected" : "");
       div.innerHTML = "<strong>" + d.name + '</strong><div class="muted">' + d.cards.length + " main • " + deckExtra(d).length + " Extra " + (valid ? "✓" : "(need 40–60)") + "</div>";
@@ -1690,10 +1694,7 @@
         if (checkMatchOver(anims)) return;
         sync(null, anims); renderDuel();
       };
-      if (defC && defC.faceDown) {
-        defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid }); sync(null, anims);
-        if (triggerFlipOnReveal("p2", defC, { source: "attack" }, finishBattle)) { renderDuel(); return; }
-      }
+      if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid }); sync(null, anims); if (triggerFlipOnReveal("p2", defC, { source: "attack" }, finishBattle)) { renderDuel(); return; } }
       finishBattle(); return;
     }
     if (checkMatchOver(anims)) return;
