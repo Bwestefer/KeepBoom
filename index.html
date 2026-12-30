@@ -1131,10 +1131,10 @@
     T("t48","Tax Collector","Normal","negate_burn",300,"Deal 300 burn.","other",0),
     T("t49","Ceasefire Siren","Normal","negate_heal",0,"Negate effect.","other",0),
     T("t50","Tactical Retreat","Normal","negate_heal",0,"Negate attack.","attack",0),
-    T("t51","Payback Draw","Normal","negate_heal",0,"Negate effect.","other",0),
-    T("t52","Backup Plan","Normal","negate_heal",0,"Negate effect.","other",0),
+    M("t51","Seedbed Spawner","Plant",1,0,0,"While face-up on the field: Ignition effect (once per turn): Special Summon 2 Plant Tokens (0/0, EARTH, Plant) to your open Fable Zones.",true,"EARTH","melee"),
+    M("t52","Breeze-Wing Cicada","Insect",1,300,300,"Flyer. Can attack your opponent's LP directly even if they control Fables.",true,"WIND","flyer"),
     T("t53","Booby-Trapped Briefcase","Normal","negate_burn",500,"Deal 500 burn.","other",0),
-    T("t54","Turncoat Signal","Normal","negate_heal",0,"Negate attack.","attack",0),
+    M("t54","Venomthorn Dartweaver","Plant",7,2800,2000,"Cannot be Normal Summoned/Set. Special Summon by banishing 2 EARTH Fables + 1 WIND Fable from your GY. Once per duel: poison 1 face-up Fable (-200 ATK; opponent loses 200 LP each turn until either card leaves the field).",true,"EARTH","ranged"),
     T("t55","Smoke & Mirrors","Normal","negate_heal",0,"Negate attack.","attack",0),
     T("t56","Decoy Bomb","Normal","destroy_atk",0,"Destroy target.","other",0),
     T("cb45","Ritual of Summoning","Normal","ritual_opp_gy",0,"Main Phase: Special Summon 1 monster from your opponent's GY to your field for 1 turn.","manual",0),
@@ -1394,6 +1394,10 @@
     if (m.id === "t8" && !m.faceDown && m.normalSummoned) {
       const ticks = Math.min(3, m.drawGrowthTicks || 0);
       atkBonus += ticks * 200;
+    }
+    if (m.poisonedByUid && !m.faceDown) {
+      const hasDart = ["p1", "p2"].some(s => G[s] && G[s].mon.some(x => x && !x.faceDown && x.id === "t54" && x.uid === m.poisonedByUid));
+      if (hasDart) atkBonus -= 200;
     }
     let finalAtk = Math.max(0, m.atk + atkBonus);
     if (m.necroCapped) finalAtk = Math.min(finalAtk, 1500);
@@ -1984,6 +1988,31 @@
     });
     return zIdx.length >= 5 ? zIdx.slice(0, 5) : null;
   }
+  function canSpecialSummonDartweaver() {
+    const gy = ensureGY("p1");
+    const earth = [], wind = [];
+    gy.forEach((c, i) => {
+      if (!c || (c.type !== "monster" && c.type !== "bind")) return;
+      if (c.attr === "EARTH" && earth.length < 2) earth.push(i);
+      else if (c.attr === "WIND" && wind.length < 1) wind.push(i);
+    });
+    return (earth.length === 2 && wind.length === 1) ? earth.concat(wind) : null;
+  }
+  function specialSummonDartweaver(handIdx) {
+    const cost = canSpecialSummonDartweaver();
+    if (!cost) return modal("Requirement Not Met", "Banish 2 EARTH Fables + 1 WIND Fable from your GY first.");
+    const slot = G.p1.mon.findIndex(x => !x);
+    if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
+    const card = G.p1.hand.splice(handIdx, 1)[0]; selHand = null;
+    cost.sort((a, b) => b - a).forEach(i => ensureGY("p1").splice(i, 1));
+    card.faceDown = false; card.pos = "atk"; card.attacked = false; card.attacksUsed = 0; card.summonedTurn = G.turn; card.switchedTurn = G.turn; card.tempAtk = 0;
+    G.p1.mon[slot] = card;
+    triggerAnim("lay", card.uid); triggerAnim("fx", card.uid); showClashBeam("fx");
+    showFXCallout("GY Banish Summon: Venomthorn Dartweaver!");
+    addLog("Special Summoned Venomthorn Dartweaver!", G.p1.name, "p1");
+    sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: card.uid }]);
+    renderDuel();
+  }
   function specialSummonMarksmanBlade(handIdx) {
     const five = canSpecialSummonMarksmanBlade();
     if (!five) return modal("Requirement Not Met", "Banish 5 Zombie Fables from your GY first.");
@@ -2345,6 +2374,7 @@
     if (card.id === "m42") return modal("Special Summon Only", "Special Summon by banishing 1 Spellcaster + 1 Zombie/Fiend from GY.");
     if (card.id === "cb34") return modal("Special Summon Only", "Special Summon by banishing 3 LIGHT Fables from GY.");
     if (card.id === "x11") return modal("Cocoon Only", "Armored Caterpillar can only be summoned by Moth Cocoon.");
+    if (card.id === "t54") return modal("Special Summon Only", "Special Summon by banishing 2 EARTH Fables + 1 WIND Fable from GY.");
     (tribSlots || []).forEach(s => { const dead = G.p1.mon[s]; if (dead) { cleanupEquips("p1", dead.uid); sendToGY("p1", dead); } G.p1.mon[s] = null; });
     const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "All 5 Fable Zones are full.");
     G.p1.hand.splice(handIdx, 1); selHand = null;
@@ -2668,6 +2698,51 @@
       }, true)));
       modal("Sunken Grave Robber", "Pick 1 Trap card from your GY to add to your hand:", wrap, true);
     }
+    } else if (card.id === "t54") {
+      if (G.p1.dartweaverUsed) return modal("Once Per Duel", "Venomthorn Dartweaver's poison effect can only be used once per duel.");
+      const targets = [];
+      ["p1", "p2"].forEach(side => G[side].mon.forEach((m, mi) => {
+        if (m && !m.faceDown) targets.push({ side, m, mi, label: (side === "p1" ? "Your " : "Opp ") + m.name });
+      }));
+      if (!targets.length) return modal("No Target", "There are no face-up Fables on the field.");
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.m, t.side, "Poison", "primary", () => {
+        closeModal();
+        G.p1.dartweaverUsed = true;
+        t.m.poisonedByUid = card.uid;
+        t.m.poisonedOwner = "p1";
+        card.poisonTargetUid = t.m.uid;
+        card.poisonTargetSide = t.side;
+        addLog("fired a Poison Dart at " + t.m.name + " (-200 ATK; opp loses 200 LP/turn until either leaves)!", G.p1.name, "p1");
+        triggerAnim("fx", t.m.uid); showClashBeam("fx"); showFXCallout("Poisoned: " + t.m.name);
+        sync(null, [{ kind: "fx", uid: t.m.uid }]); renderDuel();
+      }, true)));
+      modal("Venomthorn Dartweaver", "Choose 1 face-up Fable to poison:", wrap, true);
+    }
+    } else if (card.id === "t51") {
+      const openSlots = [];
+      G.p1.mon.forEach((m, mi) => { if (!m && openSlots.length < 2) openSlots.push(mi); });
+      if (!openSlots.length) return modal("Board Full", "Need at least 1 open Fable Zone to summon Plant Tokens.");
+      const created = [];
+      openSlots.forEach(slot => {
+        const tok = {
+          id: "tok_plant", name: "Plant Token", type: "monster", cardClass: "Plant",
+          attr: "EARTH", range: "melee", lv: 1, atk: 0, def: 0,
+          desc: "Token summoned by Seedbed Spawner.", isEffect: false, isToken: true,
+          uid: "tok_" + Math.random().toString(36).slice(2, 9),
+          faceDown: false, pos: "atk", attacked: false, attacksUsed: 0,
+          summonedTurn: G.turn, switchedTurn: G.turn, tempAtk: 0
+        };
+        G.p1.mon[slot] = tok;
+        created.push(tok);
+        triggerAnim("lay", tok.uid);
+      });
+      card.effectUsedTurn = G.turn;
+      addLog("used Seedbed Spawner to summon " + created.length + " Plant Token(s)!", G.p1.name, "p1");
+      showClashBeam("fx"); showFXCallout("Summoned " + created.length + " Plant Token(s)!");
+      sync(null, created.map(t => ({ kind: "lay", uid: t.uid })));
+      renderDuel();
+    }
   }
   function tributeValueForMonster(m) {
     if (!m) return 0;
@@ -2782,6 +2857,20 @@
         }
       } if (m.sleepTurns) m.sleepTurns = Math.max(0, m.sleepTurns - 1); if (m.skipBattleTurns) m.skipBattleTurns = Math.max(0, m.skipBattleTurns - 1); } });
     G.p2.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; if (!m.faceDown) m.faceUpTurns = (m.faceUpTurns || 0) + 1; if (m.sleepTurns) m.sleepTurns = Math.max(0, m.sleepTurns - 1); if (m.skipBattleTurns) m.skipBattleTurns = Math.max(0, m.skipBattleTurns - 1); } });
+    ["p1", "p2"].forEach(s => {
+      const opp = s === "p1" ? "p2" : "p1";
+      G[s].mon.forEach(m => {
+        if (m && !m.faceDown && m.id === "t54" && m.poisonTargetUid) {
+          const targetAlive = ["p1", "p2"].some(ts => G[ts].mon.some(tm => tm && tm.uid === m.poisonTargetUid));
+          if (targetAlive) {
+            G[opp].lp = Math.max(0, G[opp].lp - 200);
+            addLog("Venomthorn Dartweaver poison drained 200 LP from " + G[opp].name + "!", G[s].name, s);
+          } else {
+            m.poisonTargetUid = null;
+          }
+        }
+      });
+    });
     const sunrootP2 = G.p2.mon.some(m => m && !m.faceDown && m.id === "cb34");
     if (sunrootP2) { const gain = G.p2.mon.filter(Boolean).length * 50; G.p2.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p2.name, "p2"); }
     G.p2.mon.forEach(m => { if (m && !m.faceDown && m.id === "t8" && m.normalSummoned && (m.drawGrowthTicks || 0) < 3) m.drawGrowthTicks = (m.drawGrowthTicks || 0) + 1; });
@@ -2887,7 +2976,7 @@
       G[side][isMon ? "mon" : "st"].forEach((c, i) => {
         const z = document.createElement("div");
         const defRange = (c && isMon) ? inferRange(c.name, c.cardClass, c.desc, c.range) : "melee";
-        const oppHasNoFables = side === "p2" && isMon && (!G.p2.mon.some(Boolean) || (atkCard && atkCard.id === "t30"));
+        const oppHasNoFables = side === "p2" && isMon && (!G.p2.mon.some(Boolean) || (atkCard && (atkCard.id === "t30" || atkCard.id === "t52")));
         const hi = !!(atkCard && side === "p2" && isMon && ((c && canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : null)) || oppHasNoFables));
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         const isHorizDef = !!(c && isMon && (c.faceDown || c.pos === "def"));
@@ -2950,10 +3039,10 @@
         bp.disabled = c.switchedTurn === G.turn || c.summonedTurn === G.turn || c.attacked || lockedDef;
         bp.onclick = () => { const wasFD = c.faceDown; c.faceDown = false; c.pos = wasFD ? "atk" : (c.pos === "atk" ? "def" : "atk"); c.switchedTurn = G.turn; triggerAnim("flip", c.uid); showClashBeam("fx"); selField = null; const handled = wasFD ? triggerFlipOnReveal("p1", c, { source: "flip_summon" }) : false; if (!handled) sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel(); };
         acts.append(bp);
-        if (!c.faceDown && ["m32", "m131", "m135", "cb17", "m141", "m142", "x8"].includes(c.id)) {
+        if (!c.faceDown && ["m32", "m131", "m135", "cb17", "m141", "m142", "x8", "t54", "t51"].includes(c.id)) {
           const be = document.createElement("button"); be.type = "button"; be.className = "ok";
-          be.textContent = c.id === "cb17" ? "Activate Effect (400 LP)" : c.id === "m142" ? ("Hatch (" + (c.faceUpTurns || 0) + "/4)") : c.id === "m141" ? "Put to Sleep" : "Activate Effect";
-          be.disabled = c.id === "cb17" ? (!!G.p1.dawnflaskUsed || G.p1.lp <= 400 || (!G.p2.hand.length && !G.p2.deck.length))
+          be.textContent = c.id === "t51" ? "Summon 2 Plant Tokens" : c.id === "t54" ? "Poison Dart (1/Duel)" : c.id === "cb17" ? "Activate Effect (400 LP)" : c.id === "m142" ? ("Hatch (" + (c.faceUpTurns || 0) + "/4)") : c.id === "m141" ? "Put to Sleep" : "Activate Effect";
+          be.disabled = c.id === "t54" ? (!!G.p1.dartweaverUsed) : c.id === "cb17" ? (!!G.p1.dawnflaskUsed || G.p1.lp <= 400 || (!G.p2.hand.length && !G.p2.deck.length))
             : c.id === "m142" ? ((c.faceUpTurns || 0) < 4 || c.effectUsedTurn === G.turn)
             : (c.effectUsedTurn === G.turn);
           be.onclick = () => activateMonsterIgnition(c, idx); acts.append(be);
@@ -3064,6 +3153,7 @@
         if (c.id === "m42") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (GY Banish)"; bsp.disabled = !canAct || !canSpecialSummonParagon(); bsp.onclick = () => specialSummonParagon(i); acts.append(bsp); }
         else if (c.id === "cb34") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (3 LIGHT GY)"; bsp.disabled = !canAct || !canSpecialSummonSunroot(); bsp.onclick = () => specialSummonSunroot(i); acts.append(bsp); }
         else if (c.id === "t35") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (5 Zombie GY)"; bsp.disabled = !canAct || !canSpecialSummonMarksmanBlade(); bsp.onclick = () => specialSummonMarksmanBlade(i); acts.append(bsp); }
+        else if (c.id === "t54") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (2 EARTH + 1 WIND GY)"; bsp.disabled = !canAct || !canSpecialSummonDartweaver(); bsp.onclick = () => specialSummonDartweaver(i); acts.append(bsp); }
         else { const req = tribReq(c), b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = req ? ("Tribute " + req + " & Summon ATK") : "Summon ATK"; b1.disabled = !canAct || G.summonUsed; b1.onclick = () => req ? openTributePicker(c, i, false, req) : summonMonster(c, i, false); const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = req ? ("Tribute " + req + " & Set DEF") : "Set DEF"; b2.disabled = !canAct || G.summonUsed; b2.onclick = () => req ? openTributePicker(c, i, true, req) : summonMonster(c, i, true); acts.append(b1, b2); }
       } else if (c.type === "spell") {
         const qpOppBlocked = c.subtype === "Quick-Play" && !mine;
@@ -3099,7 +3189,7 @@
         }
         const bDir = document.createElement("button"); bDir.type = "button"; bDir.className = "primary";
         bDir.textContent = "Direct Attack (" + aCard.name + ")";
-        bDir.disabled = locked || !!aCard.attacked || (aCard.pos || "atk") !== "atk" || !!aCard.faceDown || (oppTargets.length > 0 && aCard.id !== "t30");
+        bDir.disabled = locked || !!aCard.attacked || (aCard.pos || "atk") !== "atk" || !!aCard.faceDown || (oppTargets.length > 0 && aCard.id !== "t30" && aCard.id !== "t52");
         bDir.onclick = () => declareAttack(selAtk, -1);
         acts.append(bDir);
       }
