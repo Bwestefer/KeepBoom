@@ -982,7 +982,7 @@
     M("cb34","Sunroot Hierophant","Spellcaster",5,2700,2200,"Limit 1. Cannot Normal Summon/Set. Special Summon by banishing 3 LIGHT Fables from GY. Each turn, gain 50 LP per monster you control. Can attack twice in a single turn.", true, "LIGHT", "ranged"),
 
     B("x1","Dragon-Bane Archknight","Spellcaster/Warrior",8,2900,2400,"Solar Arcanist + Scale-Breaker Knight.", "LIGHT", "melee"),
-    B("x2","Tri-Headed Cataclysm Wyrm","Dragon",10,4500,3800,"3x Doomsday Wyrm.", "FIRE", "flyer"),
+    M("m141","Monarchwing Morpho","Insect",6,2100,1300,"Limit 1. Flyer. Must be Special Summoned by Chrysalis Veil. Once per turn: target 1 opponent Fable; put it to sleep so it cannot attack and skips its next Battle Phase. If destroyed by a Trap effect, you can revive it from the GY.", true, "WIND", "flyer"),
     B("x3","Chrono-Blast Mech-Dragon","Dragon/Machine",7,2400,2000,"Coin-Flip Grenadier + Cinder Hatchling.", "FIRE", "flyer"),
     B("x4","Bucket-Mech Overlord","Warrior/Machine",7,2600,2600,"Bucket Head Knight + Goliath Mecha Mk. IV.", "EARTH", "melee"),
     B("x5","Undead War-Squad","Zombie/Warrior",6,2300,1900,"Troll of the Undead + Army Command Squad.", "DARK", "melee"),
@@ -1002,6 +1002,7 @@
     B("x19","Void-Spark Archon","Spellcaster/Dragon",8,2950,2300,"Solar Arcanist + Cinder Hatchling.", "LIGHT", "flyer"),
     B("x20","Tactical Mech Sovereign","Warrior/Machine",8,2700,2800,"General Strike Force + Armored Mech Mk. II.", "EARTH", "melee"),
     M("cb35","Aetherbrew Sovereign","Spellcaster",2,400,100,"FLIP: Look at your opponent's hand, pick 1 card and return it to their deck, then shuffle their deck.", true, "DARK", "ranged"),
+    M("m142","Chrysalis Veil","Insect",2,200,400,"Limit 1. If this card stays face-up on the field for 4 turns without being destroyed: Special Summon 1 Monarchwing Morpho from your hand, deck, or GY.", true, "EARTH", "melee"),
     M("cb36","Dusk Drake, the Bound Sovereign","Spellcaster",4,1900,2400,"Limit 1. No effect.", false, "DARK", "ranged"),
 
     S("s1","Greedy Satchel","Normal","greedy_draw",2,"Limit 1. Draw 2 cards, then place 1 card from your hand on the bottom of your deck."),
@@ -2048,7 +2049,7 @@
     const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "All 5 Fable Zones are full.");
     G.p1.hand.splice(handIdx, 1); selHand = null;
     card.range = inferRange(card.name, card.cardClass, card.desc, card.range);
-    card.faceDown = !!faceDown; card.pos = faceDown ? "def" : "atk"; card.attacked = false; card.summonedTurn = G.turn; card.switchedTurn = G.turn; card.tempAtk = 0; card.negateFlipNext = false; card.flipTriggered = false;
+    card.faceDown = !!faceDown; card.pos = faceDown ? "def" : "atk"; card.attacked = false; card.summonedTurn = G.turn; card.switchedTurn = G.turn; card.tempAtk = 0; card.negateFlipNext = false; card.flipTriggered = false; card.faceUpTurns = faceDown ? 0 : 1; card.sleepTurns = 0; card.skipBattleTurns = 0;
     G.p1.mon[slot] = card; G.summonUsed = true;
     const liveAtk = getLiveStats("p1", card).atk;
     addLog(faceDown ? "set a Fable in FACE DOWN DEF." : ("summoned " + card.name + " [" + card.range.toUpperCase() + "] in ATK (" + liveAtk + " ATK)."), G.p1.name, "p1");
@@ -2064,7 +2065,14 @@
       const tr = G.p2.st[chosenTrapIdx], liveAtk = mon ? getLiveStats("p1", mon).atk : 0;
       if (isTrapValidForEvent(tr, "summon", liveAtk)) {
         sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null; showFXCallout("TRAP: " + tr.name); showClashBeam("fx"); addLog("activated " + tr.name + "!", G.p2.name, "p2");
-        if (tr.eff === "destroy_atk" && mon) { triggerAnim("hit", mon.uid); anims.push({ kind: "hit", uid: mon.uid }); cleanupEquips("p1", mon.uid); sendToGY("p1", mon); G.p1.mon[monIdx] = null; }
+        if (tr.eff === "destroy_atk" && mon) {
+          triggerAnim("hit", mon.uid); anims.push({ kind: "hit", uid: mon.uid }); cleanupEquips("p1", mon.uid);
+          if (mon.id === "m141") {
+            mon.faceDown = false; mon.pos = "atk"; mon.attacked = false; mon.attacksUsed = 0; mon.tempAtk = 0; mon.sleepTurns = 0; mon.skipBattleTurns = 0;
+            addLog("Monarchwing Morpho revived from Trap destruction!", G.p1.name, "p1");
+            showFXCallout("Revived: Monarchwing Morpho");
+          } else { sendToGY("p1", mon); G.p1.mon[monIdx] = null; }
+        }
         else if (tr.eff === "negate_burn") G.p1.lp = Math.max(0, G.p1.lp - tr.val);
         modal("Trap Activated!", G.lastLog, null, true);
       }
@@ -2219,6 +2227,31 @@
         modal("Dawnflask Alchemist", "Waiting for " + oppName + " to choose 1 card from their hand or the top of their deck to discard...", null, false, null, true);
         renderDuel();
       }
+    } else if (card.id === "m142") {
+      if ((card.faceUpTurns || 0) < 4) return modal("Not Ready", "Chrysalis Veil must stay face-up for 4 turns first.");
+      const findMorpho = arr => arr.findIndex(x => x && x.id === "m141");
+      let src = null, idx = -1;
+      if ((idx = findMorpho(G.p1.hand)) !== -1) src = "hand";
+      else if ((idx = findMorpho(G.p1.deck)) !== -1) src = "deck";
+      else if ((idx = findMorpho(ensureGY("p1"))) !== -1) src = "gy";
+      if (!src) return modal("No Butterfly", "No Monarchwing Morpho in your hand, deck, or GY.");
+      const morph = src === "hand" ? G.p1.hand.splice(idx, 1)[0] : src === "deck" ? G.p1.deck.splice(idx, 1)[0] : ensureGY("p1").splice(idx, 1)[0];
+      morph.faceDown = false; morph.pos = "atk"; morph.attacked = false; morph.attacksUsed = 0; morph.summonedTurn = G.turn; morph.switchedTurn = G.turn; morph.tempAtk = 0; morph.faceUpTurns = 1; morph.sleepTurns = 0; morph.skipBattleTurns = 0;
+      cleanupEquips("p1", card.uid); sendToGY("p1", card); G.p1.mon[slotIdx] = morph;
+      addLog("hatched Chrysalis Veil into Monarchwing Morpho from " + src + "!", G.p1.name, "p1");
+      triggerAnim("lay", morph.uid); triggerAnim("fx", morph.uid); showClashBeam("fx"); showFXCallout("Emerged: Monarchwing Morpho!");
+      sync(null, [{ kind: "lay", uid: morph.uid }, { kind: "fx", uid: morph.uid }]); renderDuel();
+    } else if (card.id === "m141") {
+      const targets = G.p2.mon.map((m, i) => m ? { m, i } : null).filter(Boolean);
+      if (!targets.length) return modal("No Target", "Your opponent controls no Fables.");
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      targets.forEach(({ m }) => wrap.appendChild(makePickRow(m.faceDown ? "Face-Down Fable" : m.name, m.faceDown ? null : m, "p2", "Sleep", "primary", () => {
+        closeModal(); m.sleepTurns = 1; m.skipBattleTurns = 1; card.effectUsedTurn = G.turn;
+        addLog("put " + (m.faceDown ? "a face-down Fable" : m.name) + " to sleep (skips next Battle Phase)!", G.p1.name, "p1");
+        triggerAnim("fx", m.uid); showClashBeam("fx"); showFXCallout("Asleep: Next Battle Skipped");
+        sync(null, [{ kind: "fx", uid: m.uid }]); renderDuel();
+      }, !m.faceDown)));
+      modal("Monarchwing Morpho", "Choose 1 opponent Fable to fall asleep:", wrap, true);
     }
   }
   function tributeValueForMonster(m) {
@@ -2249,7 +2282,7 @@
   }
   function declareAttack(atkIdx, defIdx) {
     if (waitingForTrap || pendingFlipPause || bannerLock || matchClosed) return;
-    const atkC = G.p1.mon[atkIdx]; if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked) return;
+    const atkC = G.p1.mon[atkIdx]; if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked || (atkC.sleepTurns || 0) > 0) return;
     const atkRange = inferRange(atkC.name, atkC.cardClass, atkC.desc, atkC.range);
     if (defIdx >= 0) {
       const defC = G.p2.mon[defIdx];
@@ -2287,7 +2320,8 @@
   }
   function finishEndTurn() {
     selHand = selField = selFieldST = selAtk = null; G.turn++; G.active = "p2"; G.phase = "Main 1"; G.summonUsed = false;
-    G.p1.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p2.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; } });
+    G.p1.mon.forEach(m => { if (m) { m.tempAtk = 0; if (!m.faceDown) m.faceUpTurns = (m.faceUpTurns || 0) + 1; if (m.sleepTurns) m.sleepTurns = Math.max(0, m.sleepTurns - 1); if (m.skipBattleTurns) m.skipBattleTurns = Math.max(0, m.skipBattleTurns - 1); } });
+    G.p2.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; if (!m.faceDown) m.faceUpTurns = (m.faceUpTurns || 0) + 1; if (m.sleepTurns) m.sleepTurns = Math.max(0, m.sleepTurns - 1); if (m.skipBattleTurns) m.skipBattleTurns = Math.max(0, m.skipBattleTurns - 1); } });
     const sunrootP2 = G.p2.mon.some(m => m && !m.faceDown && m.id === "cb34");
     if (sunrootP2) { const gain = G.p2.mon.filter(Boolean).length * 50; G.p2.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p2.name, "p2"); }
     const anims = []; if (G.p2.deck.length) { const dr = G.p2.deck.pop(); G.p2.hand.push(dr); anims.push({ kind: "draw", uid: dr.uid }); }
@@ -2419,7 +2453,14 @@
         bp.disabled = c.switchedTurn === G.turn || c.summonedTurn === G.turn || c.attacked || lockedDef;
         bp.onclick = () => { const wasFD = c.faceDown; c.faceDown = false; c.pos = wasFD ? "atk" : (c.pos === "atk" ? "def" : "atk"); c.switchedTurn = G.turn; triggerAnim("flip", c.uid); showClashBeam("fx"); selField = null; const handled = wasFD ? triggerFlipOnReveal("p1", c, { source: "flip_summon" }) : false; if (!handled) sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel(); };
         acts.append(bp);
-        if (!c.faceDown && ["m32", "m131", "m135", "cb17"].includes(c.id)) { const be = document.createElement("button"); be.type = "button"; be.className = "ok"; be.textContent = c.id === "cb17" ? "Activate Effect (400 LP)" : "Activate Effect"; be.disabled = c.id === "cb17" ? (!!G.p1.dawnflaskUsed || G.p1.lp <= 400 || (!G.p2.hand.length && !G.p2.deck.length)) : (c.effectUsedTurn === G.turn); be.onclick = () => activateMonsterIgnition(c, idx); acts.append(be); }
+        if (!c.faceDown && ["m32", "m131", "m135", "cb17", "m141", "m142"].includes(c.id)) {
+          const be = document.createElement("button"); be.type = "button"; be.className = "ok";
+          be.textContent = c.id === "cb17" ? "Activate Effect (400 LP)" : c.id === "m142" ? ("Hatch (" + (c.faceUpTurns || 0) + "/4)") : c.id === "m141" ? "Put to Sleep" : "Activate Effect";
+          be.disabled = c.id === "cb17" ? (!!G.p1.dawnflaskUsed || G.p1.lp <= 400 || (!G.p2.hand.length && !G.p2.deck.length))
+            : c.id === "m142" ? ((c.faceUpTurns || 0) < 4 || c.effectUsedTurn === G.turn)
+            : (c.effectUsedTurn === G.turn);
+          be.onclick = () => activateMonsterIgnition(c, idx); acts.append(be);
+        }
       }
     } else if (selFieldST !== null && G.p1.st[selFieldST]) {
       const c = G.p1.st[selFieldST], idx = selFieldST;
@@ -2431,6 +2472,9 @@
     } else if (selHand !== null && G.p1.hand[selHand]) {
       const c = G.p1.hand[selHand], i = selHand, canAct = mine && G.phase !== "Battle" && !locked, bv = document.createElement("button"); bv.type = "button"; bv.textContent = "View"; bv.onclick = () => viewCardPopup(c, null); acts.append(bv);
       if (c.type === "monster") {
+        if (c.id === "m141") {
+          const bLock = document.createElement("button"); bLock.type = "button"; bLock.disabled = true; bLock.textContent = "Chrysalis Veil Only"; acts.append(bLock);
+        } else 
         if (c.id === "m42") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (GY Banish)"; bsp.disabled = !canAct || !canSpecialSummonParagon(); bsp.onclick = () => specialSummonParagon(i); acts.append(bsp); }
         else if (c.id === "cb34") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (3 LIGHT GY)"; bsp.disabled = !canAct || !canSpecialSummonSunroot(); bsp.onclick = () => specialSummonSunroot(i); acts.append(bsp); }
         else { const req = tribReq(c), b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = req ? ("Tribute " + req + " & Summon ATK") : "Summon ATK"; b1.disabled = !canAct || G.summonUsed; b1.onclick = () => req ? openTributePicker(c, i, false, req) : summonMonster(c, i, false); const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = req ? ("Tribute " + req + " & Set DEF") : "Set DEF"; b2.disabled = !canAct || G.summonUsed; b2.onclick = () => req ? openTributePicker(c, i, true, req) : summonMonster(c, i, true); acts.append(b1, b2); }
