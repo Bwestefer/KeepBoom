@@ -2631,7 +2631,12 @@
   }
   function declareAttack(atkIdx, defIdx) {
     if (waitingForTrap || pendingFlipPause || bannerLock || matchClosed) return;
-    const atkC = G.p1.mon[atkIdx]; if (!atkC || atkC.faceDown || atkC.pos !== "atk" || atkC.attacked || (atkC.sleepTurns || 0) > 0) return;
+    const atkC = G.p1.mon[atkIdx];
+    if (!atkC) return;
+    if (atkC.faceDown) return modal("Face-Down Fable", "Flip Summon this Fable before attacking.");
+    if ((atkC.pos || "atk") !== "atk") return modal("Defense Position", atkC.name + " is in DEF position and cannot attack.");
+    if (atkC.attacked) return modal("Already Attacked", atkC.name + " has already attacked this turn.");
+    if ((atkC.sleepTurns || 0) > 0) return modal("Asleep", atkC.name + " cannot attack while asleep.");
     const atkRange = inferRange(atkC.name, atkC.cardClass, atkC.desc, atkC.range);
     if (defIdx >= 0) {
       const defC = G.p2.mon[defIdx];
@@ -2816,7 +2821,15 @@
         } else z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + '"><div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
         z.onclick = () => {
           if (locked) return;
-          if (mine && G.phase === "Battle" && isMon) { if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) { selAtk = i; selHand = selField = selFieldST = null; renderDuel(); return; } if (side === "p2" && selAtk !== null) { if (c) { declareAttack(selAtk, i); return; } declareAttack(selAtk, -1); return; } }
+          if (mine && G.phase === "Battle" && isMon) {
+            if (side === "p1" && c && !c.faceDown && (c.pos || "atk") === "atk" && !c.attacked && !(c.sleepTurns || 0)) {
+              selAtk = i; selHand = selField = selFieldST = null; renderDuel(); return;
+            }
+            if (side === "p2" && selAtk !== null) {
+              if (c) { declareAttack(selAtk, i); return; }
+              declareAttack(selAtk, -1); return;
+            }
+          }
           if (side === "p1" && isMon && c) { selHand = selFieldST = null; selField = i; renderDuel(); return; }
           if (side === "p1" && !isMon && c) { selHand = selField = null; selFieldST = i; renderDuel(); return; }
           if (c && !c.faceDown) viewCardPopup(c, side);
@@ -2944,7 +2957,14 @@
         acts.append(b1);
       }
     }
-    
+    if (mine && G.phase === "Battle" && selAtk !== null && G.p1.mon[selAtk]) {
+      const aCard = G.p1.mon[selAtk];
+      const bDir = document.createElement("button"); bDir.type = "button"; bDir.className = "primary";
+      bDir.textContent = "Direct Attack (" + aCard.name + ")";
+      bDir.disabled = locked || (G.p2.mon.some(Boolean) && aCard.id !== "t30");
+      bDir.onclick = () => declareAttack(selAtk, -1);
+      acts.append(bDir);
+    }
   }
 
   $("btn-battle").onclick = () => { if (!G || G.active !== "p1" || G.turn === 1 || waitingForTrap || pendingFlipPause || bannerLock || matchClosed) return; G.phase = "Battle"; selHand = selField = selFieldST = null; addLog("entered Battle Phase.", G.p1.name, "p1"); sync({ title: "BATTLE PHASE", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel(); showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p1.name.toUpperCase()); };
