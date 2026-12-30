@@ -921,7 +921,7 @@
     M("cb31","Loamguard Cub","Beast",1,300,400,"When opp Fable declares an attack: discard this card from hand; negate that attack.", true, "EARTH", "melee"),
     M("cb32","Starlit Familiar","Spellcaster",1,300,200,"If Normal or Flip Summoned: add 1 Bind card or 1 Spellcaster Fable (1700 ATK) from Deck to hand.", true, "LIGHT", "ranged"),
     M("cb33","Zephyrfiend Revenant","Fiend",6,2200,1200,"A windswept revenant that answers the call of the storm. (No effect)", false, "WIND", "melee"),
-    M("cb34","Sunroot Hierophant","Spellcaster",5,1900,1600,"Cannot Normal Summon/Set. Special Summon by banishing 3 LIGHT Fables from GY. Each turn, gain 50 LP per monster you control.", true, "LIGHT", "ranged"),
+    M("cb34","Sunroot Hierophant","Spellcaster",5,2700,2200,"Cannot Normal Summon/Set. Special Summon by banishing 3 LIGHT Fables from GY. Each turn, gain 50 LP per monster you control. Can attack twice in a single turn.", true, "LIGHT", "ranged"),
 
     B("x1","Dragon-Bane Archknight","Spellcaster/Warrior",8,2900,2400,"Solar Arcanist + Scale-Breaker Knight.", "LIGHT", "melee"),
     B("x2","Tri-Headed Cataclysm Wyrm","Dragon",10,4500,3800,"3x Doomsday Wyrm.", "FIRE", "flyer"),
@@ -1724,7 +1724,7 @@
       const base = byId(id) || {};
       return Object.assign({}, base, {
         range: (base.type === "monster" || base.type === "bind") ? inferRange(base.name, base.cardClass, base.desc, base.range) : undefined,
-        uid: Math.random().toString(36).slice(2, 9), faceDown: false, pos: "atk", attacked: false, summonedTurn: 0, switchedTurn: 0, equippedUid: null, tempAtk: 0, effectUsedTurn: 0, negateFlipNext: false, flipTriggered: false
+        uid: Math.random().toString(36).slice(2, 9), faceDown: false, pos: "atk", attacked: false, attacksUsed: 0, summonedTurn: 0, switchedTurn: 0, equippedUid: null, tempAtk: 0, effectUsedTurn: 0, negateFlipNext: false, flipTriggered: false
       });
     });
   }
@@ -1755,7 +1755,7 @@
     const pair = canSpecialSummonParagon(); if (!pair) return modal("Requirement Not Met", "Banish 1 Spellcaster + 1 Zombie/Fiend from GY first.");
     const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
     const card = G.p1.hand.splice(handIdx, 1)[0]; selHand = null; pair.sort((a, b) => b - a).forEach(i => ensureGY("p1").splice(i, 1));
-    card.faceDown = false; card.pos = "atk"; card.attacked = false; card.summonedTurn = G.turn; card.switchedTurn = G.turn; G.p1.mon[slot] = card;
+    card.faceDown = false; card.pos = "atk"; card.attacked = false; card.attacksUsed = 0; card.summonedTurn = G.turn; card.switchedTurn = G.turn; G.p1.mon[slot] = card;
     triggerAnim("lay", card.uid); triggerAnim("fx", card.uid); showClashBeam("fx"); showFXCallout("GY Banish Summon: Solar-Eclipse Paragon!"); addLog("Special Summoned Solar-Eclipse Paragon!", G.p1.name, "p1"); sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: card.uid }]); renderDuel();
   }
   function canSpecialSummonSunroot() {
@@ -2044,7 +2044,7 @@
     finalizeAttack(atkIdx, defIdx, -1);
   }
   function finalizeAttack(atkIdx, defIdx, chosenTrapIdx) {
-    const atkC = G.p1.mon[atkIdx]; if (!atkC) return; const atkVal = getLiveStats("p1", atkC).atk; atkC.attacked = true; selAtk = null;
+    const atkC = G.p1.mon[atkIdx]; if (!atkC) return; const atkVal = getLiveStats("p1", atkC).atk; atkC.attacksUsed = (atkC.attacksUsed || 0) + 1; const maxAtks = atkC.id === "cb34" ? 2 : 1; atkC.attacked = atkC.attacksUsed >= maxAtks; selAtk = null;
     const anims = [{ kind: "atk", uid: atkC.uid }]; triggerAnim("atk", atkC.uid); showClashBeam("atk");
     if (chosenTrapIdx >= 0 && G.p2.st[chosenTrapIdx] && G.p2.st[chosenTrapIdx].type === "trap") {
       const tr = G.p2.st[chosenTrapIdx]; sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null; showFXCallout("TRAP: " + tr.name); addLog("activated " + tr.name + " against " + atkC.name + "!", G.p2.name, "p2");
@@ -2062,7 +2062,7 @@
   }
   function finishEndTurn() {
     selHand = selField = selFieldST = selAtk = null; G.turn++; G.active = "p2"; G.phase = "Main 1"; G.summonUsed = false;
-    G.p1.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p2.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; } });
+    G.p1.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p2.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; } });
     const sunrootP2 = G.p2.mon.some(m => m && !m.faceDown && m.id === "cb34");
     if (sunrootP2) { const gain = G.p2.mon.filter(Boolean).length * 50; G.p2.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p2.name, "p2"); }
     const anims = []; if (G.p2.deck.length) { const dr = G.p2.deck.pop(); G.p2.hand.push(dr); anims.push({ kind: "draw", uid: dr.uid }); }
@@ -2103,7 +2103,7 @@
   }
   function resolveAIAttack(atkIdx, defIdx, playerTrapIdx) {
     if (!G || G.over) return; const atkC = G.p2.mon[atkIdx]; if (!atkC) { aiTimer = setTimeout(stepAIAttack, 700); return; }
-    const atkVal = getLiveStats("p2", atkC).atk; atkC.attacked = true; triggerAnim("atk", atkC.uid); showClashBeam("atk");
+    const atkVal = getLiveStats("p2", atkC).atk; atkC.attacksUsed = (atkC.attacksUsed || 0) + 1; atkC.attacked = atkC.attacksUsed >= (atkC.id === "cb34" ? 2 : 1); triggerAnim("atk", atkC.uid); showClashBeam("atk");
     const afterAttack = () => { renderDuel(); if (!checkSoloEnd() && !pendingFlipPause) aiTimer = setTimeout(stepAIAttack, 1250); };
     if (playerTrapIdx >= 0 && G.p1.st[playerTrapIdx]) { const tr = G.p1.st[playerTrapIdx]; sendToGY("p1", tr); G.p1.st[playerTrapIdx] = null; addLog("activated " + tr.name + " against " + atkC.name + ".", G.p1.name, "p1"); showFXCallout("TRAP: " + tr.name); if (tr.eff === "destroy_atk") { cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null; } else if (tr.eff === "negate_heal") G.p1.lp += tr.val; else if (tr.eff === "negate_burn") G.p2.lp = Math.max(0, G.p2.lp - tr.val); afterAttack(); return; }
     if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p2.name, "p2"); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); afterAttack(); return; }
@@ -2111,7 +2111,7 @@
     if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) return; }
     finishPair();
   }
-  function endAITurn() { if (!isSolo || !G || G.over) return; while (G.p2.hand.length > 6) sendToGY("p2", G.p2.hand.pop()); G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; } }); if (G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); } const sunrootP1 = G.p1.mon.some(m => m && !m.faceDown && m.id === "cb34"); if (sunrootP1) { const gain = G.p1.mon.filter(Boolean).length * 50; G.p1.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p1.name, "p1"); } addLog("Draw Phase • drew a card.", G.p1.name, "p1"); renderDuel(); showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1"); }
+  function endAITurn() { if (!isSolo || !G || G.over) return; while (G.p2.hand.length > 6) sendToGY("p2", G.p2.hand.pop()); G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; } }); if (G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); } const sunrootP1 = G.p1.mon.some(m => m && !m.faceDown && m.id === "cb34"); if (sunrootP1) { const gain = G.p1.mon.filter(Boolean).length * 50; G.p1.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p1.name, "p1"); } addLog("Draw Phase • drew a card.", G.p1.name, "p1"); renderDuel(); showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1"); }
 
   function renderDuel() {
     if (!G) return; const mine = G.active === "p1";
@@ -2157,7 +2157,7 @@
           const defTxt = st.defBonus ? ('<span class="boosted">' + st.def + "</span>") : st.def;
           const art = cardSprite(c.id), artImg = art ? '<img class="tile-art" src="' + art + '" alt="">' : "";
           const rngTag = '<span class="rng-tag rng-' + defRange + '">' + defRange + '</span>';
-          z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + stateCls + posCls + animCls + '">' + artImg + '<div><span class="pos-tag">' + posLabel + '</span>' + rngTag + ' <strong>' + c.name + "</strong></div><div>" + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : "") + "</div></div>";
+          z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + stateCls + posCls + animCls + '">' + artImg + '<div><span class="pos-tag">' + posLabel + '</span>' + rngTag + ' <strong>' + c.name + "</strong></div><div>" + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : (c.id === "cb34" && (c.attacksUsed || 0) === 1 ? " • 1 ATK LEFT" : "")) + "</div></div>";
         } else z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + '"><div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
         z.onclick = () => {
           if (locked) return;
