@@ -362,6 +362,47 @@
   .modal-card { background: var(--panel); border: 2px solid var(--gold); border-radius: 12px; padding: 18px; max-width: 480px; width: 100%; text-align: center; }
   .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: left; margin-top: 8px; }
   .edit-grid label { font-size: 0.72rem; color: var(--gold); font-weight: 700; display: block; margin-bottom: 2px; }
+
+  @media (max-width: 959px) {
+    body { padding: 4px; overflow-x: hidden; }
+    #s-duel.active {
+      height: 100dvh; max-height: 100dvh; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    #s-duel .duel-layout {
+      display: flex; flex-direction: column; gap: 4px;
+      height: 100%; max-height: 100%; overflow: hidden;
+    }
+    #s-duel .duel-wrap {
+      display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; gap: 3px;
+    }
+    #s-duel .duel-wrap > .row { gap: 4px; margin-bottom: 0 !important; flex-wrap: nowrap; overflow-x: auto; }
+    #s-duel .duel-wrap > .row button { padding: 4px 6px; font-size: 0.66rem; white-space: nowrap; border-radius: 6px; }
+    #s-duel .duel-wrap > .row .pill, #s-duel .duel-wrap > .row .muted { font-size: 0.66rem; white-space: nowrap; }
+    #s-duel .lp-bar { padding: 3px 7px; margin-bottom: 0; border-radius: 6px; gap: 4px; }
+    #s-duel .lp-bar strong { font-size: 0.72rem; }
+    #s-duel .lp-bar .pill { font-size: 0.6rem; padding: 1px 5px; }
+    #s-duel .lp-bar button.small { padding: 2px 5px; font-size: 0.6rem; }
+    #s-duel .lp-val { font-size: 0.82rem; }
+    #s-duel .opp-hand-bar { min-height: 22px; margin-bottom: 0; padding: 2px 5px; gap: 3px; }
+    #s-duel .opp-card-back { width: 14px; height: 20px; }
+    #s-duel .opp-hand-bar .muted { font-size: 0.62rem; }
+    #s-duel .board-half { padding: 3px; margin-bottom: 0; border-radius: 7px; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+    #s-duel .zrow { gap: 3px; margin-bottom: 0; flex: 1; min-height: 0; }
+    #s-duel .zone { height: 100%; min-height: 44px; border-radius: 5px; }
+    #s-duel .zone .c-tile { font-size: 0.48rem; padding: 2px; }
+    #s-duel .zone .tile-art { width: 18px; height: 18px; }
+    #s-duel .status-line { padding: 3px 7px; font-size: 0.66rem; margin-bottom: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #s-duel .duel-wrap > .panel { padding: 4px 5px !important; margin-bottom: 0; flex-shrink: 0; }
+    #s-duel .hand-bar { min-height: 68px; max-height: 76px; padding: 2px 0; gap: 4px; }
+    #s-duel .hand-bar .c-tile { min-width: 82px; max-width: 82px; min-height: 62px; padding: 3px 4px; font-size: 0.5rem; line-height: 1.08; gap: 2px; }
+    #s-duel .hand-bar .attr-badge, #s-duel .hand-bar .rng-tag { font-size: 0.44rem; padding: 0 3px; }
+    #s-duel .hand-bar .stat-chip { font-size: 0.5rem; padding: 0 4px; }
+    #s-duel #my-actions { margin-top: 3px !important; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
+    #s-duel #my-actions button { padding: 4px 7px; font-size: 0.66rem; white-space: nowrap; }
+    #s-duel .log-panel { display: none; }
+  }
+
 </style>
 </head>
 <body>
@@ -1778,10 +1819,8 @@
       turn: 1, active: myTurnFirst ? "p1" : "p2", phase: "Main 1", summonUsed: false, over: false,
       lastLog: myTurnFirst ? "Duel started! It's your turn." : ("Duel started! Waiting for " + oppName + "."),
       log: [{ turn: 1, side: myTurnFirst ? "p1" : "p2", tag: myTurnFirst ? "YOU" : "OPP", text: (myTurnFirst ? (isHost ? hName : gName) : (isHost ? gName : hName)) + " goes first!" }],
-      const p1Deck = (Array.isArray(hCards) && hCards.length) ? (isHost ? hCards : gCards) : shuffleDeck((allDecks()[isHost ? hDeckIdx : gDeckIdx] || STARTERS[0]).cards);
-    const p2Deck = (Array.isArray(gCards) && gCards.length) ? (isHost ? gCards : hCards) : shuffleDeck((allDecks()[isHost ? gDeckIdx : hDeckIdx] || STARTERS[0]).cards);
-    p1: { name: isHost ? hName : gName, lp: 8000, deck: p1Deck, hand: p1Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false },
-      p2: { name: isHost ? gName : hName, lp: 8000, deck: p2Deck, hand: p2Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false }
+      p1: { name: isHost ? hName : gName, lp: 8000, deck: (isHost ? hCards : gCards), hand: (isHost ? hCards : gCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false },
+      p2: { name: isHost ? gName : hName, lp: 8000, deck: (isHost ? gCards : hCards), hand: (isHost ? gCards : hCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false }
     };
     prevLP = { p1: 8000, p2: 8000 }; selHand = selField = selFieldST = selAtk = null; waitingForTrap = false; pendingFlipPause = false;
     saveLastState(); $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
