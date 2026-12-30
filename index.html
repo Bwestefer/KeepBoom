@@ -1101,7 +1101,7 @@
     T("t18","Shield Bash","Normal","negate_heal",0,"Negate the attack.","attack",0),
     T("t19","Blast Mine","Normal","destroy_atk",0,"Destroy attacking Fable with 1800+ ATK.","attack",1800),
     T("t20","Final Counter","Normal","negate_heal",1000,"Negate direct attack and gain +1000 LP.","attack",0),
-    T("t21","Pitfall","Normal","destroy_atk",0,"When opp summons 1500+ ATK Fable, destroy it.","summon",1500),
+    T("t21","Pitfall","Normal","destroy_atk",0,"When opp summons a non-Flyer Fable with 1500+ ATK, destroy it (cannot destroy Flyers).","summon",1500),
     T("t22","Graveyard Anchor","Continuous","gy_anchor",0,"Continuous: Activate during your Main Phase to revive 1 Fable from either GY. When this card is destroyed, destroy that Fable.","manual",0),
     T("t23","Gravity Snare","Normal","negate_heal",0,"Negate summon response.","summon",0),
     S("t24","ATK and DEF Switch","Normal","swap_all_stats",0,"All monsters on the field swap their ATK and DEF until the end of the next turn."),
@@ -1791,7 +1791,7 @@
   function isTrapValidForEvent(c, eventType, atkVal) {
     if (isTrapNegatedByCryptWarden()) return false;
     if (!c || c.type !== "trap" || c.trigger === "manual") return false;
-    if (c.id === "t21") return eventType === "summon" && atkVal >= 1500;
+    if (c.id === "t21") return eventType === "summon" && atkVal >= 1500 && String(c._eventRange || "").toLowerCase() !== "flyer";
     if (eventType === "attack" && c.trigger !== "attack") return false;
     if (eventType === "summon" && c.trigger !== "summon") return false;
     return (c.minAtk || 0) <= atkVal;
@@ -1820,7 +1820,7 @@
     else if (msg.type === "rps_throw") { oppRps = msg.throw; checkRpsResult(); }
     else if (msg.type === "start_match") initDuel(msg.firstIsHost, msg.hostName, msg.guestName, msg.hostDeckIdx, msg.guestDeckIdx, msg.hCards, msg.gCards);
     else if (msg.type === "trap_prompt" && G && !matchClosed) {
-      const val = Number(msg.atkVal || 0), validTraps = G.p1.st.map((c, i) => isTrapValidForEvent(c, msg.eventType, val) ? { c, i } : null).filter(Boolean);
+      const val = Number(msg.atkVal || 0), validTraps = G.p1.st.map((c, i) => { if (c) c._eventRange = msg.atkRange || (msg.atkCard && msg.atkCard.range) || ""; return isTrapValidForEvent(c, msg.eventType, val) ? { c, i } : null; }).filter(Boolean);
       if (!validTraps.length) { send({ type: "trap_response", eventType: msg.eventType, atkIdx: msg.atkIdx, defIdx: msg.defIdx, monIdx: msg.monIdx, trapIdx: -1 }); return; }
       const defCard = (msg.defIdx >= 0 && G.p1.mon[msg.defIdx]) ? G.p1.mon[msg.defIdx] : null;
       const wrap = buildTrapPromptUI({ eventType: msg.eventType, atkName: msg.atkName, atkLv: msg.atkLv, atkClass: msg.atkClass, atkVal: val, atkDef: msg.atkDef, defIdx: msg.defIdx, defName: defCard ? defCard.name : null, atkCard: msg.atkCard || null }, validTraps, trapIdx => send({ type: "trap_response", eventType: msg.eventType, atkIdx: msg.atkIdx, defIdx: msg.defIdx, monIdx: msg.monIdx, trapIdx }), () => send({ type: "trap_response", eventType: msg.eventType, atkIdx: msg.atkIdx, defIdx: msg.defIdx, monIdx: msg.monIdx, trapIdx: -1 }));
@@ -2387,8 +2387,8 @@
     addLog(faceDown ? "set a Fable in FACE DOWN DEF." : ("summoned " + card.name + " [" + card.range.toUpperCase() + "] in ATK (" + liveAtk + " ATK)."), G.p1.name, "p1");
     triggerAnim("lay", card.uid); sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel();
     if (!faceDown) {
-      if (isSolo) { const tIdx = chooseCPUTrap("summon", liveAtk); if (tIdx !== -1) finalizeSummonTrap(slot, tIdx); }
-      else if (G.p2.st.some(t => isTrapValidForEvent(t, "summon", liveAtk))) { waitingForTrap = true; send({ type: "trap_prompt", eventType: "summon", monIdx: slot, atkName: card.name, atkLv: card.lv, atkClass: card.cardClass, atkVal: liveAtk, atkDef: card.def, atkCard: card }); modal("Summon Declared", "Waiting for " + oppName + "...", null, false, null, true); }
+      if (isSolo) { const tIdx = chooseCPUTrap("summon", liveAtk, card.range); if (tIdx !== -1) finalizeSummonTrap(slot, tIdx); }
+      else if (G.p2.st.some(t => { if (t) t._eventRange = card.range; return isTrapValidForEvent(t, "summon", liveAtk); })) { waitingForTrap = true; send({ type: "trap_prompt", eventType: "summon", monIdx: slot, atkName: card.name, atkLv: card.lv, atkClass: card.cardClass, atkVal: liveAtk, atkDef: card.def, atkRange: card.range, atkCard: card }); modal("Summon Declared", "Waiting for " + oppName + "...", null, false, null, true); }
     }
   }
   function finalizeSummonTrap(monIdx, chosenTrapIdx) {
@@ -2398,7 +2398,8 @@
       if (isTrapValidForEvent(tr, "summon", liveAtk)) {
         sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null; showFXCallout("TRAP: " + tr.name); showClashBeam("fx"); addLog("activated " + tr.name + "!", G.p2.name, "p2");
         if (tr.eff === "destroy_atk" && mon) {
-          if (tr.id !== "t21" || liveAtk >= 1500) {
+          const isFlyer = String(mon.range || "").toLowerCase() === "flyer";
+          if (tr.id !== "t21" || (liveAtk >= 1500 && !isFlyer)) {
             triggerAnim("hit", mon.uid); anims.push({ kind: "hit", uid: mon.uid }); cleanupEquips("p1", mon.uid);
             sendToGY("p1", mon); G.p1.mon[monIdx] = null;
             addLog("destroyed " + mon.name + " with " + tr.name + "!", G.p2.name, "p2");
@@ -2901,7 +2902,7 @@
     showPhaseBanner("TURN " + G.turn, G.p2.name.toUpperCase() + " • DRAW & MAIN PHASE 1", () => { if (isSolo && G && !G.over) scheduleAITurn(); });
   }
   function openDiscardModal() { const need = G.p1.hand.length - 6; if (need <= 0) return finishEndTurn(); const wrap = document.createElement("div"); wrap.className = "gy-list"; G.p1.hand.forEach((c, idx) => wrap.appendChild(makePickRow(c.name, c, null, "Discard", "primary", () => { sendToGY("p1", G.p1.hand.splice(idx, 1)[0]); renderDuel(); if (G.p1.hand.length > 6) openDiscardModal(); else { closeModal(); finishEndTurn(); } }, true))); modal("Hand Limit (Max 6)", "Discard " + need + " card(s):", wrap, false); }
-  function chooseCPUTrap(eventType, atkVal) { if (!G) return -1; const valid = G.p2.st.map((c, i) => isTrapValidForEvent(c, eventType, atkVal) ? { c, i } : null).filter(Boolean); if (!valid.length) return -1; if (soloDiff === "easy" && Math.random() < 0.6) return -1; if (soloDiff === "medium" && Math.random() < 0.25) return -1; return valid[0].i; }
+  function chooseCPUTrap(eventType, atkVal, atkRange) { if (!G) return -1; const valid = G.p2.st.map((c, i) => { if (c) c._eventRange = atkRange || ""; return isTrapValidForEvent(c, eventType, atkVal) ? { c, i } : null; }).filter(Boolean); if (!valid.length) return -1; if (soloDiff === "easy" && Math.random() < 0.6) return -1; if (soloDiff === "medium" && Math.random() < 0.25) return -1; return valid[0].i; }
   function checkSoloEnd() { if (!G || G.over) return false; if (G.p1.lp <= 0 || G.p2.lp <= 0) { G.over = true; const iWon = G.p2.lp <= 0 && G.p1.lp > 0, draw = G.p1.lp <= 0 && G.p2.lp <= 0; modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), "Match ended.", null, true, returnToMainMenu); return true; } return false; }
   function scheduleAITurn() { if (aiTimer) clearTimeout(aiTimer); aiTimer = setTimeout(runAIMain, 850); }
   function runAIMain() {
