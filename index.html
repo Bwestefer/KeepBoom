@@ -890,7 +890,7 @@
     // ---- 46 Reference Batch Cards (Deduplicated + Riptide Hatchling + Sunroot Hierophant) ----
     M("cb01","Sunlit Tomekeeper","Spellcaster",2,600,1200,"FLIP: Target 1 Spell card in your GY; add it to your hand.", true, "LIGHT", "ranged"),
     M("cb02","Bucket Head Knight (Batch)","Warrior",4,1700,1400,"A fearless knight wearing a dented bucket. Holds the keep with unwavering grit.", false, "EARTH", "melee"),
-    M("cb03","Duskveil Adept (Batch)","Spellcaster",4,1900,1300,"An elite disciple of the dusk veil. Needs no trickery—his raw spellcraft overwhelms the unprepared.", false, "DARK", "ranged"),
+    M("cb03","Duskveil Adept (Batch)","Spellcaster",4,1600,1300,"An elite disciple of the dusk veil. Needs no trickery—his raw spellcraft overwhelms the unprepared.", false, "DARK", "ranged"),
     M("cb04","Riptide Hatchling","Dragon",2,600,400,"Limit 2. When destroyed on the battlefield and sent to the GY: pay 1000 LP; add 1 Astral Wyrm from your deck to your hand.", true, "WATER", "flyer"),
     M("cb05","Steamforge Wyrm","Dragon",7,2600,2100,"Cannot be Normal Summoned/Set. Special Summon by banishing 1 WATER and 1 FIRE monster from GY. If destroyed: pay 2000 LP to top-deck & skip next 2 Draw Phases.", true, "WATER", "flyer"),
     M("cb06","Reefcoil Drake","Dragon",4,0,2600,"If attacked in DEF, after damage calculation change it to ATK.", true, "WATER", "flyer"),
@@ -944,7 +944,7 @@
     B("x19","Void-Spark Archon","Spellcaster/Dragon",8,2950,2300,"Solar Arcanist + Cinder Hatchling.", "LIGHT", "flyer"),
     B("x20","Tactical Mech Sovereign","Warrior/Machine",8,2700,2800,"General Strike Force + Armored Mech Mk. II.", "EARTH", "melee"),
     B("cb35","Aetherbrew Sovereign","Spellcaster",9,3200,2600,"Malicevial Alchemist + Dawnflask Alchemist. On Bind Summon: destroy up to 2 opp cards & gain 800 LP each. Quick 1/turn: banish GY Spell to negate +400 ATK.", "DARK", "ranged"),
-    B("cb36","Dusk Drake, the Bound Sovereign","Dragon",10,3200,2400,"Dusk Mage + Dragonseer Drake (must be face-up on field). Indestructible turn summoned; Battle +200 ATK per Dragon on field/GYs.", "DARK", "flyer"),
+    M("cb36","Dusk Drake, the Bound Sovereign","Spellcaster",4,1900,2400,"Limit 1. No effect.", false, "DARK", "ranged"),
 
     S("s1","Greedy Satchel","Normal","greedy_draw",2,"Limit 1. Draw 2 cards, then place 1 card from your hand on the bottom of your deck."),
     S("s2","Second Wind","Normal","revive",0,"Limit 1. Revive 1 Fable from either GY in ATK (cannot attack this turn)."),
@@ -1094,7 +1094,7 @@
     x9: ["m66", "m108"], x10: ["m5", "m83"], x11: ["m60", "m102"], x12: ["m77", "m84"],
     x13: ["m62", "m113"], x14: ["m54", "m100"], x15: ["m34", "m112"], x16: ["m68", "m46"],
     x17: ["m1", "m63"], x18: ["m61", "m120"], x19: ["m21", "m62"], x20: ["m81", "m102"],
-    cb35: ["cb11", "cb17"], cb36: ["m39", "m63"]
+    cb35: ["cb11", "cb17"]
   };
 
   const SPRITES = {};
