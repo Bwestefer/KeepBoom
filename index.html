@@ -2398,8 +2398,11 @@
       if (isTrapValidForEvent(tr, "summon", liveAtk)) {
         sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null; showFXCallout("TRAP: " + tr.name); showClashBeam("fx"); addLog("activated " + tr.name + "!", G.p2.name, "p2");
         if (tr.eff === "destroy_atk" && mon) {
-          triggerAnim("hit", mon.uid); anims.push({ kind: "hit", uid: mon.uid }); cleanupEquips("p1", mon.uid);
-          sendToGY("p1", mon); G.p1.mon[monIdx] = null;
+          if (tr.id !== "t21" || liveAtk >= 1500) {
+            triggerAnim("hit", mon.uid); anims.push({ kind: "hit", uid: mon.uid }); cleanupEquips("p1", mon.uid);
+            sendToGY("p1", mon); G.p1.mon[monIdx] = null;
+            addLog("destroyed " + mon.name + " with " + tr.name + "!", G.p2.name, "p2");
+          }
         }
         else if (tr.eff === "negate_burn") G.p1.lp = Math.max(0, G.p1.lp - tr.val);
         modal("Trap Activated!", G.lastLog, null, true);
