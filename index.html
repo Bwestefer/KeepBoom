@@ -777,9 +777,14 @@
     if (blob.includes("archer") || blob.includes("sniper") || blob.includes("crossbow") || blob.includes("turret") || blob.includes("drone") || blob.includes("cannon") || blob.includes("mortar") || blob.includes("ranged")) return "ranged";
     return "melee";
   }
+  function isBunkerActiveOnField() {
+    if (!G) return false;
+    return ["p1", "p2"].some(side => G[side] && Array.isArray(G[side].st) && G[side].st.some(s => s && !s.faceDown && s.eff === "bunker_lock"));
+  }
   function canAttackTargetRange(atkRange, defRange) {
     const a = (atkRange || "melee").toLowerCase();
     const d = (defRange || "melee").toLowerCase();
+    if (a === "flyer" && isBunkerActiveOnField() && (d === "melee" || d === "ranged")) return false;
     if (a === "flyer" || a === "ranged") return true;
     return d !== "flyer";
   }
@@ -809,7 +814,7 @@
     M("m8","Iron Gauntlet Brawler","Warrior",4,1800,600,"Trades armor for crushing close-range punches.", false, "EARTH", "melee"),
     M("m9","Crossbow Watchman","Warrior",3,1300,1100,"Guards the parapet with quick-firing bolts.", false, "WIND", "ranged"),
     M("m10","Banner Bearer","Warrior",2,600,1200,"Other Warriors you control gain +200 ATK.", true, "LIGHT", "melee"),
-    M("m11","Moat Diver","Warrior",3,1100,1500,"Specializes in sneaky castle-wall defense.", false, "WATER", "melee"),
+    M("m11","Hydrocrest Drake","Dragon",4,1900,300,"Limit 1. A sleek dragon of the deep currents.", false, "WATER", "flyer"),
     M("m12","Blacksmith Apprentice","Warrior",2,500,900,"FLIP: Add 1 Equip Spell from your GY to your hand.", true, "FIRE", "melee"),
     M("m13","Jousting Champion","Warrior",5,2100,1700,"1 Tribute. Unbeaten in tournament charges.", false, "EARTH", "melee"),
     M("m14","Cavalry Outrider","Warrior",4,1550,1350,"Reliable mounted skirmisher.", false, "WIND", "melee"),
@@ -860,7 +865,7 @@
     M("m59","Zombie Bouncer","Zombie",4,1550,1450,"Won't let anyone past the door.", false, "DARK", "melee"),
     M("m60","Lich of the Sewer","Zombie",7,2550,1900,"2 Tributes. Master of dark tunnels.", false, "DARK", "ranged"),
     M("m61","Doomsday Wyrm","Dragon",8,3000,2400,"2 Tributes. Unstoppable comic-panel titan.", false, "FIRE", "flyer"),
-    M("m62","Cinder Hatchling","Dragon",4,1700,1100,"Fierce young fire-breather.", false, "FIRE", "flyer"),
+    M("m62","Cinderwing Hatchling","Dragon",4,300,500,"Fierce young fire-breather.", false, "FIRE", "flyer"),
     M("m63","Bone-Scale Drake","Dragon",5,2200,1500,"1 Tribute. Armored winged reptile.", false, "DARK", "flyer"),
     M("m64","Ash Wyvern","Dragon",4,1650,1200,"Dives through smoky skies.", false, "WIND", "flyer"),
     M("m65","Trap-Jaw Roach","Insect",2,450,600,"FLIP: Destroy opp's 2nd-highest ATK Fable (or only Fable); ties break by DEF, then random.", true, "EARTH", "melee"),
@@ -960,7 +965,7 @@
     M("cb17","Dawnflask Alchemist","Spellcaster",4,1600,1300,"Limit 1. Once per duel: Pay 400 LP; your opponent chooses to either discard 1 card from their hand (they pick which card) or send the top card of their deck to the GY.", true, "LIGHT", "ranged"),
     M("cb18","Astral Hatchling","Dragon",2,600,400,"Limit 2. When destroyed on the battlefield and sent to GY: pay 1000 LP; add 1 Astral Wyrm from Deck to hand.", true, "FIRE", "flyer"),
     M("cb19","Lanternshade Seer","Spellcaster",4,1800,1000,"When summoned: draw 1. When destroyed by battle and sent to GY: draw 1.", true, "DARK", "ranged"),
-    M("cb20","Cinderwing Drake","Dragon",4,1800,1200,"Fierce ember-winged drake.", false, "FIRE", "flyer"),
+    M("cb20","Cinderwing Drake","Dragon",6,2400,1700,"Fierce ember-winged drake.", false, "FIRE", "flyer"),
     M("cb21","Eclipse Arcanist","Spellcaster",4,1800,1000,"When summoned: draw 1. When destroyed by battle and sent to GY: draw 1.", true, "DARK", "ranged"),
     M("cb22","Core Dragon Starter","Dragon",4,1600,1400,"1/turn Main: send 1 Dragon Fable from Deck to GY, then add 1 Spell mentioning Bind from Deck to hand.", true, "FIRE", "flyer"),
     M("cb23","Dawnbeam Arbiter","Spellcaster",6,2100,1800,"Limit 2. If destroyed by battle: you can look through your GY and add 1 Normal Spell card from your GY to your hand.", true, "LIGHT", "ranged"),
@@ -1001,7 +1006,7 @@
 
     S("s1","Greedy Satchel","Normal","greedy_draw",2,"Limit 1. Draw 2 cards, then place 1 card from your hand on the bottom of your deck."),
     S("s2","Second Wind","Normal","revive",0,"Limit 1. Revive 1 Fable from either GY in ATK (cannot attack this turn)."),
-    S("s3","Hijack Signal","Normal","burn",600,"Limit 1. Pay 600 LP, deal 600 damage and weaken opp's lead Fable."),
+    S("s3","Bunker","Continuous","bunker_lock",0,"Continuous: While this card remains on the field, Flyer Fables cannot attack Melee or Ranged Fables."),
     S("s4","Comic Mashup","Normal","bind_sub",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, substitute 1 missing Bind Material for 300 LP (max 2/duel)."),
     S("s5","Shatter Spell","Normal","pop_st",1,"Destroy 1 Spell or Trap card on your opponent's field."),
     S("s6","Starfall","Normal","pop",1,"Destroy 1 opponent Fable."),
@@ -2148,7 +2153,7 @@
       targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.m, null, "Flip Down", "primary", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, null); t.m.faceDown = true; t.m.pos = "def"; t.m.flipTriggered = false; addLog("flipped " + t.m.name + " face-down.", G.p1.name, "p1"); triggerAnim("flip", t.m.uid); showClashBeam("fx"); sync(null, [{ kind: "flip", uid: t.m.uid }]); renderDuel(); }, true)));
       modal(card.name, "Pick a face-up Fable:", wrap, true); return;
     }
-    if (card.eff === "atk_class" || card.eff === "def_class") { placeOrActivateSpell(card, fromHand, idx, null); addLog("activated " + card.name + ".", G.p1.name, "p1"); showClashBeam("fx"); showFXCallout(card.name + " Active"); sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel(); return; }
+    if (card.eff === "atk_class" || card.eff === "def_class" || card.eff === "bunker_lock") { placeOrActivateSpell(card, fromHand, idx, null); addLog("activated " + card.name + ".", G.p1.name, "p1"); showClashBeam("fx"); showFXCallout(card.name + " Active"); sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel(); return; }
     if (card.eff === "equip_atk" || card.eff === "equip_def") {
       const targets = G.p1.mon.map((m, i) => (m && !m.faceDown && (!card.targetClass || card.targetClass === "all" || m.cardClass.includes(card.targetClass))) ? { m, i } : null).filter(Boolean);
       if (!targets.length) return modal("No Valid Target", "Requires a face-up " + (card.targetClass || "") + " Fable.");
@@ -2297,7 +2302,9 @@
     if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause || bannerLock) return;
     const cpu = G.p2, opp = G.p1, freeMon = cpu.mon.findIndex(x => !x);
     if (!G.summonUsed && freeMon !== -1) { const lv4 = cpu.hand.map((c, i) => ({ c, i })).filter(x => x.c.type === "monster" && tribReq(x.c) <= 0); if (lv4.length) { const pick = lv4.sort((a, b) => b.c.atk - a.c.atk)[0], c = pick.c; cpu.hand.splice(pick.i, 1); c.range = inferRange(c.name, c.cardClass, c.desc, c.range); c.faceDown = false; c.pos = "atk"; c.attacked = false; c.summonedTurn = G.turn; c.switchedTurn = G.turn; cpu.mon[freeMon] = c; G.summonUsed = true; addLog("summoned " + c.name + " in ATK.", cpu.name, "p2"); triggerAnim("lay", c.uid); } }
-    for (let i = cpu.hand.length - 1; i >= 0; i--) { const c = cpu.hand[i]; if (!c) continue; const s = cpu.st.findIndex(x => !x); if (c.type === "trap" && s !== -1) { cpu.hand.splice(i, 1); c.faceDown = true; cpu.st[s] = c; addLog("set a Spell/Trap card.", cpu.name, "p2"); } else if (c.type === "spell" && c.eff === "burn" && soloDiff !== "easy") { cpu.hand.splice(i, 1); sendToGY("p2", c); opp.lp = Math.max(0, opp.lp - c.val); addLog("activated " + c.name + " (-" + c.val + " LP).", cpu.name, "p2"); showClashBeam("fx"); showFXCallout("-" + c.val + " LP"); if (checkSoloEnd()) { renderDuel(); return; } } }
+    for (let i = cpu.hand.length - 1; i >= 0; i--) { const c = cpu.hand[i]; if (!c) continue; const s = cpu.st.findIndex(x => !x); if (c.type === "trap" && s !== -1) { cpu.hand.splice(i, 1); c.faceDown = true; cpu.st[s] = c; addLog("set a Spell/Trap card.", cpu.name, "p2"); } else if (c.type === "spell" && c.eff === "bunker_lock" && s !== -1 && soloDiff !== "easy") {
+        cpu.hand.splice(i, 1); c.faceDown = false; cpu.st[s] = c; addLog("activated Bunker!", cpu.name, "p2"); showClashBeam("fx"); showFXCallout("Bunker Active");
+      } else if (c.type === "spell" && c.eff === "burn" && soloDiff !== "easy") { cpu.hand.splice(i, 1); sendToGY("p2", c); opp.lp = Math.max(0, opp.lp - c.val); addLog("activated " + c.name + " (-" + c.val + " LP).", cpu.name, "p2"); showClashBeam("fx"); showFXCallout("-" + c.val + " LP"); if (checkSoloEnd()) { renderDuel(); return; } } }
     renderDuel(); aiTimer = setTimeout(G.turn > 1 ? runAIBattle : endAITurn, 900);
   }
   function runAIBattle() { if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause) return; G.phase = "Battle"; addLog("entered Battle Phase.", G.p2.name, "p2"); renderDuel(); showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p2.name.toUpperCase(), () => { if (isSolo && G && !G.over && G.active === "p2" && !pendingFlipPause) aiTimer = setTimeout(stepAIAttack, 500); }); }
@@ -2418,7 +2425,7 @@
       const c = G.p1.st[selFieldST], idx = selFieldST;
       const bv = document.createElement("button"); bv.type = "button"; bv.textContent = "View"; bv.onclick = () => viewCardPopup(c, null); acts.append(bv);
       if (mine && G.phase !== "Battle" && !locked && c.faceDown) {
-        if (c.type === "spell") { const ba = document.createElement("button"); ba.type = "button"; ba.className = "ok"; ba.textContent = "Activate Spell"; ba.onclick = () => activateSpellCard(c, false, idx); acts.append(ba); }
+        if (c.type === "spell") { const ba = document.createElement("button"); ba.type = "button"; ba.className = "ok"; ba.textContent = c.subtype === "Continuous" ? "Activate Continuous" : "Activate Spell"; ba.onclick = () => activateSpellCard(c, false, idx); acts.append(ba); }
         if (c.type === "trap" && c.eff === "gy_anchor") { const bt = document.createElement("button"); bt.type = "button"; bt.className = "ok"; bt.textContent = "Activate Anchor"; bt.onclick = () => activateTrapFromField(c, idx); acts.append(bt); }
       }
     } else if (selHand !== null && G.p1.hand[selHand]) {
