@@ -2859,9 +2859,11 @@
         } else z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + '"><div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
         z.onclick = () => {
           if (locked) return;
-          if (mine && G.phase === "Battle" && isMon) {
+          if (mine && String(G.phase || "").toLowerCase() === "battle" && isMon) {
             if (side === "p1" && c && !c.faceDown && (c.pos || "atk") === "atk" && !c.attacked && !(c.sleepTurns || 0)) {
-              selAtk = i; selHand = selField = selFieldST = null; renderDuel(); return;
+              selAtk = i; selHand = selField = selFieldST = null;
+              G.lastLog = "Selected " + c.name + " to attack. Tap an opponent Fable or Direct Attack.";
+              renderDuel(); return;
             }
             if (side === "p2" && selAtk !== null) {
               if (c) { declareAttack(selAtk, i); return; }
@@ -2995,13 +2997,34 @@
         acts.append(b1);
       }
     }
-    if (mine && G.phase === "Battle" && selAtk !== null && G.p1.mon[selAtk]) {
-      const aCard = G.p1.mon[selAtk];
-      const bDir = document.createElement("button"); bDir.type = "button"; bDir.className = "primary";
-      bDir.textContent = "Direct Attack (" + aCard.name + ")";
-      bDir.disabled = locked || (G.p2.mon.some(Boolean) && aCard.id !== "t30");
-      bDir.onclick = () => declareAttack(selAtk, -1);
-      acts.append(bDir);
+    if (mine && String(G.phase || "").toLowerCase() === "battle") {
+      if (selAtk === null) {
+        const readyIdx = G.p1.mon.findIndex(m => m && !m.faceDown && (m.pos || "atk") === "atk" && !m.attacked && !(m.sleepTurns || 0));
+        if (readyIdx !== -1) selAtk = readyIdx;
+      }
+      if (selAtk !== null && G.p1.mon[selAtk]) {
+        const aCard = G.p1.mon[selAtk];
+        const oppTargets = G.p2.mon.map((m, mi) => m ? { m, mi } : null).filter(Boolean);
+        if (oppTargets.length) {
+          const bAtk = document.createElement("button"); bAtk.type = "button"; bAtk.className = "primary";
+          bAtk.textContent = "Attack With " + aCard.name;
+          bAtk.disabled = locked || !!aCard.attacked || (aCard.pos || "atk") !== "atk" || !!aCard.faceDown;
+          bAtk.onclick = () => {
+            const wrap = document.createElement("div"); wrap.className = "gy-list";
+            oppTargets.forEach(({ m, mi }) => {
+              const label = m.faceDown ? ("Face-Down Fable (Zone " + (mi + 1) + ")") : (m.name + " (" + getLiveStats("p2", m).atk + "/" + getLiveStats("p2", m).def + ")");
+              wrap.appendChild(makePickRow(label, m.faceDown ? null : m, "p2", "Attack", "primary", () => { closeModal(); declareAttack(selAtk, mi); }, !m.faceDown));
+            });
+            modal("Choose Attack Target", "Attacker: " + aCard.name, wrap, true);
+          };
+          acts.append(bAtk);
+        }
+        const bDir = document.createElement("button"); bDir.type = "button"; bDir.className = "primary";
+        bDir.textContent = "Direct Attack (" + aCard.name + ")";
+        bDir.disabled = locked || !!aCard.attacked || (aCard.pos || "atk") !== "atk" || !!aCard.faceDown || (oppTargets.length > 0 && aCard.id !== "t30");
+        bDir.onclick = () => declareAttack(selAtk, -1);
+        acts.append(bDir);
+      }
     }
   }
 
