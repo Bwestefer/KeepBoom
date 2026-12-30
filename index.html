@@ -1116,9 +1116,9 @@
     T("t42","Flip Jammer","Normal","destroy_atk",0,"Destroy target.","other",0),
     T("t43","Graveyard Lockdown","Normal","negate_burn",400,"Deal 400 burn.","summon",0),
     T("t44","Paperwork Error","Normal","negate_heal",0,"Negate effect.","other",0),
-    T("t45","Ambush Counter","Normal","negate_heal",0,"Negate effect.","other",0),
-    T("t46","Speed Bump","Normal","negate_heal",0,"Negate effect.","other",0),
-    T("t47","One-Spell Limit","Normal","negate_heal",0,"Negate effect.","other",0),
+    M("t45","Large Level 7 Dragon","Dragon",7,2500,2800,"Must Tribute 1 Medium Level 5 Dragon to summon this card.",true,"LIGHT","flyer"),
+    M("t46","Medium Level 5 Dragon","Dragon",5,2100,2300,"When this card destroys an opponent's Fable by battle, add 1 Large Level 7 Dragon from your Deck to your hand.",true,"LIGHT","flyer"),
+    M("t47","Small Level 3 Dragon","Dragon",3,900,1200,"When this card destroys an opponent's Fable by battle, add 1 Medium Level 5 Dragon from your Deck to your hand.",true,"LIGHT","flyer"),
     T("t48","Tax Collector","Normal","negate_burn",300,"Deal 300 burn.","other",0),
     T("t49","Ceasefire Siren","Normal","negate_heal",0,"Negate effect.","other",0),
     T("t50","Tactical Retreat","Normal","negate_heal",0,"Negate attack.","attack",0),
@@ -1167,7 +1167,7 @@
 
   const SPRITES = {};
   const cardSprite = id => SPRITES[id] || "";
-  const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" ? 99 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
+  const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" ? 99 : c.id === "t45" ? 1 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
   const STARTERS = [
     { name: "Iron & Spellcaster (40)", starter: true, extra: ["x4"], cards: ["m21","m1","m2","m3","m3","m22","m22","m4","m4","m23","m23","m5","m5","m24","m24","m6","m6","m26","m7","m7","m65","m25","s37","s31","s28","s62","s4","s3","s10","s2","s1","s5","s40","t3","t3","t21","t21","t1","t2","t22"] },
@@ -1591,7 +1591,10 @@
       if (dbRangeFilter !== "all" && (c.type === "monster" || c.type === "bind") && (c.range || "melee") !== dbRangeFilter) return false;
       if (dbRangeFilter !== "all" && c.type !== "monster" && c.type !== "bind") return false;
       if ((dbFilter === "spell" || dbFilter === "trap") && dbSubtypeFilter !== "all" && c.subtype !== dbSubtypeFilter) return false;
-      if (dbFilter !== "spell" && dbFilter !== "trap" && dbClassFilter !== "all" && !c.cardClass.includes(dbClassFilter)) return false;
+      if (dbFilter !== "spell" && dbFilter !== "trap" && dbClassFilter !== "all") {
+        if (c.type !== "monster" && c.type !== "bind") return false;
+        if (!c.cardClass.includes(dbClassFilter)) return false;
+      }
       if (q && !c.name.toLowerCase().includes(q) && !c.cardClass.toLowerCase().includes(q) && !(c.attr || "").toLowerCase().includes(q) && !(c.range || "").toLowerCase().includes(q)) return false;
       return true;
     });
@@ -2158,6 +2161,30 @@
     }
     if (atkC.id === "cb19" && !G[atkSide].mon[atkIdx]) checkSpitfireMantis(atkSide);
     if (defC.id === "cb19" && !G[defSide].mon[defIdx]) checkSpitfireMantis(defSide);
+    function checkDragonLadderSearch(side, deadDef, deadAtk) {
+      if (deadDef && atkC && (atkC.id === "t47" || atkC.id === "t46")) {
+        const wantName = atkC.id === "t47" ? "Medium Level 5 Dragon" : "Large Level 7 Dragon";
+        const idx = G[side].deck.findIndex(c => c && c.name === wantName);
+        if (idx !== -1) {
+          const pulled = G[side].deck.splice(idx, 1)[0];
+          G[side].hand.push(pulled);
+          triggerAnim("draw", pulled.uid);
+          addLog(atkC.name + " added " + pulled.name + " from Deck to hand!", G[side].name, side);
+        }
+      }
+      if (deadAtk && defC && (defC.id === "t47" || defC.id === "t46")) {
+        const oppSide = side === "p1" ? "p2" : "p1";
+        const wantName = defC.id === "t47" ? "Medium Level 5 Dragon" : "Large Level 7 Dragon";
+        const idx = G[oppSide].deck.findIndex(c => c && c.name === wantName);
+        if (idx !== -1) {
+          const pulled = G[oppSide].deck.splice(idx, 1)[0];
+          G[oppSide].hand.push(pulled);
+          triggerAnim("draw", pulled.uid);
+          addLog(defC.name + " added " + pulled.name + " from Deck to hand!", G[oppSide].name, oppSide);
+        }
+      }
+    }
+    checkDragonLadderSearch(atkSide, !G[defSide].mon[defIdx], !G[atkSide].mon[atkIdx]);
     if (deadSides.includes("p1")) triggerDawnbeamBattleEffect("p1");
     else if (deadSides.includes("p2")) triggerDawnbeamBattleEffect("p2");
   }
@@ -2462,6 +2489,11 @@
     return 1;
   }
   function openTributePicker(card, handIdx, faceDown, req) {
+    if (card && card.id === "t45") {
+      const slot = G.p1.mon.findIndex(m => m && m.name === "Medium Level 5 Dragon");
+      if (slot === -1) return modal("Tribute Requirement", "You must control a Medium Level 5 Dragon to Tribute Summon Large Level 7 Dragon.");
+      return summonMonster(card, handIdx, faceDown, [slot]);
+    }
     const live = G.p1.mon.map((m, i) => m ? i : -1).filter(i => i !== -1);
     const totalVal = live.reduce((sum, s) => sum + tributeValueForMonster(G.p1.mon[s]), 0);
     if (totalVal < req) return modal("Need Tributes", "Need " + req + " tribute(s).");
