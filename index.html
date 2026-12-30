@@ -775,9 +775,9 @@
     M("m21","Solar Arcanist","Spellcaster",7,2500,2100,"2 Tributes. Master of sunlit spellcraft.", false, "LIGHT", "ranged"),
     M("m22","Light Sorcerer","Spellcaster",4,1500,1600,"Balanced caster who pairs well with Equip Spells. For every Equip Spell on this card, gain +100 ATK on top of the equipped card.", true, "LIGHT", "ranged"),
     M("m23","Clockwork Apprentice","Spellcaster",3,1100,1300,"Studies gears and runes side by side.", false, "EARTH", "ranged"),
-    M("m24","Astral Oracle","Spellcaster",4,1400,1800,"Reads starlight to block incoming attacks.", false, "LIGHT", "ranged"),
+    M("m24","Astral Oracle","Spellcaster",4,1400,1800,"Limit 2. Reads starlight to block incoming attacks.", false, "LIGHT", "ranged"),
     M("m25","Rune Librarian","Spellcaster",1,300,400,"FLIP: Return 1 Spell from your GY to top of deck.", true, "LIGHT", "ranged"),
-    M("m26","Mystery Blender","Spellcaster",2,700,600,"FLIP: Both players shuffle hand into deck & draw 4.", true, "DARK", "ranged"),
+    M("m26","Mystery Blender","Spellcaster",2,700,600,"FLIP: Both players return their hand to their deck, shuffle, and draw the same number of cards they had.", true, "DARK", "ranged"),
     M("m27","Phantom Lantern","Spellcaster",2,500,1800,"Sturdy Light/Spellcaster wall.", false, "LIGHT", "ranged"),
     M("m28","Star-Chart Scribe","Spellcaster",3,900,1500,"FLIP: Draw 1 card.", true, "LIGHT", "ranged"),
     M("m29","Mirror Illusionist","Spellcaster",4,1300,1700,"Reflective defensive mage.", false, "LIGHT", "ranged"),
@@ -872,7 +872,7 @@
     M("m118","Traffic Cone Sentinel","Machine",2,300,1400,"Comic-relief roadblock.", false, "EARTH", "melee"),
     M("m119","Bulldozer Mk. I","Machine",5,2150,1950,"1 Tribute. Clears a path.", false, "EARTH", "melee"),
     M("m120","Omega Safe","Machine",8,1800,3200,"2 Tributes. Ultimate 3200-DEF vault.", false, "EARTH", "melee"),
-    M("m121","Comic Inker","Spellcaster",3,900,1200,"FLIP: Add 1 Fusion Bond from deck or GY to hand.", true, "DARK", "ranged"),
+    M("m121","Comic Inker","Spellcaster",3,900,1200,"FLIP: Add 1 Bind Spell card from your deck to your hand. Once flipped to ATK, it cannot be switched to DEF unless done by another card's effect.", true, "DARK", "ranged"),
     M("m122","Stunt Double","Warrior",3,1000,1000,"Substitutes for any 1 Bind Material.", true, "EARTH", "melee"),
     M("m123","Dragon Herald","Spellcaster",4,1400,1300,"When summoned, add 1 Lv 7+ Dragon from GY to hand.", true, "LIGHT", "ranged"),
     M("m124","Acolyte of the Sun","Spellcaster",4,1300,1700,"Counts as 2 Tributes for a Spellcaster boss.", true, "LIGHT", "ranged"),
@@ -1869,19 +1869,44 @@
       destroyTarget(oppMons.length === 1 ? "Only Fable" : "2nd-Highest ATK"); if (onDone) onDone(false); return false;
     }
     if (card.id === "m26") {
-      showFXCallout("FLIP: Mystery Blender • Shuffle & Draw 4"); const drawAnims = [];
+      showFXCallout("FLIP: Mystery Blender • Return, Shuffle & Redraw"); const drawAnims = [];
       ["p1", "p2"].forEach(s => {
+        const prevCount = G[s].hand.length;
         while (G[s].hand.length) G[s].deck.push(G[s].hand.pop());
         for (let i = G[s].deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [G[s].deck[i], G[s].deck[j]] = [G[s].deck[j], G[s].deck[i]]; }
-        for (let d = 0; d < 4 && G[s].deck.length; d++) { const dr = G[s].deck.pop(); G[s].hand.push(dr); if (s === "p1") { triggerAnim("draw", dr.uid); drawAnims.push({ kind: "draw", uid: dr.uid }); } }
+        for (let d = 0; d < prevCount && G[s].deck.length; d++) { const dr = G[s].deck.pop(); G[s].hand.push(dr); if (s === "p1") { triggerAnim("draw", dr.uid); drawAnims.push({ kind: "draw", uid: dr.uid }); } }
       });
+      addLog("Mystery Blender returned both hands to decks, shuffled, and drew the same number of cards.", actor, side);
       if (!isSolo) sync(null, drawAnims); renderDuel(); if (onDone) onDone(true); return true;
     }
     if (card.id === "m28" && G[side].deck.length) { const dr = G[side].deck.pop(); G[side].hand.push(dr); triggerAnim("draw", dr.uid); showFXCallout("FLIP: Star-Chart Scribe (+1 Draw)"); }
     else if (card.id === "m48") { G[opp].lp = Math.max(0, G[opp].lp - 500); showFXCallout("FLIP: Coffin Creeper (-500 LP)"); }
     else if (card.id === "m89") { G[side].lp += 700; showFXCallout("FLIP: Combat Medic (+700 LP)"); }
     else if (card.id === "m12") { const eq = ensureGY(side).findIndex(c => c && c.subtype === "Equip"); if (eq !== -1) G[side].hand.push(ensureGY(side).splice(eq, 1)[0]); }
-    else if (card.id === "m121") { const gyI = ensureGY(side).findIndex(c => c && c.id === "s62"), dkI = G[side].deck.findIndex(c => c && c.id === "s62"); if (gyI !== -1) G[side].hand.push(ensureGY(side).splice(gyI, 1)[0]); else if (dkI !== -1) G[side].hand.push(G[side].deck.splice(dkI, 1)[0]); }
+    else if (card.id === "m121") {
+      card.lockedToAtk = true;
+      const bindSpells = G[side].deck.map((c, i) => (c && c.type === "spell" && (c.eff === "bind" || c.eff === "bind_sub")) ? { c, i } : null).filter(Boolean);
+      showFXCallout("FLIP: Comic Inker (Locked ATK)");
+      if (!bindSpells.length) {
+        addLog("Comic Inker FLIP: no Bind Spell in deck (locked to ATK).", actor, side);
+      } else if (side === "p1") {
+        pendingFlipPause = true;
+        const wrap = document.createElement("div"); wrap.className = "gy-list";
+        bindSpells.forEach(s => wrap.appendChild(makePickRow(s.c.name, s.c, null, "To Hand", "ok", () => {
+          closeModal(); pendingFlipPause = false;
+          const picked = G[side].deck.splice(s.i, 1)[0];
+          G[side].hand.push(picked);
+          addLog("Comic Inker added " + picked.name + " from deck to hand (locked to ATK)!", actor, "p1");
+          sync(); renderDuel(); if (onDone) onDone(true);
+        }, true)));
+        modal("FLIP: Comic Inker", "Pick 1 Bind Spell from your deck to add to your hand:", wrap, false);
+        return true;
+      } else {
+        const picked = G[side].deck.splice(bindSpells[0].i, 1)[0];
+        G[side].hand.push(picked);
+        addLog("Comic Inker added a Bind Spell from deck to hand (locked to ATK)!", actor, "p2");
+      }
+    }
     else if (card.id === "cb35") {
       showFXCallout("FLIP: Aetherbrew Sovereign");
       if (!G[opp].hand.length) {
@@ -2332,7 +2357,8 @@
       const c = G.p1.mon[selField], idx = selField, bv = document.createElement("button"); bv.type = "button"; bv.textContent = "View"; bv.onclick = () => viewCardPopup(c, "p1"); acts.append(bv);
       if (mine && G.phase !== "Battle" && !locked) {
         const bp = document.createElement("button"); bp.type = "button"; bp.textContent = c.faceDown ? "Flip Summon (ATK)" : (c.pos === "atk" ? "Switch to Face-Up DEF" : "Switch to Face-Up ATK");
-        bp.disabled = c.switchedTurn === G.turn || c.summonedTurn === G.turn || c.attacked;
+        const lockedDef = !c.faceDown && c.pos === "atk" && c.lockedToAtk;
+        bp.disabled = c.switchedTurn === G.turn || c.summonedTurn === G.turn || c.attacked || lockedDef;
         bp.onclick = () => { const wasFD = c.faceDown; c.faceDown = false; c.pos = wasFD ? "atk" : (c.pos === "atk" ? "def" : "atk"); c.switchedTurn = G.turn; triggerAnim("flip", c.uid); showClashBeam("fx"); selField = null; const handled = wasFD ? triggerFlipOnReveal("p1", c, { source: "flip_summon" }) : false; if (!handled) sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel(); };
         acts.append(bp);
         if (!c.faceDown && ["m32", "m131", "m135", "cb17"].includes(c.id)) { const be = document.createElement("button"); be.type = "button"; be.className = "ok"; be.textContent = c.id === "cb17" ? "Activate Effect (400 LP)" : "Activate Effect"; be.disabled = c.id === "cb17" ? (!!G.p1.dawnflaskUsed || G.p1.lp <= 400 || (!G.p2.hand.length && !G.p2.deck.length)) : (c.effectUsedTurn === G.turn); be.onclick = () => activateMonsterIgnition(c, idx); acts.append(be); }
