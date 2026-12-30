@@ -610,15 +610,11 @@
             <option value="Spellcaster">Spellcaster</option><option value="Warrior">Warrior</option>
             <option value="Dragon">Dragon</option><option value="Beast">Beast</option>
             <option value="Insect">Insect</option><option value="Fiend">Fiend</option>
-            <option value="Fish">Fish</option><option value="Machine">Machine</option>
-            <option value="Zombie">Zombie</option><option value="Fairy">Fairy</option>
-            <option value="Pyro">Pyro</option><option value="Aqua">Aqua</option>
-            <option value="Rock">Rock</option><option value="Reptile">Reptile</option>
+            <option value="Machine">Machine</option><option value="Zombie">Zombie</option>
+            <option value="Fairy">Fairy</option><option value="Pyro">Pyro</option>
+            <option value="Aqua">Aqua</option><option value="Reptile">Reptile</option>
             <option value="Plant">Plant</option><option value="Winged Beast">Winged Beast</option>
-            <option value="Thunder">Thunder</option><option value="Dinosaur">Dinosaur</option>
-            <option value="Sea Serpent">Sea Serpent</option><option value="Beast-Warrior">Beast-Warrior</option>
-            <option value="Psychic">Psychic</option><option value="Wyrm">Wyrm</option>
-            <option value="Cyberse">Cyberse</option><option value="Illusion">Illusion</option>
+            <option value="Dinosaur">Dinosaur</option><option value="Beast-Warrior">Beast-Warrior</option>
           </select>
           <select id="db-sort" style="flex:1;padding:6px 8px;font-size:0.82rem;">
             <option value="default">Sort: Default</option><option value="atk-desc">ATK (High → Low)</option><option value="atk-asc">ATK (Low → High)</option>
@@ -758,9 +754,8 @@
   const ATTRS = ["LIGHT", "DARK", "FIRE", "WATER", "WIND", "EARTH"];
   const RANGE_TIERS = ["flyer", "ranged", "melee"];
   const YGO_TYPES = [
-    "Spellcaster","Warrior","Dragon","Beast","Insect","Fiend","Fish","Machine","Zombie",
-    "Fairy","Pyro","Aqua","Rock","Reptile","Plant","Winged Beast","Thunder","Dinosaur",
-    "Sea Serpent","Beast-Warrior","Psychic","Wyrm","Cyberse","Illusion"
+    "Spellcaster","Warrior","Dragon","Beast","Insect","Fiend","Machine","Zombie",
+    "Fairy","Pyro","Aqua","Reptile","Plant","Winged Beast","Dinosaur","Beast-Warrior"
   ];
 
   const MAP_TYPE = cls => {
@@ -769,7 +764,8 @@
       .replace(/Arcane/g, "Spellcaster")
       .replace(/Undead/g, "Zombie")
       .replace(/Military/g, "Warrior")
-      .replace(/Construct/g, "Machine");
+      .replace(/Construct/g, "Machine")
+      .replace(/Wyrm/g, "Dragon");
   };
   const DEFAULT_ATTR = cls => {
     if (cls.includes("Dragon") || cls.includes("Pyro")) return "FIRE";
