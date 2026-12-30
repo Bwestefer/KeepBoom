@@ -1036,7 +1036,7 @@
     M("s13","Rift-Claw Velociraptor","Dinosaur",4,1650,900,"When Normal Summoned, you may send 1 Dinosaur from your Deck to the GY.",true,"EARTH","ranged"), S("s14","Dragonbane Shackles","Continuous","weaken_dragon",0,"Continuous: Dragon Fables on the field lose 200 ATK and 300 DEF. When this card leaves the field, stats return to normal."), S("s15","Demolition Charge","Normal","pop",1,"Limit 1. Destroy 1 face-up Fable."),
     S("s16","Back-Alley Shakedown","Normal","pop_st",1,"Destroy 1 set Spell or Trap."), M("s17","Webspinner Fiend","Fiend",3,800,1400,"Continuous Effect: All Insect Fables you control gain +400 ATK and +400 DEF.", true, "EARTH", "melee"), S("s18","Weak Storm","Normal","bounce_all_st",0,"Return all Spell and Trap cards on the field to their owners' hands."),
     T("s19","Pirate Tool","Normal","negate_trap_400",400,"Negate a Trap card; pay 400 LP.","other",0), S("s20","Emberbrand Greatsword","Equip","equip_fire_atk",700,"Limit 1. Equip (FIRE Fable): Equipped FIRE Fable gains +700 ATK.","all"), S("s21","Trident of the Tides","Equip","equip_water_atk",500,"Limit 1. Equip (WATER Fable): Equipped WATER Fable gains +500 ATK.","all"),
-    S("s22","Dragon Claw","Equip","equip_atk",300,"Limit 1. Equip (Dragon): Equipped Dragon Fable gains +300 ATK.","Dragon"), S("s23","Supply Drop","Normal","draw",1,"Draw 1 card."), M("s24","Baby Dino Hatchling","Dinosaur",2,500,300,"When destroyed while face-up in ATK, Special Summon 1 Dragon from your GY with 1500 ATK or less in any position.",true,"EARTH","melee"),
+    S("s22","Dragon Claw","Equip","equip_atk",300,"Limit 1. Equip (Dragon): Equipped Dragon Fable gains +300 ATK.","Dragon"), M("s23","Assassin #2","Warrior",2,500,500,"While both Assassin #1 and Assassin #2 are face-up on your field, both can attack your opponent's LP directly.",true,"DARK","melee"), M("s24","Baby Dino Hatchling","Dinosaur",2,500,300,"When destroyed while face-up in ATK, Special Summon 1 Dragon from your GY with 1500 ATK or less in any position.",true,"EARTH","melee"),
     S("s25","Oathbreaker","Normal","pop_st",1,"Limit 2. Destroy 1 opponent Spell/Trap."), S("s26","Nova Burst","Normal","burn",800,"Deal 800 burn damage."), M("s27","Shadow-Court Enforcer","Fiend",4,1600,1300,"A ruthless fiend that answers dark decrees.",false,"DARK","melee"),
     S("s28","Round Table Banner","Continuous","atk_class",350,"Continuous: All your Warrior Fables gain +350 ATK.","Warrior"),
     S("s29","Moonlit Graveyard","Continuous","atk_class",350,"Continuous: All your Zombie Fables gain +350 ATK.","Zombie"),
@@ -1057,7 +1057,7 @@
     S("s44","Valor Charm","Equip","equip_atk",400,"Equip (Warrior): Equipped Warrior Fable gains +400 ATK.","Warrior"),
     S("s45","Cursed Knuckles","Equip","equip_atk",700,"Equip (Zombie): Equipped Zombie Fable gains +700 ATK.","Zombie"),
     M("s46","Ambush Mantis","Insect",3,1100,900,"FLIP: If flipped by an attack, destroy the attacking Fable; otherwise destroy the monster with the lowest ATK.", true, "EARTH", "melee"),
-    S("s47","Dragon's Calling","Normal","draw",1,"Draw 1 card."),
+    M("s47","Assassin #1","Warrior",2,600,400,"While both Assassin #1 and Assassin #2 are face-up on your field, both can attack your opponent's LP directly.",true,"DARK","melee"),
     S("s48","Black Ritual Tome","Continuous","atk_class",300,"Continuous: All your Spellcaster Fables gain +300 ATK.","Spellcaster"),
     S("s49","De-Bind Pulse","Normal","heal",500,"Gain +500 LP."),
     S("s50","Armory Refill","Normal","draw",1,"Draw 1 card."),
@@ -3275,7 +3275,7 @@
       G[side][isMon ? "mon" : "st"].forEach((c, i) => {
         const z = document.createElement("div");
         const defRange = (c && isMon) ? inferRange(c.name, c.cardClass, c.desc, c.range) : "melee";
-        const oppHasNoFables = side === "p2" && isMon && (!G.p2.mon.some(Boolean) || (atkCard && (atkCard.id === "t30" || atkCard.id === "t52")));
+        const duoActive = G.p1.mon.some(m => m && !m.faceDown && m.id === "s47") && G.p1.mon.some(m => m && !m.faceDown && m.id === "s23"); const oppHasNoFables = side === "p2" && isMon && (!G.p2.mon.some(Boolean) || (atkCard && (atkCard.id === "t30" || atkCard.id === "t52" || (duoActive && (atkCard.id === "s47" || atkCard.id === "s23")))));
         const hi = !!(atkCard && side === "p2" && isMon && ((c && canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : null)) || oppHasNoFables));
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         const isHorizDef = !!(c && isMon && (c.faceDown || c.pos === "def"));
@@ -3488,7 +3488,7 @@
         }
         const bDir = document.createElement("button"); bDir.type = "button"; bDir.className = "primary";
         bDir.textContent = "Direct Attack (" + aCard.name + ")";
-        bDir.disabled = locked || !!aCard.attacked || (aCard.pos || "atk") !== "atk" || !!aCard.faceDown || (oppTargets.length > 0 && aCard.id !== "t30" && aCard.id !== "t52" && !G.p1.st.some(s => s && !s.faceDown && s.eff === "equip_insect_direct" && s.equippedUid === aCard.uid));
+        bDir.disabled = locked || !!aCard.attacked || (aCard.pos || "atk") !== "atk" || !!aCard.faceDown || (oppTargets.length > 0 && aCard.id !== "t30" && aCard.id !== "t52" && !G.p1.st.some(s => s && !s.faceDown && s.eff === "equip_insect_direct" && s.equippedUid === aCard.uid) && !((aCard.id === "s47" || aCard.id === "s23") && G.p1.mon.some(m => m && !m.faceDown && m.id === "s47") && G.p1.mon.some(m => m && !m.faceDown && m.id === "s23")));
         bDir.onclick = () => declareAttack(selAtk, -1);
         acts.append(bDir);
       }
