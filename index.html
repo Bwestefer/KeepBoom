@@ -1013,7 +1013,7 @@
     M("x11","Armored Caterpillar","Insect",4,300,2600,"Can only be summoned by Moth Cocoon. While this card is face-up on the field, your opponent can only attack with 1 monster per turn.",true,"EARTH","melee"),
     M("x12","Hexfang Gremlin","Fiend",2,700,600,"Limit 1. FLIP: Target 1 Fable on the field; destroy it.", true, "DARK", "melee"),
     T("x13","Dragon Cage","Continuous","dragon_cage",0,"Continuous Trap: Target 1 Dragon Fable on the field; it cannot attack or be Tributed. When this card is destroyed, return that Dragon to its owner's hand.","manual",0),
-    B("x14","Shadow-Ops Assassin","Fiend/Warrior",5,2000,1400,"Wraith of the Alley + Stealth Operative.", "DARK", "melee"),
+    M("x14","Shadow-Ops Assassin","Dinosaur",8,2900,2200,"2 Tributes. Gains +100 DEF for each Dinosaur in your Graveyard.",true,"EARTH","melee"),
     M("x15","Honeybee Scout","Insect",2,200,100,"FLIP: If you control a Plant Fable, attach this card to it as an Equip granting +200 ATK.",true,"WIND","flyer"),
     S("x16","Sting-Wing Direct","Equip","equip_insect_direct",0,"Equip (Insect): Equipped Insect can attack LP directly. If it does not attack during your turn, send this card and the equipped Fable to GY. If this card is destroyed, destroy the equipped Fable.","all"),
     M("x17","Nectarbloom Treant","Plant",4,1500,1700,"Limit 1. While this card is face-up on the field, all Insect Fables on the field gain +300 ATK and +300 DEF.",true,"EARTH","melee"),
@@ -1033,9 +1033,9 @@
     S("s7","Healing Mist","Normal","heal",1000,"Gain +1000 LP."), S("s8","Goblin Peek","Quick-Play","peek_set",0,"Quick-Play: When your opponent sets a Spell or Trap face-down, inspect 1 face-down Spell/Trap they control, then flip it back face-down."), S("s9","Shadow Storm","Normal","shadow_storm",300,"Limit 1. Pay 300 LP, discard 1 card from your hand, and destroy all face-up Fables on your opponent's side of the field."),
     S("s10","Firebolt","Normal","burn",500,"Deal 500 damage to your opponent's LP."), S("s11","Blood-Tally Altar","Continuous","kill_heal",100,"Continuous: Each time a Fable is destroyed by battle while this card is face-up, gain +100 LP."), S("s12","Arcane Dampener","Continuous","weaken_spellcaster",0,"Continuous: Spellcaster Fables on the field lose 300 ATK and 500 DEF. When this card leaves the field, stats return to normal."),
     S("s13","Soul Draw","Normal","draw",1,"Draw 1 card."), S("s14","Dragonbane Shackles","Continuous","weaken_dragon",0,"Continuous: Dragon Fables on the field lose 200 ATK and 300 DEF. When this card leaves the field, stats return to normal."), S("s15","Demolition Charge","Normal","pop",1,"Limit 1. Destroy 1 face-up Fable."),
-    S("s16","Back-Alley Shakedown","Normal","pop_st",1,"Destroy 1 set Spell or Trap."), M("s17","Webspinner Fiend","Fiend",3,800,1400,"Continuous Effect: All Insect Fables you control gain +400 ATK and +400 DEF.", true, "EARTH", "melee"), S("s18","Clear the Panel","Normal","pop",1,"Limit 1. Destroy 1 opponent Fable."),
-    S("s19","Heavy Rain","Normal","pop_st",1,"Limit 1. Destroy 1 opponent Spell/Trap."), S("s20","Emberbrand Greatsword","Equip","equip_fire_atk",700,"Limit 1. Equip (FIRE Fable): Equipped FIRE Fable gains +700 ATK.","all"), S("s21","Trident of the Tides","Equip","equip_water_atk",500,"Limit 1. Equip (WATER Fable): Equipped WATER Fable gains +500 ATK.","all"),
-    S("s22","Dragon Claw","Equip","equip_atk",300,"Limit 1. Equip (Dragon): Equipped Dragon Fable gains +300 ATK.","Dragon"), S("s23","Supply Drop","Normal","draw",1,"Draw 1 card."), S("s24","Blaze Strike","Normal","pop",1,"Destroy 1 opponent Fable."),
+    S("s16","Back-Alley Shakedown","Normal","pop_st",1,"Destroy 1 set Spell or Trap."), M("s17","Webspinner Fiend","Fiend",3,800,1400,"Continuous Effect: All Insect Fables you control gain +400 ATK and +400 DEF.", true, "EARTH", "melee"), S("s18","Weak Storm","Normal","bounce_all_st",0,"Return all Spell and Trap cards on the field to their owners' hands."),
+    T("s19","Pirate Tool","Normal","negate_trap_400",400,"Negate a Trap card; pay 400 LP.","other",0), S("s20","Emberbrand Greatsword","Equip","equip_fire_atk",700,"Limit 1. Equip (FIRE Fable): Equipped FIRE Fable gains +700 ATK.","all"), S("s21","Trident of the Tides","Equip","equip_water_atk",500,"Limit 1. Equip (WATER Fable): Equipped WATER Fable gains +500 ATK.","all"),
+    S("s22","Dragon Claw","Equip","equip_atk",300,"Limit 1. Equip (Dragon): Equipped Dragon Fable gains +300 ATK.","Dragon"), S("s23","Supply Drop","Normal","draw",1,"Draw 1 card."), M("s24","Baby Dino Hatchling","Dinosaur",2,500,300,"When destroyed while face-up in ATK, Special Summon 1 Dragon from your GY with 1500 ATK or less in any position.",true,"EARTH","melee"),
     S("s25","Oathbreaker","Normal","pop_st",1,"Limit 2. Destroy 1 opponent Spell/Trap."), S("s26","Nova Burst","Normal","burn",800,"Deal 800 burn damage."), M("s27","Shadow-Court Enforcer","Fiend",4,1600,1300,"A ruthless fiend that answers dark decrees.",false,"DARK","melee"),
     S("s28","Round Table Banner","Continuous","atk_class",350,"Continuous: All your Warrior Fables gain +350 ATK.","Warrior"),
     S("s29","Moonlit Graveyard","Continuous","atk_class",350,"Continuous: All your Zombie Fables gain +350 ATK.","Zombie"),
@@ -1328,6 +1328,10 @@
     if (String(m.cardClass || "").includes("Insect") && ["p1", "p2"].some(s => G[s] && G[s].mon.some(x => x && !x.faceDown && x.id === "x17"))) {
       mods.push({ from: "Nectarbloom Treant", text: "+300 ATK / +300 DEF (Insect Aura)" });
     }
+    if (m.id === "x14" && !m.faceDown) {
+      const dinoGy = ensureGY(side).filter(c => c && String(c.cardClass || "").includes("Dinosaur")).length;
+      if (dinoGy > 0) mods.push({ from: "Shadow-Ops Assassin", text: "+" + (dinoGy * 100) + " DEF (" + dinoGy + " Dino in GY)" });
+    }
     if (String(m.cardClass || "").includes("Zombie") && G[side].mon.some(x => x && !x.faceDown && x.id === "x9")) {
       mods.push({ from: "Twice-Risen Husk", text: "+200 ATK (Zombie)" });
     }
@@ -1371,6 +1375,10 @@
     }
     if (!m.faceDown && String(m.cardClass || "").includes("Insect") && ["p1", "p2"].some(s => G[s] && G[s].mon.some(x => x && !x.faceDown && x.id === "x17"))) {
       atkBonus += 300; defBonus += 300;
+    }
+    if (!m.faceDown && m.id === "x14") {
+      const dinoGy = ensureGY(side).filter(c => c && String(c.cardClass || "").includes("Dinosaur")).length;
+      defBonus += dinoGy * 100;
     }
     if (!m.faceDown && String(m.cardClass || "").includes("Zombie") && G[side].mon.some(x => x && !x.faceDown && x.id === "x9")) {
       atkBonus += 200;
@@ -2389,7 +2397,20 @@
         }
       }
     }
-    if (!G[defSide].mon[defIdx]) { applyPlantBattleDeathEffects(defSide, atkSide, defC, atkC); applyTreantSubstitution(defSide, defC); }
+    function checkBabyDinoRevive(deadSide, deadCard) {
+      if (!deadCard || deadCard.id !== "s24" || deadCard.faceDown || deadCard.pos !== "atk") return;
+      const gy = ensureGY(deadSide);
+      const dIdx = gy.findIndex(c => c && (c.type === "monster" || c.type === "bind") && String(c.cardClass || "").includes("Dragon") && (c.atk || 0) <= 1500);
+      const slot = G[deadSide].mon.findIndex(x => !x);
+      if (dIdx !== -1 && slot !== -1) {
+        const rev = gy.splice(dIdx, 1)[0];
+        rev.faceDown = false; rev.pos = "atk"; rev.attacked = false; rev.tempAtk = 0;
+        G[deadSide].mon[slot] = rev;
+        triggerAnim("lay", rev.uid);
+        addLog("Baby Dino Hatchling Special Summoned " + rev.name + " from GY!", G[deadSide].name, deadSide);
+      }
+    }
+    if (!G[defSide].mon[defIdx]) { checkBabyDinoRevive(defSide, defC); applyPlantBattleDeathEffects(defSide, atkSide, defC, atkC); applyTreantSubstitution(defSide, defC); }
     if (!G[atkSide].mon[atkIdx]) { applyPlantBattleDeathEffects(atkSide, defSide, atkC, defC); applyTreantSubstitution(atkSide, atkC); }
     const killCount = (!G[defSide].mon[defIdx] ? 1 : 0) + (!G[atkSide].mon[atkIdx] ? 1 : 0);
     if (atkC && atkC.id === "t34" && !G[defSide].mon[defIdx]) {
@@ -2677,6 +2698,21 @@
         sync(null, anims); renderDuel();
       }, true)));
       modal("Shadow Storm", "Choose 1 card from your hand to discard (pays 300 LP and destroys all opponent Fables):", wrap, true); return;
+    }
+    if (card.eff === "bounce_all_st") {
+      placeOrActivateSpell(card, fromHand, idx, null);
+      ["p1", "p2"].forEach(side => {
+        G[side].st.forEach((stCard, si) => {
+          if (stCard && stCard.uid !== card.uid) {
+            const copy = Object.assign({}, stCard, { faceDown: false, equippedUid: null, trappedUid: null, trappedSide: null });
+            G[side].hand.push(copy);
+            G[side].st[si] = null;
+          }
+        });
+      });
+      addLog("activated Weak Storm! Returned all Spell and Trap cards on the field to their owners' hands.", G.p1.name, "p1");
+      showClashBeam("fx"); showFXCallout("Weak Storm: S/T Returned!");
+      sync(); renderDuel(); return;
     }
     if (card.eff === "swap_all_stats") {
       placeOrActivateSpell(card, fromHand, idx, null);
