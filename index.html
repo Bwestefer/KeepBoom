@@ -767,7 +767,7 @@
     M("m19","Warlord of the Keep","Warrior",7,2600,2000,"2 Tributes. Veteran siege commander.", false, "EARTH", "melee"),
     M("m20","Tourney Squire","Warrior",2,800,700,"Fresh recruit from the village fair.", false, "LIGHT", "melee"),
     M("m21","Solar Arcanist","Spellcaster",7,2500,2100,"2 Tributes. Master of sunlit spellcraft.", false, "LIGHT", "ranged"),
-    M("m22","Light Sorcerer","Spellcaster",4,1500,1600,"Balanced caster who pairs well with Equip Spells.", false, "LIGHT", "ranged"),
+    M("m22","Light Sorcerer","Spellcaster",4,1500,1600,"Balanced caster who pairs well with Equip Spells. For every Equip Spell on this card, gain +100 ATK on top of the equipped card.", true, "LIGHT", "ranged"),
     M("m23","Clockwork Apprentice","Spellcaster",3,1100,1300,"Studies gears and runes side by side.", false, "EARTH", "ranged"),
     M("m24","Astral Oracle","Spellcaster",4,1400,1800,"Reads starlight to block incoming attacks.", false, "LIGHT", "ranged"),
     M("m25","Rune Librarian","Spellcaster",1,300,400,"FLIP: Return 1 Spell from your GY to top of deck.", true, "LIGHT", "ranged"),
@@ -921,7 +921,7 @@
     M("cb31","Loamguard Cub","Beast",1,300,400,"When opp Fable declares an attack: discard this card from hand; negate that attack.", true, "EARTH", "melee"),
     M("cb32","Starlit Familiar","Spellcaster",1,300,200,"If Normal or Flip Summoned: add 1 Bind card or 1 Spellcaster Fable (1700 ATK) from Deck to hand.", true, "LIGHT", "ranged"),
     M("cb33","Zephyrfiend Revenant","Fiend",6,2200,1200,"A windswept revenant that answers the call of the storm. (No effect)", false, "WIND", "melee"),
-    M("cb34","Sunroot Hierophant","Spellcaster",5,1900,1600,"Cannot Normal Summon/Set. Special Summon by banishing 3 WIND Fables from GY. Each turn, gain 50 LP per monster you control.", true, "EARTH", "ranged"),
+    M("cb34","Sunroot Hierophant","Spellcaster",5,1900,1600,"Cannot Normal Summon/Set. Special Summon by banishing 3 LIGHT Fables from GY. Each turn, gain 50 LP per monster you control.", true, "LIGHT", "ranged"),
 
     B("x1","Dragon-Bane Archknight","Spellcaster/Warrior",8,2900,2400,"Solar Arcanist + Scale-Breaker Knight.", "LIGHT", "melee"),
     B("x2","Tri-Headed Cataclysm Wyrm","Dragon",10,4500,3800,"3x Doomsday Wyrm.", "FIRE", "flyer"),
@@ -1090,7 +1090,7 @@
 
   const SPRITES = {};
   const cardSprite = id => SPRITES[id] || "";
-  const tribReq = c => (!c || c.id === "m42" ? 99 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
+  const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" ? 99 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
   const STARTERS = [
     { name: "Iron & Spellcaster (40)", starter: true, extra: ["x1", "x4"], cards: ["m21","m1","m2","m3","m3","m22","m22","m4","m4","m23","m23","m5","m5","m24","m24","m6","m6","m26","m7","m7","m65","m25","s37","s31","s28","s62","s4","s3","s10","s2","s1","s5","s40","t3","t3","t21","t21","t1","t2","t22"] },
@@ -1228,6 +1228,10 @@
       if (s.eff === "equip_atk" && s.equippedUid === m.uid) mods.push({ from: s.name, text: "Equipped: +" + s.val + " ATK" });
       if (s.eff === "equip_def" && s.equippedUid === m.uid) mods.push({ from: s.name, text: "Equipped: +" + s.val + " DEF" });
     });
+    if (m.id === "m22" && !m.faceDown) {
+      const equipCount = G[side].st.filter(s => s && !s.faceDown && s.subtype === "Equip" && s.equippedUid === m.uid).length;
+      if (equipCount > 0) mods.push({ from: "Light Sorcerer", text: "+" + (equipCount * 100) + " ATK (" + equipCount + " Equip" + (equipCount > 1 ? "s" : "") + ")" });
+    }
     if (m.tempAtk) mods.push({ from: "Effect", text: "+" + m.tempAtk + " ATK (this turn)" });
     return mods;
   }
@@ -1242,6 +1246,10 @@
         if (s.eff === "equip_atk" && s.equippedUid === m.uid) atkBonus += s.val;
         if (s.eff === "equip_def" && s.equippedUid === m.uid) defBonus += s.val;
       });
+    }
+    if (m.id === "m22" && !m.faceDown) {
+      const equipCount = G[side].st.filter(s => s && !s.faceDown && s.subtype === "Equip" && s.equippedUid === m.uid).length;
+      if (equipCount > 0) atkBonus += equipCount * 100;
     }
     return { atk: Math.max(0, m.atk + atkBonus), def: Math.max(0, m.def + defBonus), atkBonus, defBonus };
   }
@@ -1750,6 +1758,29 @@
     card.faceDown = false; card.pos = "atk"; card.attacked = false; card.summonedTurn = G.turn; card.switchedTurn = G.turn; G.p1.mon[slot] = card;
     triggerAnim("lay", card.uid); triggerAnim("fx", card.uid); showClashBeam("fx"); showFXCallout("GY Banish Summon: Solar-Eclipse Paragon!"); addLog("Special Summoned Solar-Eclipse Paragon!", G.p1.name, "p1"); sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: card.uid }]); renderDuel();
   }
+  function canSpecialSummonSunroot() {
+    const gy = ensureGY("p1");
+    const lightIndices = [];
+    gy.forEach((c, i) => {
+      if (c && (c.type === "monster" || c.type === "bind") && c.attr === "LIGHT") lightIndices.push(i);
+    });
+    return lightIndices.length >= 3 ? lightIndices.slice(0, 3) : null;
+  }
+  function specialSummonSunroot(handIdx) {
+    const trio = canSpecialSummonSunroot();
+    if (!trio) return modal("Requirement Not Met", "Banish 3 LIGHT Fables from your GY first.");
+    const slot = G.p1.mon.findIndex(x => !x);
+    if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
+    const card = G.p1.hand.splice(handIdx, 1)[0]; selHand = null;
+    trio.sort((a, b) => b - a).forEach(i => ensureGY("p1").splice(i, 1));
+    card.faceDown = false; card.pos = "atk"; card.attacked = false; card.summonedTurn = G.turn; card.switchedTurn = G.turn;
+    G.p1.mon[slot] = card;
+    triggerAnim("lay", card.uid); triggerAnim("fx", card.uid); showClashBeam("fx");
+    showFXCallout("GY Banish Summon: Sunroot Hierophant!");
+    addLog("Special Summoned Sunroot Hierophant!", G.p1.name, "p1");
+    sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: card.uid }]);
+    renderDuel();
+  }
   function triggerFlipOnReveal(side, card, opts, onDone) {
     const options = opts || {}, negated = !!(options.negateFlip || (card && card.negateFlipNext));
     if (card) card.negateFlipNext = false;
@@ -1832,6 +1863,7 @@
   function summonMonster(card, handIdx, faceDown, tribSlots) {
     if (!G || G.active !== "p1" || G.phase === "Battle" || G.summonUsed || bannerLock) return;
     if (card.id === "m42") return modal("Special Summon Only", "Special Summon by banishing 1 Spellcaster + 1 Zombie/Fiend from GY.");
+    if (card.id === "cb34") return modal("Special Summon Only", "Special Summon by banishing 3 LIGHT Fables from GY.");
     (tribSlots || []).forEach(s => { const dead = G.p1.mon[s]; if (dead) { cleanupEquips("p1", dead.uid); sendToGY("p1", dead); } G.p1.mon[s] = null; });
     const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "All 5 Fable Zones are full.");
     G.p1.hand.splice(handIdx, 1); selHand = null;
@@ -2031,6 +2063,8 @@
   function finishEndTurn() {
     selHand = selField = selFieldST = selAtk = null; G.turn++; G.active = "p2"; G.phase = "Main 1"; G.summonUsed = false;
     G.p1.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p2.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; } });
+    const sunrootP2 = G.p2.mon.some(m => m && !m.faceDown && m.id === "cb34");
+    if (sunrootP2) { const gain = G.p2.mon.filter(Boolean).length * 50; G.p2.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p2.name, "p2"); }
     const anims = []; if (G.p2.deck.length) { const dr = G.p2.deck.pop(); G.p2.hand.push(dr); anims.push({ kind: "draw", uid: dr.uid }); }
     addLog("Draw Phase • drew a card.", G.p2.name, "p2"); sync({ title: "TURN " + G.turn, sub: "YOUR TURN • DRAW & MAIN PHASE 1" }, anims); renderDuel();
     showPhaseBanner("TURN " + G.turn, G.p2.name.toUpperCase() + " • DRAW & MAIN PHASE 1", () => { if (isSolo && G && !G.over) scheduleAITurn(); });
@@ -2077,7 +2111,7 @@
     if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) return; }
     finishPair();
   }
-  function endAITurn() { if (!isSolo || !G || G.over) return; while (G.p2.hand.length > 6) sendToGY("p2", G.p2.hand.pop()); G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; } }); if (G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); } addLog("Draw Phase • drew a card.", G.p1.name, "p1"); renderDuel(); showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1"); }
+  function endAITurn() { if (!isSolo || !G || G.over) return; while (G.p2.hand.length > 6) sendToGY("p2", G.p2.hand.pop()); G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.tempAtk = 0; } }); if (G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); } const sunrootP1 = G.p1.mon.some(m => m && !m.faceDown && m.id === "cb34"); if (sunrootP1) { const gain = G.p1.mon.filter(Boolean).length * 50; G.p1.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p1.name, "p1"); } addLog("Draw Phase • drew a card.", G.p1.name, "p1"); renderDuel(); showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1"); }
 
   function renderDuel() {
     if (!G) return; const mine = G.active === "p1";
@@ -2169,6 +2203,7 @@
       const c = G.p1.hand[selHand], i = selHand, canAct = mine && G.phase !== "Battle" && !locked, bv = document.createElement("button"); bv.type = "button"; bv.textContent = "View"; bv.onclick = () => viewCardPopup(c, null); acts.append(bv);
       if (c.type === "monster") {
         if (c.id === "m42") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (GY Banish)"; bsp.disabled = !canAct || !canSpecialSummonParagon(); bsp.onclick = () => specialSummonParagon(i); acts.append(bsp); }
+        else if (c.id === "cb34") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (3 LIGHT GY)"; bsp.disabled = !canAct || !canSpecialSummonSunroot(); bsp.onclick = () => specialSummonSunroot(i); acts.append(bsp); }
         else { const req = tribReq(c), b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = req ? ("Tribute " + req + " & Summon ATK") : "Summon ATK"; b1.disabled = !canAct || G.summonUsed; b1.onclick = () => req ? openTributePicker(c, i, false, req) : summonMonster(c, i, false); const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = req ? ("Tribute " + req + " & Set DEF") : "Set DEF"; b2.disabled = !canAct || G.summonUsed; b2.onclick = () => req ? openTributePicker(c, i, true, req) : summonMonster(c, i, true); acts.append(b1, b2); }
       } else if (c.type === "spell") {
         const b1 = document.createElement("button"); b1.type = "button"; b1.className = "ok"; b1.textContent = "Activate Spell"; b1.disabled = !canAct; b1.onclick = () => activateSpellCard(c, true, i);
