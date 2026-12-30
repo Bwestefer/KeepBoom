@@ -611,8 +611,8 @@
             <option value="Dragon">Dragon</option><option value="Beast">Beast</option>
             <option value="Insect">Insect</option><option value="Fiend">Fiend</option>
             <option value="Machine">Machine</option><option value="Zombie">Zombie</option>
-            <option value="Fairy">Fairy</option><option value="Pyro">Pyro</option>
-            <option value="Aqua">Aqua</option><option value="Reptile">Reptile</option>
+            
+            <option value="Reptile">Reptile</option>
             <option value="Plant">Plant</option><option value="Winged Beast">Winged Beast</option>
             <option value="Dinosaur">Dinosaur</option><option value="Beast-Warrior">Beast-Warrior</option>
           </select>
@@ -755,7 +755,7 @@
   const RANGE_TIERS = ["flyer", "ranged", "melee"];
   const YGO_TYPES = [
     "Spellcaster","Warrior","Dragon","Beast","Insect","Fiend","Machine","Zombie",
-    "Fairy","Pyro","Aqua","Reptile","Plant","Winged Beast","Dinosaur","Beast-Warrior"
+    "Reptile","Plant","Winged Beast","Dinosaur","Beast-Warrior"
   ];
 
   const MAP_TYPE = cls => {
@@ -790,12 +790,12 @@
     if (!G) return false;
     return ["p1", "p2"].some(side => G[side] && Array.isArray(G[side].st) && G[side].st.some(s => s && !s.faceDown && s.eff === "turret_buff"));
   }
-  function canAttackTargetRange(atkRange, defRange) {
+  function canAttackTargetRange(atkRange, defRange, atkId) {
     const a = (atkRange || "melee").toLowerCase();
     const d = (defRange || "melee").toLowerCase();
     if (a === "flyer" && isBunkerActiveOnField() && (d === "melee" || d === "ranged")) return false;
     if (a === "flyer" || a === "ranged") return true;
-    if (d === "flyer" && hasTurretActiveOnField()) return true;
+    if (d === "flyer" && (hasTurretActiveOnField() || atkId === "t35")) return true;
     return d !== "flyer";
   }
 
@@ -1062,7 +1062,7 @@
     S("s59","Boss Discount","Continuous","atk_class",300,"Continuous: All your Warrior Fables gain +300 ATK.","Warrior"),
     S("s60","Plot Armor","Normal","heal",500,"Gain +500 LP."),
     S("s61","Crossover Express","Normal","bind",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, Bind Summon 1 Bind Fable (max 2/duel)."),
-    S("s62","Fusion Bond","Normal","bind",1,"Starting Turn 2, send the required Fable materials from your hand or field to the GY to Bind Summon 1 Bind Fable from your Extra Deck (max 2/duel)."),
+    S("s62","Bind","Normal","bind",1,"Combine matching Fable materials from your hand, field, or both to Bind Summon 1 Bind Fable from your Extra Deck (max 2/duel)."),
     S("cb37","Arcanery Wall","Continuous","flip_down",0,"Limit 3. On activation, flip opp set Fables to face-up ATK; stays 3 opp turns and blocks opp attacks."),
     S("cb38","Oathbreaker's Purge","Normal","pop",1,"Limit 1. Destroy 1 set Fable; if Flip Fable, banish it & purge matching names from both Decks."),
     S("cb39","Bribe","Normal","greedy_draw",3,"Limit 1. Pay 300 LP; draw 3, then discard 1."),
@@ -1102,11 +1102,11 @@
     T("t28","Healing Barrier","Normal","heal_battle_dmg",0,"When your opponent attacks, battle still occurs, but instead of losing LP from battle damage, you gain that much LP.","attack",0),
     T("t29","Snare Line","Normal","negate_burn",400,"Deal 400 burn.","summon",0),
     M("t30","Needle-Dart Mantis","Insect",3,300,100,"Ranged. Can attack your opponent's LP directly.",true,"WIND","ranged"),
-    T("t31","Iron Net","Normal","negate_heal",0,"Negate effect.","other",0),
+    M("t31","Tide-Scale Viper","Reptile",4,1200,1200,"When destroyed by battle, your opponent must reveal 2 cards from their hand.",true,"WATER","melee"),
     T("t32","Static Field","Normal","negate_burn",200,"Deal 200 burn.","attack",0),
     T("t33","Bone Trap","Normal","destroy_atk",0,"Destroy GY-revived Fable.","summon",0),
     T("t34","Barrel Roll","Normal","negate_heal",0,"Negate effect.","other",0),
-    T("t35","Magic Snare","Normal","destroy_atk",0,"Limit 1 per phase. Destroy target.","other",0),
+    M("t35","Rotting Marksman-Blade","Zombie",9,3000,2800,"Cannot be Normal Summoned/Set. Special Summon by banishing 5 Zombie Fables from your GY. Can also attack Flyers (its ATK becomes 2200 when attacking Flyers).",true,"EARTH","melee"),
     T("t36","Bind Ambush","Normal","negate_heal",0,"Negate attack.","attack",0),
     T("t37","Spell Shield","Normal","negate_heal",0,"Negate Spell.","other",0),
     T("t38","Dragon's Roar","Normal","negate_heal",0,"Negate effect.","other",0),
@@ -1167,7 +1167,7 @@
 
   const SPRITES = {};
   const cardSprite = id => SPRITES[id] || "";
-  const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" ? 99 : c.id === "t45" ? 1 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
+  const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" || c.id === "t35" ? 99 : c.id === "t45" ? 1 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
   const STARTERS = [
     { name: "Iron & Spellcaster (40)", starter: true, extra: ["x4"], cards: ["m21","m1","m2","m3","m3","m22","m22","m4","m4","m23","m23","m5","m5","m24","m24","m6","m6","m26","m7","m7","m65","m25","s37","s31","s28","s62","s4","s3","s10","s2","s1","s5","s40","t3","t3","t21","t21","t1","t2","t22"] },
@@ -1383,13 +1383,13 @@
 
   function hasFusionBondReady() {
     if (!G || !G.p1) return false;
-    return G.p1.hand.some(c => c && c.id === "s62") || G.p1.st.some(c => c && c.id === "s62");
+    return G.p1.hand.some(c => c && (c.id === "s62" || c.eff === "bind")) || G.p1.st.some(c => c && (c.id === "s62" || c.eff === "bind"));
   }
   function consumeFusionBond() {
     if (!G || !G.p1) return false;
-    const hIdx = G.p1.hand.findIndex(c => c && c.id === "s62");
+    const hIdx = G.p1.hand.findIndex(c => c && (c.id === "s62" || c.eff === "bind"));
     if (hIdx !== -1) { sendToGY("p1", G.p1.hand.splice(hIdx, 1)[0]); return true; }
-    const sIdx = G.p1.st.findIndex(c => c && c.id === "s62");
+    const sIdx = G.p1.st.findIndex(c => c && (c.id === "s62" || c.eff === "bind"));
     if (sIdx !== -1) { sendToGY("p1", G.p1.st[sIdx]); G.p1.st[sIdx] = null; return true; }
     return false;
   }
@@ -1954,6 +1954,29 @@
     });
     return lightIndices.length >= 3 ? lightIndices.slice(0, 3) : null;
   }
+  function canSpecialSummonMarksmanBlade() {
+    const gy = ensureGY("p1");
+    const zIdx = [];
+    gy.forEach((c, i) => {
+      if (c && (c.type === "monster" || c.type === "bind") && String(c.cardClass || "").includes("Zombie")) zIdx.push(i);
+    });
+    return zIdx.length >= 5 ? zIdx.slice(0, 5) : null;
+  }
+  function specialSummonMarksmanBlade(handIdx) {
+    const five = canSpecialSummonMarksmanBlade();
+    if (!five) return modal("Requirement Not Met", "Banish 5 Zombie Fables from your GY first.");
+    const slot = G.p1.mon.findIndex(x => !x);
+    if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
+    const card = G.p1.hand.splice(handIdx, 1)[0]; selHand = null;
+    five.sort((a, b) => b - a).forEach(i => ensureGY("p1").splice(i, 1));
+    card.faceDown = false; card.pos = "atk"; card.attacked = false; card.attacksUsed = 0; card.summonedTurn = G.turn; card.switchedTurn = G.turn;
+    G.p1.mon[slot] = card;
+    triggerAnim("lay", card.uid); triggerAnim("fx", card.uid); showClashBeam("fx");
+    showFXCallout("GY Banish Summon: Rotting Marksman-Blade!");
+    addLog("Special Summoned Rotting Marksman-Blade!", G.p1.name, "p1");
+    sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: card.uid }]);
+    renderDuel();
+  }
   function specialSummonSunroot(handIdx) {
     const trio = canSpecialSummonSunroot();
     if (!trio) return modal("Requirement Not Met", "Banish 3 LIGHT Fables from your GY first.");
@@ -2179,6 +2202,15 @@
     }
     if (atkC.id === "cb19" && !G[atkSide].mon[atkIdx]) checkSpitfireMantis(atkSide);
     if (defC.id === "cb19" && !G[defSide].mon[defIdx]) checkSpitfireMantis(defSide);
+    function checkViperReveal(deadSide, oppSide, deadCard) {
+      if (deadCard && deadCard.id === "t31") {
+        const oppHand = G[oppSide].hand || [];
+        const shown = oppHand.slice(0, 2).map(x => x.name);
+        addLog("Tide-Scale Viper forced " + G[oppSide].name + " to reveal " + (shown.length ? shown.join(", ") : "0 cards") + " from hand!", G[deadSide].name, deadSide);
+      }
+    }
+    if (!G[atkSide].mon[atkIdx]) checkViperReveal(atkSide, defSide, atkC);
+    if (!G[defSide].mon[defIdx]) checkViperReveal(defSide, atkSide, defC);
     function checkDragonLadderSearch(side, deadDef, deadAtk) {
       if (deadDef && atkC && (atkC.id === "t47" || atkC.id === "t46")) {
         const wantName = atkC.id === "t47" ? "Medium Level 5 Dragon" : "Large Level 7 Dragon";
@@ -2571,7 +2603,7 @@
       const defC = G.p2.mon[defIdx];
       if (!defC) return;
       const defRange = inferRange(defC.name, defC.cardClass, defC.desc, defC.range);
-      if (!canAttackTargetRange(atkRange, defRange)) {
+      if (!canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : (atkC ? atkC.id : null))) {
         return modal("Out of Range", atkC.name + " (" + atkRange.toUpperCase() + ") cannot attack " + defC.name + " (FLYER). Use a Flyer or Ranged Fable.");
       }
     }
@@ -2585,7 +2617,10 @@
     finalizeAttack(atkIdx, defIdx, -1);
   }
   function finalizeAttack(atkIdx, defIdx, chosenTrapIdx) {
-    const atkC = G.p1.mon[atkIdx]; if (!atkC) return; const atkVal = getLiveStats("p1", atkC).atk; atkC.attacksUsed = (atkC.attacksUsed || 0) + 1; const maxAtks = atkC.id === "cb34" ? 2 : 1; atkC.attacked = atkC.attacksUsed >= maxAtks; selAtk = null;
+    const atkC = G.p1.mon[atkIdx]; if (!atkC) return;
+    const defCForCheck = defIdx >= 0 ? G.p2.mon[defIdx] : null;
+    const isMarksmanFlyer = atkC.id === "t35" && defCForCheck && (defCForCheck.range || "melee") === "flyer";
+    const atkVal = isMarksmanFlyer ? 2200 : getLiveStats("p1", atkC).atk; atkC.attacksUsed = (atkC.attacksUsed || 0) + 1; const maxAtks = atkC.id === "cb34" ? 2 : 1; atkC.attacked = atkC.attacksUsed >= maxAtks; selAtk = null;
     const anims = [{ kind: "atk", uid: atkC.uid }]; triggerAnim("atk", atkC.uid); showClashBeam("atk");
     if (chosenTrapIdx >= 0 && G.p2.st[chosenTrapIdx] && G.p2.st[chosenTrapIdx].type === "trap") {
       const tr = G.p2.st[chosenTrapIdx]; sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null; showFXCallout("TRAP: " + tr.name); addLog("activated " + tr.name + " against " + atkC.name + "!", G.p2.name, "p2");
@@ -2652,7 +2687,7 @@
     const oppMons = opp.mon.map((m, i) => {
       if (!m) return null;
       const defRange = inferRange(m.name, m.cardClass, m.desc, m.range);
-      return canAttackTargetRange(atkRange, defRange) ? { m, i } : null;
+      return canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : (atkC ? atkC.id : null)) ? { m, i } : null;
     }).filter(Boolean);
     const hasAnyOppMon = opp.mon.some(Boolean);
     if (hasAnyOppMon && !oppMons.length) { atkC.attacked = true; addLog(atkC.name + " (" + atkRange.toUpperCase() + ") has no in-range target.", cpu.name, "p2"); aiTimer = setTimeout(stepAIAttack, 700); return; }
@@ -2725,7 +2760,7 @@
         const z = document.createElement("div");
         const defRange = (c && isMon) ? inferRange(c.name, c.cardClass, c.desc, c.range) : "melee";
         const oppHasNoFables = side === "p2" && isMon && (!G.p2.mon.some(Boolean) || (atkCard && atkCard.id === "t30"));
-        const hi = !!(atkCard && side === "p2" && isMon && ((c && canAttackTargetRange(atkRange, defRange)) || oppHasNoFables));
+        const hi = !!(atkCard && side === "p2" && isMon && ((c && canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : (atkC ? atkC.id : null))) || oppHasNoFables));
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         const isHorizDef = !!(c && isMon && (c.faceDown || c.pos === "def"));
         z.className = "zone" + (isHorizDef ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
@@ -2863,6 +2898,7 @@
         } else 
         if (c.id === "m42") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (GY Banish)"; bsp.disabled = !canAct || !canSpecialSummonParagon(); bsp.onclick = () => specialSummonParagon(i); acts.append(bsp); }
         else if (c.id === "cb34") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (3 LIGHT GY)"; bsp.disabled = !canAct || !canSpecialSummonSunroot(); bsp.onclick = () => specialSummonSunroot(i); acts.append(bsp); }
+        else if (c.id === "t35") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (5 Zombie GY)"; bsp.disabled = !canAct || !canSpecialSummonMarksmanBlade(); bsp.onclick = () => specialSummonMarksmanBlade(i); acts.append(bsp); }
         else { const req = tribReq(c), b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = req ? ("Tribute " + req + " & Summon ATK") : "Summon ATK"; b1.disabled = !canAct || G.summonUsed; b1.onclick = () => req ? openTributePicker(c, i, false, req) : summonMonster(c, i, false); const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = req ? ("Tribute " + req + " & Set DEF") : "Set DEF"; b2.disabled = !canAct || G.summonUsed; b2.onclick = () => req ? openTributePicker(c, i, true, req) : summonMonster(c, i, true); acts.append(b1, b2); }
       } else if (c.type === "spell") {
         const qpOppBlocked = c.subtype === "Quick-Play" && !mine;
