@@ -825,7 +825,7 @@
   const BASE_CARDS = [
     M("m1","Sir Ironclad, Bucket Sovereign","Warrior",6,2300,2100,"1 Tribute. Upgraded champion of the Bucket Head lineage.", false, "EARTH", "melee"),
     M("m2","Scale-Breaker Knight","Warrior",7,2500,2200,"2 Tributes. Gains +400 ATK for every Dragon/Beast on field or GY.", true, "EARTH", "melee"),
-    M("m3","Bucket Head Knight","Warrior",4,1700,1400,"A fearless knight wearing a dented iron bucket.", false, "EARTH", "melee"),
+    M("m3","Parasite Burrower","Insect",4,1700,1400,"Limit 1. When summoned, attach to 1 opponent Fable. Defeat the host normally; when it is destroyed, calculate LP damage using this card's ATK.", true, "EARTH", "melee"),
     M("m4","Tin-Can Squire","Warrior",3,1200,1400,"Young squire learning the ropes of the keep.", false, "EARTH", "melee"),
     M("m5","Shield Wall Paladin","Warrior",4,900,2000,"Holds the front line with an unbreakable tower shield.", false, "LIGHT", "melee"),
     M("m6","Siege Ram Captain","Warrior",4,1750,1000,"Leads battering-ram charges straight through gates.", false, "EARTH", "melee"),
@@ -1215,15 +1215,16 @@
     mySel.innerHTML = ""; cpuSel.innerHTML = "";
     const randOpt = document.createElement("option"); randOpt.value = "random"; randOpt.textContent = "🎲 Random Deck"; cpuSel.appendChild(randOpt);
     decks.forEach((d, i) => {
-      const valid = d.cards.length >= 40 && d.cards.length <= 60;
-      const o1 = document.createElement("option"); o1.value = String(i); o1.textContent = d.name + " (" + d.cards.length + " cards)" + (valid ? "" : " — incomplete"); o1.disabled = !valid; mySel.appendChild(o1);
+      const cardCount = Array.isArray(d.cards) ? d.cards.filter(Boolean).length : 0;
+      const valid = cardCount >= 40 && cardCount <= 60;
+      const o1 = document.createElement("option"); o1.value = String(i); o1.textContent = d.name + " (" + cardCount + " cards)" + (valid ? "" : " — incomplete"); o1.disabled = !valid; mySel.appendChild(o1);
       if (valid) { const o2 = document.createElement("option"); o2.value = String(i); o2.textContent = d.name; cpuSel.appendChild(o2); }
     });
   }
 
   $("btn-start-solo").onclick = () => {
     const decks = allDecks();
-    const validIdx = decks.map((d, i) => (d.cards.length >= 40 && d.cards.length <= 60) ? i : -1).filter(i => i !== -1);
+    const validIdx = decks.map((d, i) => { const n = Array.isArray(d.cards) ? d.cards.filter(Boolean).length : 0; return (n >= 40 && n <= 60) ? i : -1; }).filter(i => i !== -1);
     const fallbackIdx = validIdx.length ? validIdx[0] : 0;
     const rawMyIdx = Number($("solo-my-deck").value);
     const myIdx = Number.isFinite(rawMyIdx) && validIdx.includes(rawMyIdx) ? rawMyIdx : fallbackIdx;
@@ -1896,13 +1897,13 @@
     $("pick-room-pill").textContent = "VS " + oppName; $("pick-status").textContent = "You: " + (myDeckOk ? "CONFIRMED" : "Picking") + " • " + oppName + ": " + (oppDeckOk ? "CONFIRMED" : "Picking");
     $("btn-confirm-deck").disabled = myDeckOk; const grid = $("pick-grid"); grid.innerHTML = "";
     allDecks().forEach((d, i) => {
-      const valid = d.cards.length >= 40 && d.cards.length <= 60, div = document.createElement("div");
+      const cardCount = Array.isArray(d.cards) ? d.cards.filter(Boolean).length : 0, valid = cardCount >= 40 && cardCount <= 60, div = document.createElement("div");
       div.className = "deck-opt" + (pickedDeck === i ? " selected" : "");
-      div.innerHTML = "<strong>" + d.name + '</strong><div class="muted">' + d.cards.length + " main • " + deckExtra(d).length + " Extra " + (valid ? "✓" : "(need 40–60)") + "</div>";
+      div.innerHTML = "<strong>" + d.name + '</strong><div class="muted">' + cardCount + " main • " + deckExtra(d).length + " Extra " + (valid ? "✓" : "(need 40–60)") + "</div>";
       div.onclick = () => { if (!myDeckOk && valid) { pickedDeck = i; saveLastMatchMeta(activeMatchId, role === "host", oppName, pickedDeck); renderPicker(); } }; grid.appendChild(div);
     });
   }
-  $("btn-confirm-deck").onclick = () => { const d = allDecks()[pickedDeck]; if (!d || d.cards.length < 40 || d.cards.length > 60) return; myDeckOk = true; saveLastMatchMeta(activeMatchId, role === "host", oppName, pickedDeck); send({ type: "deck_confirm", deckIdx: pickedDeck, deckCards: d.cards.slice() }); renderPicker(); if (myDeckOk && oppDeckOk) goToRPS(); };
+  $("btn-confirm-deck").onclick = () => { const d = allDecks()[pickedDeck]; const cardCount = d && Array.isArray(d.cards) ? d.cards.filter(Boolean).length : 0; if (!d || cardCount < 40 || cardCount > 60) return; myDeckOk = true; saveLastMatchMeta(activeMatchId, role === "host", oppName, pickedDeck); send({ type: "deck_confirm", deckIdx: pickedDeck, deckCards: d.cards.slice() }); renderPicker(); if (myDeckOk && oppDeckOk) goToRPS(); };
 
   function goToRPS() {
     isSoloCoin = false; myRps = oppRps = null;
@@ -2148,17 +2149,40 @@
       showFXCallout("FLIP: Aetherbrew Sovereign");
       if (!G[opp].hand.length) {
         addLog("Aetherbrew Sovereign FLIP: opponent's hand is empty.", actor, side);
-        if (card.id === "x12") {
+        if (onDone) onDone(false); return false;
+      }
+      const shuffleDeckArr = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } };
+      pendingFlipPause = true;
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      G[opp].hand.forEach((hc, hi) => wrap.appendChild(makePickRow(hc.name, hc, null, "Return & Shuffle", "primary", () => {
+        closeModal(); pendingFlipPause = false;
+        const returned = G[opp].hand.splice(hi, 1)[0];
+        G[opp].deck.push(returned);
+        shuffleDeckArr(G[opp].deck);
+        addLog("Aetherbrew Sovereign returned 1 card (" + returned.name + ") from opponent's hand to their deck & shuffled!", actor, side);
+        sync(); renderDuel(); if (onDone) onDone(true);
+      }, true)));
+      modal("FLIP: Aetherbrew Sovereign", "Look at your opponent's hand and pick 1 card to return to their deck (then shuffle):", wrap, false);
+      return true;
+    }
+    if (card.id === "x12") {
       const targets = [];
       ["p1", "p2"].forEach(s => G[s].mon.forEach((m, i) => { if (m) targets.push({ s, m, i }); }));
       showFXCallout("FLIP: Hexfang Gremlin");
-      if (targets.length) {
-        const pick = targets[0];
-        cleanupEquips(pick.s, pick.m.uid); sendToGY(pick.s, pick.m); G[pick.s].mon[pick.i] = null;
-        triggerAnim("hit", pick.m.uid);
-        addLog("Hexfang Gremlin destroyed " + pick.m.name + "!", actor, side);
-      }
-      if (card.id === "x15") {
+      if (!targets.length) { addLog("Hexfang Gremlin FLIP: no valid Fable target.", actor, side); if (onDone) onDone(false); return false; }
+      pendingFlipPause = true;
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      targets.forEach(t => wrap.appendChild(makePickRow((t.s === "p1" ? "Your " : "Opp ") + t.m.name, t.m, t.s, "Destroy", "primary", () => {
+        closeModal(); pendingFlipPause = false;
+        cleanupEquips(t.s, t.m.uid); sendToGY(t.s, t.m); G[t.s].mon[t.i] = null;
+        triggerAnim("hit", t.m.uid);
+        addLog("Hexfang Gremlin destroyed " + t.m.name + "!", actor, side);
+        sync(null, [{ kind: "hit", uid: t.m.uid }]); renderDuel(); if (onDone) onDone(true);
+      }, true)));
+      modal("FLIP: Hexfang Gremlin", "Choose 1 Fable on the field to destroy:", wrap, false);
+      return true;
+    }
+    if (card.id === "x15") {
       const plantIdx = G[side].mon.findIndex(m => m && !m.faceDown && m.uid !== card.uid && String(m.cardClass || "").includes("Plant"));
       const stSlot = G[side].st.findIndex(s => !s);
       const monSlot = G[side].mon.findIndex(m => m && m.uid === card.uid);
@@ -2177,45 +2201,25 @@
       }
       if (onDone) onDone(false); return false;
     }
-    if (onDone) onDone(false); return false;
-    }
     if (card.id === "s46") {
       showFXCallout("FLIP: Ambush Mantis");
       const allMons = [];
       ["p1", "p2"].forEach(s => G[s].mon.forEach((m, i) => { if (m && m.uid !== card.uid) allMons.push({ s, m, i, atk: getLiveStats(s, m).atk }); }));
-      if (allMons.length) {
-        allMons.sort((a, b) => a.atk - b.atk);
-        const pick = allMons[0];
-        cleanupEquips(pick.s, pick.m.uid); sendToGY(pick.s, pick.m); G[pick.s].mon[pick.i] = null;
-        triggerAnim("hit", pick.m.uid);
-        addLog("Ambush Mantis destroyed " + pick.m.name + "!", actor, side);
-      }
-      if (onDone) onDone(false); return false;
-    }
-    if (onDone) onDone(false); return false;
-      }
-      const shuffleDeckArr = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } };
-      if (side === "p1") {
-        pendingFlipPause = true;
-        const wrap = document.createElement("div"); wrap.className = "gy-list";
-        G[opp].hand.forEach((hc, hi) => wrap.appendChild(makePickRow(hc.name, hc, null, "Return & Shuffle", "primary", () => {
-          closeModal(); pendingFlipPause = false;
-          const returned = G[opp].hand.splice(hi, 1)[0];
-          G[opp].deck.push(returned);
-          shuffleDeckArr(G[opp].deck);
-          addLog("Aetherbrew Sovereign returned 1 card (" + returned.name + ") from opponent's hand to their deck & shuffled!", actor, "p1");
-          sync(); renderDuel(); if (onDone) onDone(true);
-        }, true)));
-        modal("FLIP: Aetherbrew Sovereign", "Look at your opponent's hand and pick 1 card to return to their deck (then shuffle):", wrap, false);
-        return true;
-      } else {
-        const pickIdx = Math.floor(Math.random() * G[opp].hand.length);
-        const returned = G[opp].hand.splice(pickIdx, 1)[0];
-        G[opp].deck.push(returned);
-        shuffleDeckArr(G[opp].deck);
-        addLog("Aetherbrew Sovereign returned " + returned.name + " from your hand to your deck & shuffled!", actor, "p2");
-        if (onDone) onDone(false); return false;
-      }
+      if (!allMons.length) { addLog("Ambush Mantis FLIP: no valid target.", actor, side); if (onDone) onDone(false); return false; }
+      allMons.sort((a, b) => a.atk - b.atk);
+      const lowestAtk = allMons[0].atk;
+      const picks = allMons.filter(x => x.atk === lowestAtk);
+      pendingFlipPause = true;
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      picks.forEach(t => wrap.appendChild(makePickRow((t.s === "p1" ? "Your " : "Opp ") + t.m.name + " (" + t.atk + " ATK)", t.m, t.s, "Destroy", "primary", () => {
+        closeModal(); pendingFlipPause = false;
+        cleanupEquips(t.s, t.m.uid); sendToGY(t.s, t.m); G[t.s].mon[t.i] = null;
+        triggerAnim("hit", t.m.uid);
+        addLog("Ambush Mantis destroyed " + t.m.name + "!", actor, side);
+        sync(null, [{ kind: "hit", uid: t.m.uid }]); renderDuel(); if (onDone) onDone(true);
+      }, true)));
+      modal("FLIP: Ambush Mantis", "Choose the lowest-ATK Fable to destroy:", wrap, false);
+      return true;
     }
     if (onDone) onDone(false); return false;
   }
@@ -2265,7 +2269,7 @@
           showFXCallout("Twice-Risen Husk Survived! (1st Death)");
           addLog(defC.name + " survived its first battle death (0 LP damage)!", G[defSide].name, defSide);
         } else {
-          const diff = atkStats.atk - defStats.atk; cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null; if (defC.id === "cb23") deadSides.push(defSide); G[defSide].lp = Math.max(0, G[defSide].lp - diff); triggerAnim("hit", defC.uid); if (anims) anims.push({ kind: "hit", uid: defC.uid }); showFXCallout(atkC.name + " WINS (-" + diff + " LP)"); addLog(atkC.name + " defeated " + defC.name + " (-" + diff + " LP).", G[atkSide].name, atkSide);
+          const pAtk = defC.parasiteAtk !== undefined ? defC.parasiteAtk : atkStats.atk; const diff = Math.max(0, pAtk - defStats.atk); cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null; if (defC.id === "cb23") deadSides.push(defSide); G[defSide].lp = Math.max(0, G[defSide].lp - diff); triggerAnim("hit", defC.uid); if (anims) anims.push({ kind: "hit", uid: defC.uid }); showFXCallout(atkC.name + " WINS (-" + diff + " LP)"); addLog(atkC.name + " defeated " + defC.name + " (-" + diff + " LP).", G[atkSide].name, atkSide);
         }
       }
       else if (atkStats.atk < defStats.atk) {
@@ -2422,7 +2426,24 @@
     G.p1.mon[slot] = card; G.summonUsed = true;
     const liveAtk = getLiveStats("p1", card).atk;
     addLog(faceDown ? "set a Fable in FACE DOWN DEF." : ("summoned " + card.name + " [" + card.range.toUpperCase() + "] in ATK (" + liveAtk + " ATK)."), G.p1.name, "p1");
-    triggerAnim("lay", card.uid); sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel();
+    triggerAnim("lay", card.uid);
+    if (!faceDown && card.id === "m3") {
+      const oppTargets = G.p2.mon.map((m, mi) => m ? { m, mi } : null).filter(Boolean);
+      if (oppTargets.length) {
+        const wrap = document.createElement("div"); wrap.className = "gy-list";
+        oppTargets.forEach(({ m, mi }) => wrap.appendChild(makePickRow(m.name + " (" + getLiveStats("p2", m).atk + "/" + getLiveStats("p2", m).def + ")", m, "p2", "Attach", "primary", () => {
+          closeModal();
+          G.p1.mon[slot] = null;
+          m.parasiteUid = card.uid;
+          m.parasiteAtk = card.atk;
+          m.parasiteSide = "p1";
+          addLog("Parasite Burrower attached to " + m.name + "!", G.p1.name, "p1");
+          sync(null, [{ kind: "fx", uid: m.uid }]); renderDuel();
+        }, true)));
+        modal("Parasite Burrower", "Choose 1 opponent Fable to attach to:", wrap, false);
+      }
+    }
+    sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel();
     if (!faceDown) {
       if (isSolo) { const tIdx = chooseCPUTrap("summon", liveAtk, card.range); if (tIdx !== -1) finalizeSummonTrap(slot, tIdx); }
       else if (G.p2.st.some(t => { if (t) t._eventRange = card.range; return isTrapValidForEvent(t, "summon", liveAtk); })) { waitingForTrap = true; send({ type: "trap_prompt", eventType: "summon", monIdx: slot, atkName: card.name, atkLv: card.lv, atkClass: card.cardClass, atkVal: liveAtk, atkDef: card.def, atkRange: card.range, atkCard: card }); modal("Summon Declared", "Waiting for " + oppName + "...", null, false, null, true); }
