@@ -1093,7 +1093,7 @@
     T("t19","Blast Mine","Normal","destroy_atk",0,"Destroy attacking Fable with 1800+ ATK.","attack",1800),
     T("t20","Final Counter","Normal","negate_heal",1000,"Negate direct attack and gain +1000 LP.","attack",0),
     T("t21","Pitfall","Normal","destroy_atk",0,"When opp summons 1500+ ATK Fable, destroy it.","summon",1500),
-    T("t22","Graveyard Anchor","Normal","gy_anchor",300,"Activate during your Main Phase: Revive 1 Fable from either GY (+300 ATK).","manual",0),
+    T("t22","Graveyard Anchor","Continuous","gy_anchor",0,"Continuous: Activate during your Main Phase to revive 1 Fable from either GY. When this card is destroyed, destroy that Fable.","manual",0),
     T("t23","Gravity Snare","Normal","negate_heal",0,"Negate summon response.","summon",0),
     T("t24","Lockdown","Normal","negate_heal",0,"Negate effect.","other",0),
     T("t25","False Flag","Normal","negate_heal",0,"Negate effect.","other",0),
@@ -2242,7 +2242,7 @@
     ensureGY("p2").forEach((c, i) => { if (c && (c.type === "monster" || c.type === "bind")) targets.push({ side: "p2", c, i, label: "Opp GY: " + c.name }); });
     if (!targets.length) return modal("No GY Fables", "No Fables in either GY.");
     const wrap = document.createElement("div"); wrap.className = "gy-list";
-    targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.c, null, "Anchor +300", "ok", () => { closeModal(); G.p1.st[idx] = null; sendToGY("p1", card); selFieldST = null; const rev = ensureGY(t.side).splice(t.i, 1)[0]; rev.faceDown = false; rev.pos = "atk"; rev.attacked = true; rev.tempAtk = (rev.tempAtk || 0) + 300; rev.equippedUid = null; G.p1.mon[slot] = rev; addLog("activated Graveyard Anchor for " + rev.name + ".", G.p1.name, "p1"); triggerAnim("lay", rev.uid); triggerAnim("fx", rev.uid); showClashBeam("fx"); sync(null, [{ kind: "lay", uid: rev.uid }, { kind: "fx", uid: rev.uid }]); renderDuel(); }, true)));
+    targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.c, null, "Anchor", "ok", () => { closeModal(); card.faceDown = false; const rev = ensureGY(t.side).splice(t.i, 1)[0]; rev.faceDown = false; rev.pos = "atk"; rev.attacked = true; rev.tempAtk = 0; rev.equippedUid = null; card.equippedUid = rev.uid; selFieldST = null; G.p1.mon[slot] = rev; addLog("activated Graveyard Anchor for " + rev.name + ".", G.p1.name, "p1"); triggerAnim("lay", rev.uid); triggerAnim("flip", card.uid); showClashBeam("fx"); sync(null, [{ kind: "lay", uid: rev.uid }, { kind: "flip", uid: card.uid }]); renderDuel(); }, true)));
     modal("Graveyard Anchor", "Pick 1 Fable:", wrap, true);
   }
   function activateSpellCard(card, fromHand, idx) {
@@ -2291,7 +2291,18 @@
     if (card.eff === "pop_st") {
       const targets = G.p2.st.map((s, i) => s ? { s, i } : null).filter(Boolean); if (!targets.length) return modal("No Valid Target", "No opponent S/T.");
       const wrap = document.createElement("div"); wrap.className = "gy-list";
-      targets.forEach(({ s, i }) => wrap.appendChild(makePickRow(s.faceDown ? ("Set S/T (Slot " + (i + 1) + ")") : s.name, s, null, "Destroy", "primary", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, null); sendToGY("p2", s); G.p2.st[i] = null; addLog("destroyed opponent S/T with " + card.name + ".", G.p1.name, "p1"); triggerAnim("hit", s.uid); showClashBeam("fx"); sync(); renderDuel(); }, !s.faceDown)));
+      targets.forEach(({ s, i }) => wrap.appendChild(makePickRow(s.faceDown ? ("Set S/T (Slot " + (i + 1) + ")") : s.name, s, null, "Destroy", "primary", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, null); sendToGY("p2", s); G.p2.st[i] = null;
+        if (s.eff === "gy_anchor" && s.equippedUid) {
+          const mIdx = G.p2.mon.findIndex(m => m && m.uid === s.equippedUid);
+          if (mIdx !== -1) {
+            const linked = G.p2.mon[mIdx];
+            cleanupEquips("p2", linked.uid);
+            sendToGY("p2", linked);
+            G.p2.mon[mIdx] = null;
+            addLog(linked.name + " was destroyed because Graveyard Anchor left the field!", G.p2.name, "p2");
+          }
+        }
+        addLog("destroyed opponent S/T with " + card.name + ".", G.p1.name, "p1"); triggerAnim("hit", s.uid); showClashBeam("fx"); sync(); renderDuel(); }, !s.faceDown)));
       modal("Destroy Spell/Trap", "Choose target:", wrap, true); return;
     }
     if (card.eff === "shadow_storm") {
