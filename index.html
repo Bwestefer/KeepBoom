@@ -314,8 +314,14 @@
   .zone.target-ok { border-color: var(--gold); background: rgba(240,192,90,0.25); }
   .zone.sel { outline: 2px solid #7ef2b0; }
   .boosted { color: #7ef2b0; font-weight: 900; }
-  .hand-bar { display: flex; gap: 6px; overflow-x: auto; min-height: 98px; padding: 6px 2px; }
-  .hand-bar .c-tile { min-width: 112px; max-width: 112px; height: 92px; }
+  .hand-bar { display: flex; gap: 6px; overflow-x: auto; min-height: 122px; padding: 6px 2px; align-items: stretch; }
+  .hand-bar .c-tile {
+    min-width: 132px; max-width: 132px; height: auto; min-height: 110px;
+    padding: 5px 6px; gap: 4px; font-size: 0.65rem; line-height: 1.18; overflow: visible;
+  }
+  .hand-bar .c-tile strong { display: block; word-break: break-word; }
+  .hand-bar .attr-badge, .hand-bar .rng-tag { font-size: 0.52rem; padding: 1px 4px; margin-top: 2px; }
+  .hand-bar .stat-chip { font-size: 0.62rem; padding: 1px 5px; }
 
   .c-tile.just-drawn { animation: drawSlide 0.9s ease-out; }
   @keyframes drawSlide { 0% { opacity: 0; transform: translateX(64px) translateY(-36px) scale(0.72); } 100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); } }
@@ -904,13 +910,13 @@
     M("cb14","Galewing Harrier","Winged Beast",4,1800,1100,"Flyer. When Normal Summoned: target 1 face-up Spell/Trap opponent controls; return it to hand.", true, "WIND", "flyer"),
     M("cb15","Risen Apprentice","Zombie",1,200,300,"Discard this card & pay 500 LP: add 1 Spellcaster Fable with 2500 ATK or less from Deck to hand.", true, "DARK", "ranged"),
     M("cb16","Veilhex Familiar","Spellcaster",2,400,300,"Limit 1. If destroyed by battle: reveal 1 Spell from Deck & Set it (cannot activate); if it survives 3 opp turns, add to hand.", true, "DARK", "ranged"),
-    M("cb17","Dawnflask Alchemist","Spellcaster",4,1600,1300,"Once per duel: Pay 400 LP; your opponent chooses to either discard 1 card from their hand (they pick which card) or send the top card of their deck to the GY.", true, "LIGHT", "ranged"),
+    M("cb17","Dawnflask Alchemist","Spellcaster",4,1600,1300,"Limit 1. Once per duel: Pay 400 LP; your opponent chooses to either discard 1 card from their hand (they pick which card) or send the top card of their deck to the GY.", true, "LIGHT", "ranged"),
     M("cb18","Astral Hatchling","Dragon",2,600,400,"Limit 2. When destroyed on the battlefield and sent to GY: pay 1000 LP; add 1 Astral Wyrm from Deck to hand.", true, "FIRE", "flyer"),
     M("cb19","Lanternshade Seer","Spellcaster",4,1800,1000,"When summoned: draw 1. When destroyed by battle and sent to GY: draw 1.", true, "DARK", "ranged"),
     M("cb20","Cinderwing Drake","Dragon",4,1800,1200,"Fierce ember-winged drake.", false, "FIRE", "flyer"),
     M("cb21","Eclipse Arcanist","Spellcaster",4,1800,1000,"When summoned: draw 1. When destroyed by battle and sent to GY: draw 1.", true, "DARK", "ranged"),
     M("cb22","Core Dragon Starter","Dragon",4,1600,1400,"1/turn Main: send 1 Dragon Fable from Deck to GY, then add 1 Spell mentioning Bind from Deck to hand.", true, "FIRE", "flyer"),
-    M("cb23","Dawnbeam Arbiter","Spellcaster",6,2100,1800,"Limit 2. If sent to GY as Bind material: gain 900 LP & add 1 Spellcaster Spell from GY (except Bribe).", true, "LIGHT", "ranged"),
+    M("cb23","Dawnbeam Arbiter","Spellcaster",6,2100,1800,"Limit 2. If destroyed by battle: you can look through your GY and add 1 Normal Spell card from your GY to your hand.", true, "LIGHT", "ranged"),
     M("cb24","Umbracast Acolyte","Spellcaster",4,1700,1450,"None (Vanilla Fable).", false, "DARK", "ranged"),
     M("cb25","Luminara Scribe","Spellcaster",4,1700,1150,"Counts as 2 Tributes while it is a Spellcaster (otherwise 1 Tribute).", true, "LIGHT", "ranged"),
     M("cb26","Abyssal Hatchling","Dragon",2,500,800,"FLIP: Add 1 WATER Fable with 1500 ATK or less from Deck to hand.", true, "WATER", "flyer"),
@@ -1907,18 +1913,51 @@
     }
     if (onDone) onDone(false); return false;
   }
+  function triggerDawnbeamBattleEffect(side, onDone) {
+    if (!G || !G[side]) { if (onDone) onDone(false); return false; }
+    const normSpells = ensureGY(side).map((c, i) => (c && c.type === "spell" && c.subtype === "Normal") ? { c, i } : null).filter(Boolean);
+    showFXCallout("Dawnbeam Arbiter: GY Recovery");
+    if (!normSpells.length) {
+      addLog("Dawnbeam Arbiter: no Normal Spell cards in GY.", G[side].name, side);
+      if (onDone) onDone(false);
+      return false;
+    }
+    if (side === "p1") {
+      pendingFlipPause = true;
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      normSpells.forEach(s => wrap.appendChild(makePickRow(s.c.name, s.c, null, "To Hand", "ok", () => {
+        closeModal(); pendingFlipPause = false;
+        const picked = ensureGY("p1").splice(s.i, 1)[0];
+        G.p1.hand.push(picked);
+        addLog("Dawnbeam Arbiter added " + picked.name + " from GY to hand!", G.p1.name, "p1");
+        sync(); renderDuel();
+        if (onDone) onDone(true);
+      }, true)));
+      modal("Dawnbeam Arbiter", "Pick 1 Normal Spell card from your GY to add to your hand:", wrap, false);
+      return true;
+    } else {
+      const picked = ensureGY("p2").splice(normSpells[0].i, 1)[0];
+      G.p2.hand.push(picked);
+      addLog("Dawnbeam Arbiter added " + picked.name + " from GY to hand!", G.p2.name, "p2");
+      if (onDone) onDone(false);
+      return false;
+    }
+  }
   function resolveBattlePair(atkSide, atkIdx, defSide, defIdx, anims) {
     const atkC = G[atkSide].mon[atkIdx], defC = G[defSide].mon[defIdx]; if (!atkC || !defC) return;
     const atkStats = getLiveStats(atkSide, atkC), defStats = getLiveStats(defSide, defC);
+    const deadSides = [];
     if (defC.pos === "def") {
-      if (atkStats.atk > defStats.def) { cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null; showFXCallout("DEF BROKEN: " + defC.name + " DESTROYED"); addLog(atkC.name + " destroyed " + defC.name + " in FACE UP DEF!", G[atkSide].name, atkSide); }
+      if (atkStats.atk > defStats.def) { cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null; if (defC.id === "cb23") deadSides.push(defSide); showFXCallout("DEF BROKEN: " + defC.name + " DESTROYED"); addLog(atkC.name + " destroyed " + defC.name + " in FACE UP DEF!", G[atkSide].name, atkSide); }
       else if (atkStats.atk < defStats.def) { const diff = defStats.def - atkStats.atk; G[atkSide].lp = Math.max(0, G[atkSide].lp - diff); showFXCallout("WALL HELD: -" + diff + " LP"); addLog(defC.name + " held in FACE UP DEF (-" + diff + " LP to " + G[atkSide].name + ").", G[defSide].name, defSide); }
       else { showFXCallout("STALEMATE (ATK = DEF)"); addLog("ATK = DEF: nothing happens.", G[atkSide].name, atkSide); }
     } else {
-      if (atkStats.atk > defStats.atk) { const diff = atkStats.atk - defStats.atk; cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null; G[defSide].lp = Math.max(0, G[defSide].lp - diff); triggerAnim("hit", defC.uid); if (anims) anims.push({ kind: "hit", uid: defC.uid }); showFXCallout(atkC.name + " WINS (-" + diff + " LP)"); addLog(atkC.name + " defeated " + defC.name + " (-" + diff + " LP).", G[atkSide].name, atkSide); }
-      else if (atkStats.atk < defStats.atk) { const diff = defStats.atk - atkStats.atk; cleanupEquips(atkSide, atkC.uid); sendToGY(atkSide, atkC); G[atkSide].mon[atkIdx] = null; G[atkSide].lp = Math.max(0, G[atkSide].lp - diff); triggerAnim("hit", atkC.uid); if (anims) anims.push({ kind: "hit", uid: atkC.uid }); showFXCallout(defC.name + " WINS (-" + diff + " LP)"); addLog(defC.name + " defeated " + atkC.name + " (-" + diff + " LP).", G[defSide].name, defSide); }
-      else { cleanupEquips(atkSide, atkC.uid); sendToGY(atkSide, atkC); G[atkSide].mon[atkIdx] = null; cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null; triggerAnim("hit", atkC.uid); triggerAnim("hit", defC.uid); if (anims) anims.push({ kind: "hit", uid: atkC.uid }, { kind: "hit", uid: defC.uid }); showFXCallout("DOUBLE KO • 0 LP DMG"); addLog("Double KO between " + atkC.name + " and " + defC.name + ".", G[atkSide].name, atkSide); }
+      if (atkStats.atk > defStats.atk) { const diff = atkStats.atk - defStats.atk; cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null; if (defC.id === "cb23") deadSides.push(defSide); G[defSide].lp = Math.max(0, G[defSide].lp - diff); triggerAnim("hit", defC.uid); if (anims) anims.push({ kind: "hit", uid: defC.uid }); showFXCallout(atkC.name + " WINS (-" + diff + " LP)"); addLog(atkC.name + " defeated " + defC.name + " (-" + diff + " LP).", G[atkSide].name, atkSide); }
+      else if (atkStats.atk < defStats.atk) { const diff = defStats.atk - atkStats.atk; cleanupEquips(atkSide, atkC.uid); sendToGY(atkSide, atkC); G[atkSide].mon[atkIdx] = null; if (atkC.id === "cb23") deadSides.push(atkSide); G[atkSide].lp = Math.max(0, G[atkSide].lp - diff); triggerAnim("hit", atkC.uid); if (anims) anims.push({ kind: "hit", uid: atkC.uid }); showFXCallout(defC.name + " WINS (-" + diff + " LP)"); addLog(defC.name + " defeated " + atkC.name + " (-" + diff + " LP).", G[defSide].name, defSide); }
+      else { cleanupEquips(atkSide, atkC.uid); sendToGY(atkSide, atkC); G[atkSide].mon[atkIdx] = null; if (atkC.id === "cb23") deadSides.push(atkSide); cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null; if (defC.id === "cb23") deadSides.push(defSide); triggerAnim("hit", atkC.uid); triggerAnim("hit", defC.uid); if (anims) anims.push({ kind: "hit", uid: atkC.uid }, { kind: "hit", uid: defC.uid }); showFXCallout("DOUBLE KO • 0 LP DMG"); addLog("Double KO between " + atkC.name + " and " + defC.name + ".", G[atkSide].name, atkSide); }
     }
+    if (deadSides.includes("p1")) triggerDawnbeamBattleEffect("p1");
+    else if (deadSides.includes("p2")) triggerDawnbeamBattleEffect("p2");
   }
   function summonMonster(card, handIdx, faceDown, tribSlots) {
     if (!G || G.active !== "p1" || G.phase === "Battle" || G.summonUsed || bannerLock) return;
@@ -2244,7 +2283,8 @@
       G[side][isMon ? "mon" : "st"].forEach((c, i) => {
         const z = document.createElement("div");
         const defRange = (c && isMon) ? inferRange(c.name, c.cardClass, c.desc, c.range) : "melee";
-        const hi = !!(atkCard && side === "p2" && isMon && c && canAttackTargetRange(atkRange, defRange));
+        const oppHasNoFables = side === "p2" && isMon && !G.p2.mon.some(Boolean);
+        const hi = !!(atkCard && side === "p2" && isMon && ((c && canAttackTargetRange(atkRange, defRange)) || oppHasNoFables));
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         const isHorizDef = !!(c && isMon && (c.faceDown || c.pos === "def"));
         z.className = "zone" + (isHorizDef ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
@@ -2266,7 +2306,7 @@
         } else z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + '"><div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
         z.onclick = () => {
           if (locked) return;
-          if (mine && G.phase === "Battle" && isMon) { if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) { selAtk = i; selHand = selField = selFieldST = null; renderDuel(); return; } if (side === "p2" && selAtk !== null && c) { declareAttack(selAtk, i); return; } }
+          if (mine && G.phase === "Battle" && isMon) { if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) { selAtk = i; selHand = selField = selFieldST = null; renderDuel(); return; } if (side === "p2" && selAtk !== null) { if (c) { declareAttack(selAtk, i); return; } if (!G.p2.mon.some(Boolean)) { declareAttack(selAtk, -1); return; } } }
           if (side === "p1" && isMon && c) { selHand = selFieldST = null; selField = i; renderDuel(); return; }
           if (side === "p1" && !isMon && c) { selHand = selField = null; selFieldST = i; renderDuel(); return; }
           if (c && !c.faceDown) viewCardPopup(c, side);
@@ -2319,7 +2359,7 @@
         acts.append(b1);
       }
     }
-    if (mine && G.phase === "Battle" && selAtk !== null && !G.p2.mon.some(Boolean) && !locked) { const bd = document.createElement("button"); bd.type = "button"; bd.className = "primary"; bd.textContent = "Direct Attack!"; bd.onclick = () => declareAttack(selAtk, -1); acts.append(bd); }
+    
   }
 
   $("btn-battle").onclick = () => { if (!G || G.active !== "p1" || G.turn === 1 || waitingForTrap || pendingFlipPause || bannerLock || matchClosed) return; G.phase = "Battle"; selHand = selField = selFieldST = null; addLog("entered Battle Phase.", G.p1.name, "p1"); sync({ title: "BATTLE PHASE", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel(); showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p1.name.toUpperCase()); };
