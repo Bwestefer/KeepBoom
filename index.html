@@ -1084,11 +1084,11 @@
     T("t1","Vanilla Purge","Normal","vanilla_purge",4000,"Pay 4000 LP; destroy all Fables on the field that do not have an effect.","manual",0),
     T("t2","Swarm Toll","Normal","swarm_toll",500,"Limit 2. Activate during your Main Phase: Your opponent loses 500 LP for each Fable they control.","manual",0),
     T("t3","Reverse Attack","Normal","reverse_wipe",0,"Limit 1. Negate the attack and destroy all Fables on your opponent's side of the field.","attack",0),
-    T("t4","Spike Snare","Normal","negate_burn",500,"Negate attack and deal 500 burn damage.","attack",0),
-    T("t5","Iron Cage","Normal","negate_burn",800,"Negate attack and deal 800 burn damage.","attack",0),
+    M("t4","Spore-Pod Sprout","Plant",3,1400,1200,"Limit 1. When destroyed by battle, draw 3 cards, then discard 1 card.",true,"EARTH","melee"),
+    M("t5","Helio-Bloom Sunflower","Plant",2,400,200,"Limit 2. If you control 2 face-up Helio-Bloom Sunflowers, both gain +1600 ATK.",true,"EARTH","melee"),
     T("t6","Deadfall","Normal","destroy_atk",0,"Limit 1. Destroy attacking Fable.","attack",0),
-    T("t7","Reflect Wall","Normal","reflect",0,"Negate attack & reflect ATK.","attack",0),
-    T("t8","Smoke Bomb","Normal","negate_heal",0,"Negate the attack.","attack",0),
+    M("t7","Briar-Thorn Stalker","Plant",3,1400,1300,"Limit 1. When destroyed by battle, banish the monster that destroyed this card.",true,"EARTH","melee"),
+    M("t8","Dew-Crown Sapling","Plant",3,1200,1100,"If Normal Summoned, gains +200 ATK during each Draw Phase (max 3 times).",true,"EARTH","melee"),
     T("t9","Thorn Barrier","Normal","negate_burn",400,"Negate attack, deal 400 burn, gain +400 LP.","attack",0),
     M("t10","Mirelotus Stalker","Plant",4,1100,1100,"Gains +300 ATK for each Plant card in your Graveyard.",true,"WATER","melee"),
     T("t11","Shock Wire","Normal","negate_burn",600,"Negate attack and deal 600 burn damage.","attack",0),
@@ -1386,6 +1386,14 @@
     if (m.id === "t10" && !m.faceDown) {
       const plantGyCount = ensureGY(side).filter(c => c && String(c.cardClass || "").includes("Plant")).length;
       atkBonus += plantGyCount * 300;
+    }
+    if (m.id === "t5" && !m.faceDown) {
+      const sunCount = G[side].mon.filter(x => x && !x.faceDown && x.id === "t5").length;
+      if (sunCount >= 2) atkBonus += 1600;
+    }
+    if (m.id === "t8" && !m.faceDown && m.normalSummoned) {
+      const ticks = Math.min(3, m.drawGrowthTicks || 0);
+      atkBonus += ticks * 200;
     }
     let finalAtk = Math.max(0, m.atk + atkBonus);
     if (m.necroCapped) finalAtk = Math.min(finalAtk, 1500);
@@ -2293,8 +2301,32 @@
         }
       }
     }
-    if (!G[defSide].mon[defIdx]) applyTreantSubstitution(defSide, defC);
-    if (!G[atkSide].mon[atkIdx]) applyTreantSubstitution(atkSide, atkC);
+    function applyPlantBattleDeathEffects(deadSide, killerSide, deadCard, killerCard) {
+      if (!deadCard) return;
+      if (deadCard.id === "t4") {
+        for (let d = 0; d < 3 && G[deadSide].deck.length; d++) {
+          const dr = G[deadSide].deck.pop();
+          G[deadSide].hand.push(dr);
+          triggerAnim("draw", dr.uid);
+        }
+        if (G[deadSide].hand.length) {
+          const disc = G[deadSide].hand.pop();
+          sendToGY(deadSide, disc);
+        }
+        addLog("Spore-Pod Sprout drew 3 and discarded 1 on battle destruction!", G[deadSide].name, deadSide);
+      }
+      if (deadCard.id === "t7" && killerCard) {
+        const kIdx = G[killerSide].mon.findIndex(m => m && m.uid === killerCard.uid);
+        if (kIdx !== -1) {
+          cleanupEquips(killerSide, killerCard.uid);
+          G[killerSide].mon[kIdx] = null;
+          triggerAnim("hit", killerCard.uid);
+          addLog("Briar-Thorn Stalker banished " + killerCard.name + "!", G[deadSide].name, deadSide);
+        }
+      }
+    }
+    if (!G[defSide].mon[defIdx]) { applyPlantBattleDeathEffects(defSide, atkSide, defC, atkC); applyTreantSubstitution(defSide, defC); }
+    if (!G[atkSide].mon[atkIdx]) { applyPlantBattleDeathEffects(atkSide, defSide, atkC, defC); applyTreantSubstitution(atkSide, atkC); }
     const killCount = (!G[defSide].mon[defIdx] ? 1 : 0) + (!G[atkSide].mon[atkIdx] ? 1 : 0);
     if (killCount > 0) {
       ["p1", "p2"].forEach(s => {
@@ -2317,7 +2349,7 @@
     const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "All 5 Fable Zones are full.");
     G.p1.hand.splice(handIdx, 1); selHand = null;
     card.range = inferRange(card.name, card.cardClass, card.desc, card.range);
-    card.faceDown = !!faceDown; card.pos = faceDown ? "def" : "atk"; card.attacked = false; card.summonedTurn = G.turn; card.switchedTurn = G.turn; card.tempAtk = 0; card.negateFlipNext = false; card.flipTriggered = false; card.faceUpTurns = faceDown ? 0 : 1; card.sleepTurns = 0; card.skipBattleTurns = 0;
+    card.faceDown = !!faceDown; card.pos = faceDown ? "def" : "atk"; card.attacked = false; card.summonedTurn = G.turn; card.switchedTurn = G.turn; card.tempAtk = 0; card.negateFlipNext = false; card.flipTriggered = false; card.faceUpTurns = faceDown ? 0 : 1; card.sleepTurns = 0; card.skipBattleTurns = 0; card.normalSummoned = !faceDown; card.drawGrowthTicks = 0;
     G.p1.mon[slot] = card; G.summonUsed = true;
     const liveAtk = getLiveStats("p1", card).atk;
     addLog(faceDown ? "set a Fable in FACE DOWN DEF." : ("summoned " + card.name + " [" + card.range.toUpperCase() + "] in ATK (" + liveAtk + " ATK)."), G.p1.name, "p1");
@@ -2752,6 +2784,7 @@
     G.p2.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; if (!m.faceDown) m.faceUpTurns = (m.faceUpTurns || 0) + 1; if (m.sleepTurns) m.sleepTurns = Math.max(0, m.sleepTurns - 1); if (m.skipBattleTurns) m.skipBattleTurns = Math.max(0, m.skipBattleTurns - 1); } });
     const sunrootP2 = G.p2.mon.some(m => m && !m.faceDown && m.id === "cb34");
     if (sunrootP2) { const gain = G.p2.mon.filter(Boolean).length * 50; G.p2.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p2.name, "p2"); }
+    G.p2.mon.forEach(m => { if (m && !m.faceDown && m.id === "t8" && m.normalSummoned && (m.drawGrowthTicks || 0) < 3) m.drawGrowthTicks = (m.drawGrowthTicks || 0) + 1; });
     const anims = []; if (G.p2.deck.length) { const dr = G.p2.deck.pop(); G.p2.hand.push(dr); anims.push({ kind: "draw", uid: dr.uid }); }
     addLog("Draw Phase • drew a card.", G.p2.name, "p2"); sync({ title: "TURN " + G.turn, sub: "YOUR TURN • DRAW & MAIN PHASE 1" }, anims); renderDuel();
     showPhaseBanner("TURN " + G.turn, G.p2.name.toUpperCase() + " • DRAW & MAIN PHASE 1", () => { if (isSolo && G && !G.over) scheduleAITurn(); });
@@ -2824,7 +2857,8 @@
     if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) return; }
     finishPair();
   }
-  function endAITurn() { if (!isSolo || !G || G.over) return; while (G.p2.hand.length > 6) sendToGY("p2", G.p2.hand.pop()); G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; } }); if (G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); if (G.p1.mon.some(m => m && !m.faceDown && m.id === "x18")) { G.p1.lp += 200; G.p1.skipMain2Turn = G.turn; addLog("Pyre-Draw Revenant gained +200 LP (Main Phase 2 will be skipped).", G.p1.name, "p1"); } } const sunrootP1 = G.p1.mon.some(m => m && !m.faceDown && m.id === "cb34"); if (sunrootP1) { const gain = G.p1.mon.filter(Boolean).length * 50; G.p1.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p1.name, "p1"); } addLog("Draw Phase • drew a card.", G.p1.name, "p1"); renderDuel(); showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1"); }
+  function endAITurn() { if (!isSolo || !G || G.over) return; while (G.p2.hand.length > 6) sendToGY("p2", G.p2.hand.pop()); G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; } }); G.p1.mon.forEach(m => { if (m && !m.faceDown && m.id === "t8" && m.normalSummoned && (m.drawGrowthTicks || 0) < 3) m.drawGrowthTicks = (m.drawGrowthTicks || 0) + 1; });
+    if (G.p1.deck.length) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); if (G.p1.mon.some(m => m && !m.faceDown && m.id === "x18")) { G.p1.lp += 200; G.p1.skipMain2Turn = G.turn; addLog("Pyre-Draw Revenant gained +200 LP (Main Phase 2 will be skipped).", G.p1.name, "p1"); } } const sunrootP1 = G.p1.mon.some(m => m && !m.faceDown && m.id === "cb34"); if (sunrootP1) { const gain = G.p1.mon.filter(Boolean).length * 50; G.p1.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p1.name, "p1"); } addLog("Draw Phase • drew a card.", G.p1.name, "p1"); renderDuel(); showPhaseBanner("TURN " + G.turn, "YOUR TURN • DRAW & MAIN PHASE 1"); }
 
   function renderDuel() {
     if (!G) return; const mine = G.active === "p1";
