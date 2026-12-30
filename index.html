@@ -1014,12 +1014,12 @@
     M("x12","Hexfang Gremlin","Fiend",2,700,600,"Limit 1. FLIP: Target 1 Fable on the field; destroy it.", true, "DARK", "melee"),
     T("x13","Dragon Cage","Continuous","dragon_cage",0,"Continuous Trap: Target 1 Dragon Fable on the field; it cannot attack or be Tributed. When this card is destroyed, return that Dragon to its owner's hand.","manual",0),
     B("x14","Shadow-Ops Assassin","Fiend/Warrior",5,2000,1400,"Wraith of the Alley + Stealth Operative.", "DARK", "melee"),
-    B("x15","Grand Clockwork Sorcerer","Plant",5,2100,1100,"1 Tribute. Grand Archmage + Clockwork Guard.", "WIND", "ranged"),
-    B("x16","Apex Alley Beast","Beast/Fiend",6,2350,1500,"Alley Cat Bruiser + Crypt Hound.", "DARK", "melee"),
-    B("x17","Galebound Owlbear","Beast",8,2800,2600,"Limit 1. Once per duel: Summon 1 Owlbear Cub Token (0/0). If it survives 4 turns, it grows to match this card's ATK/DEF.", "WIND", "flyer"),
+    M("x15","Honeybee Scout","Insect",2,200,100,"FLIP: If you control a Plant Fable, attach this card to it as an Equip granting +200 ATK.",true,"WIND","flyer"),
+    S("x16","Sting-Wing Direct","Equip","equip_insect_direct",0,"Equip (Insect): Equipped Insect can attack LP directly. If it does not attack during your turn, send this card and the equipped Fable to GY. If this card is destroyed, destroy the equipped Fable.","all"),
+    M("x17","Nectarbloom Treant","Plant",4,1500,1700,"Limit 1. While this card is face-up on the field, all Insect Fables on the field gain +300 ATK and +300 DEF.",true,"EARTH","melee"),
     M("x18","Pyre-Draw Revenant","Zombie",4,1600,1500,"When you draw a card while this card is face-up, gain +200 LP, but skip your Main Phase 2.", true, "FIRE", "melee"),
     S("x19","Spell-Breaker Lens","Quick-Play","spell_lens",0,"Quick-Play: Counter a Spell activation from hand/field; or in Main Phase, flip 1 face-down S/T (if Trap, flip it back face-down)."),
-    B("x20","Tactical Mech Sovereign","Warrior/Machine",8,2700,2800,"General Strike Force + Armored Mech Mk. II.", "EARTH", "melee"),
+    M("x20","Canopy Stalker","Plant",4,1200,300,"While you control a Plant Fable, this card cannot be targeted by attacks.",true,"EARTH","melee"),
     M("cb35","Aetherbrew Sovereign","Spellcaster",2,400,100,"FLIP: Look at your opponent's hand, pick 1 card and return it to their deck, then shuffle their deck.", true, "DARK", "ranged"),
     M("m142","Chrysalis Veil","Insect",2,200,400,"Limit 1. If this card stays face-up on the field for 4 turns without being destroyed: Special Summon 1 Monarchwing Morpho from your hand, deck, or GY.", true, "EARTH", "melee"),
     M("cb36","Dusk Drake, the Bound Sovereign","Spellcaster",4,1900,2400,"Limit 1. No effect.", false, "DARK", "ranged"),
@@ -1315,6 +1315,7 @@
       if (s.eff === "equip_fire_atk" && s.equippedUid === m.uid && m.attr === "FIRE") mods.push({ from: s.name, text: "Equipped (FIRE): +" + s.val + " ATK" });
       if (s.eff === "equip_water_atk" && s.equippedUid === m.uid && m.attr === "WATER") mods.push({ from: s.name, text: "Equipped (WATER): +" + s.val + " ATK" });
       if (s.eff === "equip_def" && s.equippedUid === m.uid) mods.push({ from: s.name, text: "Equipped: +" + s.val + " DEF" });
+      if (s.eff === "equip_insect_direct" && s.equippedUid === m.uid) mods.push({ from: s.name, text: "Equipped: Can attack LP directly (must attack or both go to GY)" });
     });
     if (m.id === "m22" && !m.faceDown) {
       const equipCount = G[side].st.filter(s => s && !s.faceDown && s.subtype === "Equip" && s.equippedUid === m.uid).length;
@@ -1322,6 +1323,9 @@
     }
     if (String(m.cardClass || "").includes("Insect") && G[side].mon.some(x => x && !x.faceDown && x.id === "s17")) {
       mods.push({ from: "Webspinner Fiend", text: "+400 ATK / +400 DEF (Insect)" });
+    }
+    if (String(m.cardClass || "").includes("Insect") && ["p1", "p2"].some(s => G[s] && G[s].mon.some(x => x && !x.faceDown && x.id === "x17"))) {
+      mods.push({ from: "Nectarbloom Treant", text: "+300 ATK / +300 DEF (Insect Aura)" });
     }
     if (String(m.cardClass || "").includes("Zombie") && G[side].mon.some(x => x && !x.faceDown && x.id === "x9")) {
       mods.push({ from: "Twice-Risen Husk", text: "+200 ATK (Zombie)" });
@@ -1363,6 +1367,9 @@
     }
     if (!m.faceDown && String(m.cardClass || "").includes("Insect") && G[side].mon.some(x => x && !x.faceDown && x.id === "s17")) {
       atkBonus += 400; defBonus += 400;
+    }
+    if (!m.faceDown && String(m.cardClass || "").includes("Insect") && ["p1", "p2"].some(s => G[s] && G[s].mon.some(x => x && !x.faceDown && x.id === "x17"))) {
+      atkBonus += 300; defBonus += 300;
     }
     if (!m.faceDown && String(m.cardClass || "").includes("Zombie") && G[side].mon.some(x => x && !x.faceDown && x.id === "x9")) {
       atkBonus += 200;
@@ -2151,7 +2158,26 @@
         triggerAnim("hit", pick.m.uid);
         addLog("Hexfang Gremlin destroyed " + pick.m.name + "!", actor, side);
       }
+      if (card.id === "x15") {
+      const plantIdx = G[side].mon.findIndex(m => m && !m.faceDown && m.uid !== card.uid && String(m.cardClass || "").includes("Plant"));
+      const stSlot = G[side].st.findIndex(s => !s);
+      const monSlot = G[side].mon.findIndex(m => m && m.uid === card.uid);
+      if (plantIdx !== -1 && stSlot !== -1 && monSlot !== -1) {
+        const plant = G[side].mon[plantIdx];
+        G[side].mon[monSlot] = null;
+        G[side].st[stSlot] = {
+          id: "x15_eq", name: "Honeybee Scout", type: "spell", subtype: "Equip",
+          cardClass: "Equip Spell", attr: "SPELL", lv: 0, atk: 0, def: 0,
+          eff: "equip_atk", val: 200, targetClass: "all", equippedUid: plant.uid, faceDown: false,
+          uid: "eq_" + Math.random().toString(36).slice(2, 9),
+          desc: "Attached by Honeybee Scout FLIP: +200 ATK to " + plant.name + "."
+        };
+        addLog("Honeybee Scout attached to " + plant.name + " (+200 ATK)!", actor, side);
+        triggerAnim("fx", plant.uid); showClashBeam("fx");
+      }
       if (onDone) onDone(false); return false;
+    }
+    if (onDone) onDone(false); return false;
     }
     if (card.id === "s46") {
       showFXCallout("FLIP: Ambush Mantis");
@@ -2519,6 +2545,13 @@
       targets.forEach(({ m }) => wrap.appendChild(makePickRow(m.name, m, "p1", "Equip +500", "ok", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, m.uid); addLog("equipped " + card.name + " to " + m.name + ".", G.p1.name, "p1"); triggerAnim("fx", m.uid); showClashBeam("fx"); sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: m.uid }]); renderDuel(); }, true)));
       modal("Equip Spell", "Choose WATER target:", wrap, true); return;
     }
+    if (card.eff === "equip_insect_direct") {
+      const targets = G.p1.mon.map((m, i) => (m && !m.faceDown && String(m.cardClass || "").includes("Insect")) ? { m, i } : null).filter(Boolean);
+      if (!targets.length) return modal("No Valid Target", "Requires a face-up Insect Fable.");
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      targets.forEach(({ m }) => wrap.appendChild(makePickRow(m.name, m, "p1", "Equip", "ok", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, m.uid); addLog("equipped " + card.name + " to " + m.name + ".", G.p1.name, "p1"); triggerAnim("fx", m.uid); showClashBeam("fx"); sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: m.uid }]); renderDuel(); }, true)));
+      modal("Equip Spell", "Choose Insect target:", wrap, true); return;
+    }
     if (card.eff === "equip_atk" || card.eff === "equip_def") {
       const targets = G.p1.mon.map((m, i) => (m && !m.faceDown && (!card.targetClass || card.targetClass === "all" || m.cardClass.includes(card.targetClass))) ? { m, i } : null).filter(Boolean);
       if (!targets.length) return modal("No Valid Target", "Requires a face-up " + (card.targetClass || "") + " Fable.");
@@ -2573,6 +2606,14 @@
             G[tSide].hand.push(freed);
             G[tSide].mon[mIdx] = null;
             addLog("Dragon Cage was destroyed, returning " + freed.name + " to hand!", G[tSide].name, tSide);
+          }
+        }
+        if (s.eff === "equip_insect_direct" && s.equippedUid) {
+          const mIdx = G.p2.mon.findIndex(m => m && m.uid === s.equippedUid);
+          if (mIdx !== -1) {
+            const linked = G.p2.mon[mIdx];
+            cleanupEquips("p2", linked.uid); sendToGY("p2", linked); G.p2.mon[mIdx] = null;
+            addLog(linked.name + " was destroyed because Sting-Wing Direct was destroyed!", G.p2.name, "p2");
           }
         }
         if (s.eff === "gy_anchor" && s.equippedUid) {
@@ -2810,6 +2851,9 @@
     if (defIdx >= 0) {
       const defC = G.p2.mon[defIdx];
       if (!defC) return;
+      if (defC.id === "x20" && G.p2.mon.some(m => m && !m.faceDown && m.uid !== defC.uid && String(m.cardClass || "").includes("Plant"))) {
+        return modal("Cannot Target", "Canopy Stalker cannot be targeted by attacks while you control a Plant Fable.");
+      }
       const defRange = inferRange(defC.name, defC.cardClass, defC.desc, defC.range);
       if (!canAttackTargetRange(atkRange, defRange, atkC.id)) {
         return modal("Out of Range", atkC.name + " (" + atkRange.toUpperCase() + ") cannot attack " + defC.name + " (FLYER). Use a Flyer or Ranged Fable.");
@@ -2952,8 +2996,10 @@
     if (catLock && cpu.mon.some(m => m && m.attacked)) { addLog("Armored Caterpillar limits opponent to 1 attack this turn.", cpu.name, "p2"); aiTimer = setTimeout(endAITurn, 700); return; }
     const atkIdx = cpu.mon.findIndex(m => m && !m.faceDown && m.pos === "atk" && !m.attacked); if (atkIdx === -1) { aiTimer = setTimeout(endAITurn, 700); return; }
     const atkC = cpu.mon[atkIdx], atkRange = inferRange(atkC.name, atkC.cardClass, atkC.desc, atkC.range), atkVal = getLiveStats("p2", atkC).atk;
+    const oppHasPlant = opp.mon.some(m => m && !m.faceDown && String(m.cardClass || "").includes("Plant"));
     const oppMons = opp.mon.map((m, i) => {
       if (!m) return null;
+      if (m.id === "x20" && oppHasPlant && opp.mon.some(x => x && !x.faceDown && x.uid !== m.uid && String(x.cardClass || "").includes("Plant"))) return null;
       const defRange = inferRange(m.name, m.cardClass, m.desc, m.range);
       return canAttackTargetRange(atkRange, defRange, atkC.id) ? { m, i } : null;
     }).filter(Boolean);
@@ -3267,7 +3313,7 @@
         }
         const bDir = document.createElement("button"); bDir.type = "button"; bDir.className = "primary";
         bDir.textContent = "Direct Attack (" + aCard.name + ")";
-        bDir.disabled = locked || !!aCard.attacked || (aCard.pos || "atk") !== "atk" || !!aCard.faceDown || (oppTargets.length > 0 && aCard.id !== "t30" && aCard.id !== "t52");
+        bDir.disabled = locked || !!aCard.attacked || (aCard.pos || "atk") !== "atk" || !!aCard.faceDown || (oppTargets.length > 0 && aCard.id !== "t30" && aCard.id !== "t52" && !G.p1.st.some(s => s && !s.faceDown && s.eff === "equip_insect_direct" && s.equippedUid === aCard.uid));
         bDir.onclick = () => declareAttack(selAtk, -1);
         acts.append(bDir);
       }
@@ -3276,7 +3322,24 @@
 
   $("btn-battle").onclick = () => { if (!G || G.active !== "p1" || G.turn === 1 || waitingForTrap || pendingFlipPause || bannerLock || matchClosed) return; G.phase = "Battle"; selHand = selField = selFieldST = null; addLog("entered Battle Phase.", G.p1.name, "p1"); sync({ title: "BATTLE PHASE", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel(); showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p1.name.toUpperCase()); };
   $("btn-main2").onclick = () => { if (!G || G.active !== "p1" || G.phase !== "Battle" || waitingForTrap || pendingFlipPause || bannerLock || matchClosed) return; if (G.p1.skipMain2Turn === G.turn) { addLog("skipped Main Phase 2 (Pyre-Draw Revenant).", G.p1.name, "p1"); return finishEndTurn(); } G.phase = "Main 2"; selAtk = null; addLog("entered Main Phase 2.", G.p1.name, "p1"); sync({ title: "MAIN PHASE 2", sub: "TURN " + G.turn + " • " + G.p1.name.toUpperCase() }); renderDuel(); showPhaseBanner("MAIN PHASE 2", "TURN " + G.turn + " • " + G.p1.name.toUpperCase()); };
-  $("btn-end").onclick = () => { if (!G || G.active !== "p1" || G.over || waitingForTrap || pendingFlipPause || bannerLock || matchClosed) return; if (G.p1.hand.length > 6) return openDiscardModal(); finishEndTurn(); };
+  $("btn-end").onclick = () => {
+    if (!G || G.active !== "p1" || G.over || waitingForTrap || pendingFlipPause || bannerLock || matchClosed) return;
+    G.p1.st.forEach((s, si) => {
+      if (s && !s.faceDown && s.eff === "equip_insect_direct" && s.equippedUid) {
+        const mIdx = G.p1.mon.findIndex(m => m && m.uid === s.equippedUid);
+        if (mIdx !== -1) {
+          const mon = G.p1.mon[mIdx];
+          if (!mon.attacked) {
+            sendToGY("p1", s); G.p1.st[si] = null;
+            cleanupEquips("p1", mon.uid); sendToGY("p1", mon); G.p1.mon[mIdx] = null;
+            addLog("Sting-Wing Direct and " + mon.name + " went to GY because it did not attack!", G.p1.name, "p1");
+          }
+        }
+      }
+    });
+    if (G.p1.hand.length > 6) return openDiscardModal();
+    finishEndTurn();
+  };
   $("btn-surrender").onclick = () => {
     if (!G) return;
     const wrap = document.createElement("div"); wrap.className = "row"; wrap.style.justifyContent = "center";
