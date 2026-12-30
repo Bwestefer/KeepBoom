@@ -982,7 +982,7 @@
     M("cb34","Sunroot Hierophant","Spellcaster",5,2700,2200,"Limit 1. Cannot Normal Summon/Set. Special Summon by banishing 3 LIGHT Fables from GY. Each turn, gain 50 LP per monster you control. Can attack twice in a single turn.", true, "LIGHT", "ranged"),
 
     B("x1","Dragon-Bane Archknight","Spellcaster/Warrior",8,2900,2400,"Solar Arcanist + Scale-Breaker Knight.", "LIGHT", "melee"),
-    M("m141","Monarchwing Morpho","Insect",6,2100,1300,"Limit 1. Flyer. Must be Special Summoned by Chrysalis Veil. Once per turn: target 1 opponent Fable; put it to sleep so it cannot attack and skips its next Battle Phase. If destroyed by a Trap effect, you can revive it from the GY.", true, "WIND", "flyer"),
+    M("m141","Monarchwing Morpho","Insect",6,2100,1300,"Limit 1. Flyer. Must be Special Summoned by Chrysalis Veil. Once per turn: target 1 opponent Fable; put it to sleep so it cannot attack and skips its next Battle Phase. Cannot be Special Summoned from the GY except by a Trap card.", true, "WIND", "flyer"),
     B("x3","Chrono-Blast Mech-Dragon","Dragon/Machine",7,2400,2000,"Coin-Flip Grenadier + Cinder Hatchling.", "FIRE", "flyer"),
     B("x4","Bucket-Mech Overlord","Warrior/Machine",7,2600,2600,"Bucket Head Knight + Goliath Mecha Mk. IV.", "EARTH", "melee"),
     B("x5","Undead War-Squad","Zombie/Warrior",6,2300,1900,"Troll of the Undead + Army Command Squad.", "DARK", "melee"),
@@ -2067,11 +2067,7 @@
         sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null; showFXCallout("TRAP: " + tr.name); showClashBeam("fx"); addLog("activated " + tr.name + "!", G.p2.name, "p2");
         if (tr.eff === "destroy_atk" && mon) {
           triggerAnim("hit", mon.uid); anims.push({ kind: "hit", uid: mon.uid }); cleanupEquips("p1", mon.uid);
-          if (mon.id === "m141") {
-            mon.faceDown = false; mon.pos = "atk"; mon.attacked = false; mon.attacksUsed = 0; mon.tempAtk = 0; mon.sleepTurns = 0; mon.skipBattleTurns = 0;
-            addLog("Monarchwing Morpho revived from Trap destruction!", G.p1.name, "p1");
-            showFXCallout("Revived: Monarchwing Morpho");
-          } else { sendToGY("p1", mon); G.p1.mon[monIdx] = null; }
+          sendToGY("p1", mon); G.p1.mon[monIdx] = null;
         }
         else if (tr.eff === "negate_burn") G.p1.lp = Math.max(0, G.p1.lp - tr.val);
         modal("Trap Activated!", G.lastLog, null, true);
@@ -2147,7 +2143,7 @@
     if (card.eff === "revive") {
       const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
       const targets = [];
-      ensureGY("p1").forEach((c, i) => { if (c && (c.type === "monster" || c.type === "bind")) targets.push({ side: "p1", c, i, label: "Your GY: " + c.name }); });
+      ensureGY("p1").forEach((c, i) => { if (c && c.id !== "m141" && (c.type === "monster" || c.type === "bind")) targets.push({ side: "p1", c, i, label: "Your GY: " + c.name }); });
       ensureGY("p2").forEach((c, i) => { if (c && (c.type === "monster" || c.type === "bind")) targets.push({ side: "p2", c, i, label: "Opp GY: " + c.name }); });
       if (!targets.length) return modal("No Valid Target", "No Fables in either GY.");
       const wrap = document.createElement("div"); wrap.className = "gy-list";
