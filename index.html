@@ -968,7 +968,7 @@
     M("cb10","Embercrest Hatchling","Dragon",2,700,200,"When Normal Summoned: Dragon Fables gain +300 ATK while face-up. If sent to GY: pay 200 LP.", true, "FIRE", "flyer"),
     M("cb11","Malicevial Alchemist","Spellcaster",4,1600,1200,"1/turn Main: send 1 Spell from hand/field to GY; 1 opp monster loses 600 ATK this turn. Bind material: add 1 Bind card from GY.", true, "DARK", "ranged"),
     M("cb12","Burrowfang Weaver","Beast",2,700,1100,"FLIP: If flipped face-up by an opponent's attack: destroy the attacking monster.", true, "EARTH", "melee"),
-    S("cb13","Turret","Continuous","turret_buff",200,"Continuous: Your face-up Melee Fables gain +200 ATK (+300 ATK if Bunker is face-up) and can attack Flyers."),
+    T("cb13","Turret","Continuous","turret_buff",200,"Continuous Trap: Your face-up Melee Fables gain +200 ATK (+300 ATK if Bunker is face-up) and can attack Flyers.","manual",0),
     M("cb14","Galewing Harrier","Winged Beast",4,1800,1100,"Flyer. When Normal Summoned: target 1 face-up Spell/Trap opponent controls; return it to hand.", true, "WIND", "flyer"),
     M("cb15","Risen Apprentice","Zombie",1,200,300,"Discard this card & pay 500 LP: add 1 Spellcaster Fable with 2500 ATK or less from Deck to hand.", true, "DARK", "ranged"),
     M("cb16","Veilhex Familiar","Spellcaster",2,400,300,"Limit 1. If destroyed by battle: reveal 1 Spell from Deck & Set it (cannot activate); if it survives 3 opp turns, add to hand.", true, "DARK", "ranged"),
@@ -991,7 +991,7 @@
     M("cb33","Zephyrfiend Revenant","Fiend",6,2200,1200,"A windswept revenant that answers the call of the storm. (No effect)", false, "WIND", "melee"),
     M("cb34","Sunroot Hierophant","Spellcaster",5,2700,2200,"Limit 1. Cannot Normal Summon/Set. Special Summon by banishing 3 LIGHT Fables from GY. Each turn, gain 50 LP per monster you control. Can attack twice in a single turn.", true, "LIGHT", "ranged"),
 
-    S("x1","Reinforce Wall","Continuous","reinforce_wall",200,"Continuous: All face-up monsters gain +200 DEF (+400 DEF if Bunker is face-up)."),
+    T("x1","Reinforce Wall","Continuous","reinforce_wall",200,"Continuous Trap: All face-up monsters gain +200 DEF (+400 DEF if Bunker is face-up).","manual",0),
     M("m141","Monarchwing Morpho","Insect",6,2100,1300,"Limit 1. Flyer. Must be Special Summoned by Chrysalis Veil. Once per turn: target 1 opponent Fable; put it to sleep so it cannot attack and skips its next Battle Phase. Cannot be Special Summoned from the GY except by a Trap card.", true, "WIND", "flyer"),
     M("x3","Rotwing Scavenger","Zombie",4,1800,700,"Limit 1. Flyer. A decaying winged zombie that swoops down from the skies.", false, "EARTH", "flyer"),
     M("x4","Bog-Bound Revenant","Zombie",4,1700,900,"Undead soldier raised from the earth.", false, "EARTH", "melee"),
@@ -1017,7 +1017,7 @@
 
     S("s1","Greedy Satchel","Normal","greedy_draw",2,"Limit 1. Draw 2 cards, then place 1 card from your hand on the bottom of your deck."),
     S("s2","Second Wind","Normal","revive",0,"Limit 1. Revive 1 Fable from either GY in ATK (cannot attack this turn)."),
-    S("s3","Bunker","Continuous","bunker_lock",0,"Continuous: While this card remains on the field, Flyer Fables cannot attack Melee or Ranged Fables."),
+    T("s3","Bunker","Continuous","bunker_lock",0,"Continuous Trap: While this card remains face-up on the field, Flyer Fables cannot attack Melee or Ranged Fables.","manual",0),
     S("s4","Comic Mashup","Normal","bind_sub",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, substitute 1 missing Bind Material for 300 LP (max 2/duel)."),
     S("s5","Shatter Spell","Quick-Play","pop_st",1,"Limit 2. Quick-Play: Destroy 1 Spell or Trap card on your opponent's field. Can be played during the opponent's turn only if they are using a Spell or Trap card."),
     S("s6","Starfall","Normal","pop",1,"Limit 1. Destroy 1 opponent Fable."),
@@ -1099,7 +1099,7 @@
     T("t25","False Flag","Normal","negate_heal",0,"Negate effect.","other",0),
     T("t26","Shatter Ward","Normal","negate_burn",500,"Deal 500 burn.","other",0),
     T("t27","Doom Switch","Normal","destroy_atk",0,"Destroy summoned Fable.","summon",0),
-    T("t28","Rune Ward","Normal","negate_heal",0,"Negate effect.","other",0),
+    T("t28","Healing Barrier","Normal","heal_battle_dmg",0,"When your opponent attacks, battle still occurs, but instead of losing LP from battle damage, you gain that much LP.","attack",0),
     T("t29","Snare Line","Normal","negate_burn",400,"Deal 400 burn.","summon",0),
     T("t30","Backlash","Normal","reflect",0,"Reflect damage.","other",0),
     T("t31","Iron Net","Normal","negate_heal",0,"Negate effect.","other",0),
@@ -2478,7 +2478,25 @@
     const anims = [{ kind: "atk", uid: atkC.uid }]; triggerAnim("atk", atkC.uid); showClashBeam("atk");
     if (chosenTrapIdx >= 0 && G.p2.st[chosenTrapIdx] && G.p2.st[chosenTrapIdx].type === "trap") {
       const tr = G.p2.st[chosenTrapIdx]; sendToGY("p2", tr); G.p2.st[chosenTrapIdx] = null; showFXCallout("TRAP: " + tr.name); addLog("activated " + tr.name + " against " + atkC.name + "!", G.p2.name, "p2");
-      if (tr.eff === "reverse_wipe") {
+      if (tr.eff === "heal_battle_dmg") {
+        if (defIdx === -1) {
+          G.p2.lp += atkVal;
+          addLog("Healing Barrier converted " + atkVal + " direct damage into +" + atkVal + " LP!", G.p2.name, "p2");
+          showFXCallout("HEALED +" + atkVal + " LP");
+        } else {
+          const defC = G.p2.mon[defIdx], preLP = G.p2.lp;
+          const finishHeal = () => {
+            if (defC) defC.faceDown = false;
+            resolveBattlePair("p1", atkIdx, "p2", defIdx, anims);
+            const dmgTaken = preLP - G.p2.lp;
+            if (dmgTaken > 0) { G.p2.lp = preLP + dmgTaken; addLog("Healing Barrier turned " + dmgTaken + " battle damage into +" + dmgTaken + " LP!", G.p2.name, "p2"); showFXCallout("HEALED +" + dmgTaken + " LP"); }
+            if (checkMatchOver(anims)) return;
+            sync(null, anims); renderDuel();
+          };
+          if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid }); sync(null, anims); if (triggerFlipOnReveal("p2", defC, { source: "attack" }, finishHeal)) { renderDuel(); return; } }
+          finishHeal(); return;
+        }
+      } else if (tr.eff === "reverse_wipe") {
         G.p1.mon.forEach((m, mi) => { if (m) { cleanupEquips("p1", m.uid); sendToGY("p1", m); G.p1.mon[mi] = null; triggerAnim("hit", m.uid); anims.push({ kind: "hit", uid: m.uid }); } });
       } else if (tr.eff === "negate_burn") G.p1.lp = Math.max(0, G.p1.lp - tr.val); else if (tr.eff === "negate_heal") G.p2.lp += tr.val; else if (tr.eff === "destroy_atk") { cleanupEquips("p1", atkC.uid); sendToGY("p1", atkC); G.p1.mon[atkIdx] = null; } else if (tr.eff === "reflect") G.p1.lp = Math.max(0, G.p1.lp - atkVal);
       modal("Trap Activated!", G.lastLog, null, true);
@@ -2540,7 +2558,26 @@
     if (!G || G.over) return; const atkC = G.p2.mon[atkIdx]; if (!atkC) { aiTimer = setTimeout(stepAIAttack, 700); return; }
     const atkVal = getLiveStats("p2", atkC).atk; atkC.attacksUsed = (atkC.attacksUsed || 0) + 1; atkC.attacked = atkC.attacksUsed >= (atkC.id === "cb34" ? 2 : 1); triggerAnim("atk", atkC.uid); showClashBeam("atk");
     const afterAttack = () => { renderDuel(); if (!checkSoloEnd() && !pendingFlipPause) aiTimer = setTimeout(stepAIAttack, 1250); };
-    if (playerTrapIdx >= 0 && G.p1.st[playerTrapIdx]) { const tr = G.p1.st[playerTrapIdx]; sendToGY("p1", tr); G.p1.st[playerTrapIdx] = null; addLog("activated " + tr.name + " against " + atkC.name + ".", G.p1.name, "p1"); showFXCallout("TRAP: " + tr.name); if (tr.eff === "reverse_wipe") { G.p2.mon.forEach((m, mi) => { if (m) { cleanupEquips("p2", m.uid); sendToGY("p2", m); G.p2.mon[mi] = null; triggerAnim("hit", m.uid); } }); } else if (tr.eff === "destroy_atk") { cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null; } else if (tr.eff === "negate_heal") G.p1.lp += tr.val; else if (tr.eff === "negate_burn") G.p2.lp = Math.max(0, G.p2.lp - tr.val); afterAttack(); return; }
+    if (playerTrapIdx >= 0 && G.p1.st[playerTrapIdx]) { const tr = G.p1.st[playerTrapIdx]; sendToGY("p1", tr); G.p1.st[playerTrapIdx] = null; addLog("activated " + tr.name + " against " + atkC.name + ".", G.p1.name, "p1"); showFXCallout("TRAP: " + tr.name); if (tr.eff === "heal_battle_dmg") {
+      if (defIdx === -1) {
+        G.p1.lp += atkVal;
+        addLog("Healing Barrier converted " + atkVal + " direct damage into +" + atkVal + " LP!", G.p1.name, "p1");
+        showFXCallout("HEALED +" + atkVal + " LP");
+      } else {
+        const defC = G.p1.mon[defIdx], preLP = G.p1.lp;
+        const finishHeal = () => {
+          if (defC) defC.faceDown = false;
+          resolveBattlePair("p2", atkIdx, "p1", defIdx, null);
+          const dmgTaken = preLP - G.p1.lp;
+          if (dmgTaken > 0) { G.p1.lp = preLP + dmgTaken; addLog("Healing Barrier turned " + dmgTaken + " battle damage into +" + dmgTaken + " LP!", G.p1.name, "p1"); showFXCallout("HEALED +" + dmgTaken + " LP"); }
+          afterAttack();
+        };
+        if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishHeal)) return; }
+        finishHeal(); return;
+      }
+      afterAttack(); return;
+    }
+    if (tr.eff === "reverse_wipe") { G.p2.mon.forEach((m, mi) => { if (m) { cleanupEquips("p2", m.uid); sendToGY("p2", m); G.p2.mon[mi] = null; triggerAnim("hit", m.uid); } }); } else if (tr.eff === "destroy_atk") { cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null; } else if (tr.eff === "negate_heal") G.p1.lp += tr.val; else if (tr.eff === "negate_burn") G.p2.lp = Math.max(0, G.p2.lp - tr.val); afterAttack(); return; }
     if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p2.name, "p2"); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); afterAttack(); return; }
     const defC = G.p1.mon[defIdx], finishPair = () => { if (defC) defC.faceDown = false; resolveBattlePair("p2", atkIdx, "p1", defIdx, null); afterAttack(); };
     if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) return; }
@@ -2642,6 +2679,11 @@
       if (mine && G.phase !== "Battle" && !locked && c.faceDown) {
         if (c.type === "spell") { const ba = document.createElement("button"); ba.type = "button"; ba.className = "ok"; ba.textContent = c.subtype === "Continuous" ? "Activate Continuous" : "Activate Spell"; ba.onclick = () => activateSpellCard(c, false, idx); acts.append(ba); }
         if (c.type === "trap" && c.eff === "gy_anchor") { const bt = document.createElement("button"); bt.type = "button"; bt.className = "ok"; bt.textContent = "Activate Anchor"; bt.onclick = () => activateTrapFromField(c, idx); acts.append(bt); }
+        if (c.type === "trap" && (c.eff === "bunker_lock" || c.eff === "turret_buff" || c.eff === "reinforce_wall")) {
+          const bt = document.createElement("button"); bt.type = "button"; bt.className = "ok"; bt.textContent = "Activate Trap";
+          bt.onclick = () => { c.faceDown = false; selFieldST = null; triggerAnim("flip", c.uid); addLog("activated " + c.name + ".", G.p1.name, "p1"); showClashBeam("fx"); showFXCallout(c.name + " Active"); sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel(); };
+          acts.append(bt);
+        }
       }
     } else if (selHand !== null && G.p1.hand[selHand]) {
       const c = G.p1.hand[selHand], i = selHand, canAct = mine && G.phase !== "Battle" && !locked, bv = document.createElement("button"); bv.type = "button"; bv.textContent = "View"; bv.onclick = () => viewCardPopup(c, null); acts.append(bv);
