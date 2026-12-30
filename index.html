@@ -1014,9 +1014,9 @@
     S("s2","Second Wind","Normal","revive",0,"Limit 1. Revive 1 Fable from either GY in ATK (cannot attack this turn)."),
     S("s3","Bunker","Continuous","bunker_lock",0,"Continuous: While this card remains on the field, Flyer Fables cannot attack Melee or Ranged Fables."),
     S("s4","Comic Mashup","Normal","bind_sub",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, substitute 1 missing Bind Material for 300 LP (max 2/duel)."),
-    S("s5","Shatter Spell","Normal","pop_st",1,"Destroy 1 Spell or Trap card on your opponent's field."),
+    S("s5","Shatter Spell","Quick-Play","pop_st",1,"Limit 2. Quick-Play: Destroy 1 Spell or Trap card on your opponent's field. Can be played during the opponent's turn only if they are using a Spell or Trap card."),
     S("s6","Starfall","Normal","pop",1,"Limit 1. Destroy 1 opponent Fable."),
-    S("s7","Healing Mist","Normal","heal",1000,"Gain +1000 LP."), S("s8","Field Repair","Normal","heal",800,"Gain +800 LP."), S("s9","Golden Draught","Normal","heal",1200,"Gain +1200 LP."),
+    S("s7","Healing Mist","Normal","heal",1000,"Gain +1000 LP."), S("s8","Goblin Peek","Quick-Play","peek_set",0,"Quick-Play: When your opponent sets a Spell or Trap face-down, inspect 1 face-down Spell/Trap they control, then flip it back face-down."), S("s9","Golden Draught","Normal","heal",1200,"Gain +1200 LP."),
     S("s10","Firebolt","Normal","burn",500,"Deal 500 damage to your opponent's LP."), S("s11","Meteor Shard","Normal","burn",700,"Deal 700 damage to your opponent's LP."), S("s12","Lightning Arc","Normal","burn",600,"Deal 600 damage to your opponent's LP."),
     S("s13","Soul Draw","Normal","draw",1,"Draw 1 card."), S("s14","Tactician's Map","Normal","draw",1,"Draw 1 card."), S("s15","Demolition Charge","Normal","pop",1,"Destroy 1 face-up Fable."),
     S("s16","Back-Alley Shakedown","Normal","pop_st",1,"Destroy 1 set Spell or Trap."), M("s17","Webspinner Fiend","Fiend",3,800,1400,"Continuous Effect: All Insect Fables you control gain +400 ATK and +400 DEF.", true, "EARTH", "melee"), S("s18","Clear the Panel","Normal","pop",1,"Limit 1. Destroy 1 opponent Fable."),
@@ -2204,6 +2204,21 @@
       targets.forEach(({ m }) => wrap.appendChild(makePickRow(m.name, m, "p1", "Equip", "ok", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, m.uid); addLog("equipped " + card.name + " to " + m.name + ".", G.p1.name, "p1"); triggerAnim("fx", m.uid); showClashBeam("fx"); sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: m.uid }]); renderDuel(); }, true)));
       modal("Equip Spell", "Choose target:", wrap, true); return;
     }
+    if (card.eff === "peek_set") {
+      const targets = G.p2.st.map((s, i) => (s && s.faceDown) ? { s, i } : null).filter(Boolean);
+      if (!targets.length) return modal("No Valid Target", "Your opponent has no face-down Spell/Trap cards.");
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      targets.forEach(({ s, i }) => wrap.appendChild(makePickRow("Set S/T (Slot " + (i + 1) + ")", null, null, "Peek", "ok", () => {
+        closeModal();
+        placeOrActivateSpell(card, fromHand, idx, null);
+        s.faceDown = true;
+        addLog("used " + card.name + " to peek at opponent's Set S/T in Slot " + (i + 1) + " and flipped it back face-down.", G.p1.name, "p1");
+        showClashBeam("fx"); showFXCallout("Goblin Peek: Scoped & Re-Set");
+        sync(); renderDuel();
+        viewCardPopup(s, null);
+      }, false)));
+      modal("Goblin Peek", "Choose 1 face-down opponent Spell/Trap to inspect, then flip it back over:", wrap, true); return;
+    }
     if (card.eff === "pop_st") {
       const targets = G.p2.st.map((s, i) => s ? { s, i } : null).filter(Boolean); if (!targets.length) return modal("No Valid Target", "No opponent S/T.");
       const wrap = document.createElement("div"); wrap.className = "gy-list";
@@ -2514,7 +2529,8 @@
         else if (c.id === "cb34") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (3 LIGHT GY)"; bsp.disabled = !canAct || !canSpecialSummonSunroot(); bsp.onclick = () => specialSummonSunroot(i); acts.append(bsp); }
         else { const req = tribReq(c), b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = req ? ("Tribute " + req + " & Summon ATK") : "Summon ATK"; b1.disabled = !canAct || G.summonUsed; b1.onclick = () => req ? openTributePicker(c, i, false, req) : summonMonster(c, i, false); const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = req ? ("Tribute " + req + " & Set DEF") : "Set DEF"; b2.disabled = !canAct || G.summonUsed; b2.onclick = () => req ? openTributePicker(c, i, true, req) : summonMonster(c, i, true); acts.append(b1, b2); }
       } else if (c.type === "spell") {
-        const b1 = document.createElement("button"); b1.type = "button"; b1.className = "ok"; b1.textContent = "Activate Spell"; b1.disabled = !canAct; b1.onclick = () => activateSpellCard(c, true, i);
+        const qpOppBlocked = c.subtype === "Quick-Play" && !mine;
+        const b1 = document.createElement("button"); b1.type = "button"; b1.className = "ok"; b1.textContent = c.subtype === "Quick-Play" ? "Activate Quick-Play" : "Activate Spell"; b1.disabled = !canAct || qpOppBlocked; b1.onclick = () => activateSpellCard(c, true, i);
         const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "Set Spell"; b2.disabled = !canAct; b2.onclick = () => { const s = G.p1.st.findIndex(x => !x); if (s === -1) return; G.p1.hand.splice(i, 1); selHand = null; c.faceDown = true; G.p1.st[s] = c; addLog("set a Spell/Trap card.", G.p1.name, "p1"); triggerAnim("lay", c.uid); sync(null, [{ kind: "lay", uid: c.uid }]); renderDuel(); };
         acts.append(b1, b2);
       } else {
