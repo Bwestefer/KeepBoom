@@ -904,7 +904,7 @@
     M("cb14","Galewing Harrier","Winged Beast",4,1800,1100,"Flyer. When Normal Summoned: target 1 face-up Spell/Trap opponent controls; return it to hand.", true, "WIND", "flyer"),
     M("cb15","Risen Apprentice","Zombie",1,200,300,"Discard this card & pay 500 LP: add 1 Spellcaster Fable with 2500 ATK or less from Deck to hand.", true, "DARK", "ranged"),
     M("cb16","Veilhex Familiar","Spellcaster",2,400,300,"Limit 1. If destroyed by battle: reveal 1 Spell from Deck & Set it (cannot activate); if it survives 3 opp turns, add to hand.", true, "DARK", "ranged"),
-    M("cb17","Dawnflask Alchemist","Spellcaster",4,1600,1300,"1/turn: reveal 1 Spell in hand; gain 500 LP & add 1 non-Bind Spellcaster Fable (<=1700 ATK) from GY. Bind material: banish 1 opp face-up card.", true, "LIGHT", "ranged"),
+    M("cb17","Dawnflask Alchemist","Spellcaster",4,1600,1300,"Once per duel: Pay 400 LP; your opponent chooses to either discard 1 card from their hand (they pick which card) or send the top card of their deck to the GY.", true, "LIGHT", "ranged"),
     M("cb18","Astral Hatchling","Dragon",2,600,400,"Limit 2. When destroyed on the battlefield and sent to GY: pay 1000 LP; add 1 Astral Wyrm from Deck to hand.", true, "FIRE", "flyer"),
     M("cb19","Lanternshade Seer","Spellcaster",4,1800,1000,"When summoned: draw 1. When destroyed by battle and sent to GY: draw 1.", true, "DARK", "ranged"),
     M("cb20","Cinderwing Drake","Dragon",4,1800,1200,"Fierce ember-winged drake.", false, "FIRE", "flyer"),
@@ -943,7 +943,7 @@
     B("x18","Omega Doomsday Fortress","Dragon/Machine",9,3100,3400,"Doomsday Wyrm + Omega Safe.", "FIRE", "flyer"),
     B("x19","Void-Spark Archon","Spellcaster/Dragon",8,2950,2300,"Solar Arcanist + Cinder Hatchling.", "LIGHT", "flyer"),
     B("x20","Tactical Mech Sovereign","Warrior/Machine",8,2700,2800,"General Strike Force + Armored Mech Mk. II.", "EARTH", "melee"),
-    B("cb35","Aetherbrew Sovereign","Spellcaster",9,3200,2600,"Malicevial Alchemist + Dawnflask Alchemist. On Bind Summon: destroy up to 2 opp cards & gain 800 LP each. Quick 1/turn: banish GY Spell to negate +400 ATK.", "DARK", "ranged"),
+    M("cb35","Aetherbrew Sovereign","Spellcaster",2,400,100,"FLIP: Look at your opponent's hand, pick 1 card and return it to their deck, then shuffle their deck.", true, "DARK", "ranged"),
     M("cb36","Dusk Drake, the Bound Sovereign","Spellcaster",4,1900,2400,"Limit 1. No effect.", false, "DARK", "ranged"),
 
     S("s1","Greedy Satchel","Normal","greedy_draw",2,"Limit 1. Draw 2 cards, then place 1 card from your hand on the bottom of your deck."),
@@ -1094,7 +1094,6 @@
     x9: ["m66", "m108"], x10: ["m5", "m83"], x11: ["m60", "m102"], x12: ["m77", "m84"],
     x13: ["m62", "m113"], x14: ["m54", "m100"], x15: ["m34", "m112"], x16: ["m68", "m46"],
     x17: ["m1", "m63"], x18: ["m61", "m120"], x19: ["m21", "m62"], x20: ["m81", "m102"],
-    cb35: ["cb11", "cb17"]
   };
 
   const SPRITES = {};
@@ -1646,6 +1645,28 @@
       const defCard = (msg.defIdx >= 0 && G.p1.mon[msg.defIdx]) ? G.p1.mon[msg.defIdx] : null;
       const wrap = buildTrapPromptUI({ eventType: msg.eventType, atkName: msg.atkName, atkLv: msg.atkLv, atkClass: msg.atkClass, atkVal: val, atkDef: msg.atkDef, defIdx: msg.defIdx, defName: defCard ? defCard.name : null, atkCard: msg.atkCard || null }, validTraps, trapIdx => send({ type: "trap_response", eventType: msg.eventType, atkIdx: msg.atkIdx, defIdx: msg.defIdx, monIdx: msg.monIdx, trapIdx }), () => send({ type: "trap_response", eventType: msg.eventType, atkIdx: msg.atkIdx, defIdx: msg.defIdx, monIdx: msg.monIdx, trapIdx: -1 }));
       modal("Activate a Trap?", oppName + " declared an action!", wrap, false, null, true);
+    } else if (msg.type === "dawnflask_prompt" && G && !matchClosed) {
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      if (G.p1.deck.length) {
+        const millBtn = document.createElement("button"); millBtn.type = "button"; millBtn.className = "primary"; millBtn.style.marginBottom = "8px";
+        millBtn.textContent = "Discard Top Card of Deck";
+        millBtn.onclick = () => {
+          closeModal();
+          const mill = G.p1.deck.pop(); sendToGY("p1", mill);
+          addLog("discarded " + mill.name + " from the top of their deck (Dawnflask Alchemist).", G.p1.name, "p1");
+          send({ type: "dawnflask_response" }); sync(); renderDuel();
+        };
+        wrap.appendChild(millBtn);
+      }
+      G.p1.hand.forEach((hc, hi) => wrap.appendChild(makePickRow(hc.name, hc, null, "Discard", "ok", () => {
+        closeModal();
+        const dropped = G.p1.hand.splice(hi, 1)[0]; sendToGY("p1", dropped);
+        addLog("discarded " + dropped.name + " from hand (Dawnflask Alchemist).", G.p1.name, "p1");
+        send({ type: "dawnflask_response" }); sync(); renderDuel();
+      }, true)));
+      modal("Dawnflask Alchemist", oppName + " paid 400 LP. Choose 1 card from your hand OR the top card of your deck to discard:", wrap, false);
+    } else if (msg.type === "dawnflask_response" && waitingForTrap && G && !matchClosed) {
+      waitingForTrap = false; closeModal(); renderDuel();
     } else if (msg.type === "trap_response" && waitingForTrap && G && !matchClosed) {
       waitingForTrap = false; closeModal();
       if (msg.eventType === "summon") finalizeSummonTrap(msg.monIdx, msg.trapIdx); else finalizeAttack(msg.atkIdx, msg.defIdx, msg.trapIdx);
@@ -1747,8 +1768,8 @@
       turn: 1, active: myTurnFirst ? "p1" : "p2", phase: "Main 1", summonUsed: false, over: false,
       lastLog: myTurnFirst ? "Duel started! It's your turn." : ("Duel started! Waiting for " + oppName + "."),
       log: [{ turn: 1, side: myTurnFirst ? "p1" : "p2", tag: myTurnFirst ? "YOU" : "OPP", text: (myTurnFirst ? (isHost ? hName : gName) : (isHost ? gName : hName)) + " goes first!" }],
-      p1: { name: isHost ? hName : gName, lp: 8000, deck: isHost ? hCards : gCards, hand: (isHost ? hCards : gCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0 },
-      p2: { name: isHost ? gName : hName, lp: 8000, deck: isHost ? gCards : hCards, hand: (isHost ? gCards : hCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0 }
+      p1: { name: isHost ? hName : gName, lp: 8000, deck: isHost ? hCards : gCards, hand: (isHost ? hCards : gCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false },
+      p2: { name: isHost ? gName : hName, lp: 8000, deck: isHost ? gCards : hCards, hand: (isHost ? gCards : hCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false }
     };
     prevLP = { p1: 8000, p2: 8000 }; selHand = selField = selFieldST = selAtk = null; waitingForTrap = false; pendingFlipPause = false;
     saveLastState(); $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
@@ -1855,6 +1876,35 @@
     else if (card.id === "m89") { G[side].lp += 700; showFXCallout("FLIP: Combat Medic (+700 LP)"); }
     else if (card.id === "m12") { const eq = ensureGY(side).findIndex(c => c && c.subtype === "Equip"); if (eq !== -1) G[side].hand.push(ensureGY(side).splice(eq, 1)[0]); }
     else if (card.id === "m121") { const gyI = ensureGY(side).findIndex(c => c && c.id === "s62"), dkI = G[side].deck.findIndex(c => c && c.id === "s62"); if (gyI !== -1) G[side].hand.push(ensureGY(side).splice(gyI, 1)[0]); else if (dkI !== -1) G[side].hand.push(G[side].deck.splice(dkI, 1)[0]); }
+    else if (card.id === "cb35") {
+      showFXCallout("FLIP: Aetherbrew Sovereign");
+      if (!G[opp].hand.length) {
+        addLog("Aetherbrew Sovereign FLIP: opponent's hand is empty.", actor, side);
+        if (onDone) onDone(false); return false;
+      }
+      const shuffleDeckArr = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } };
+      if (side === "p1") {
+        pendingFlipPause = true;
+        const wrap = document.createElement("div"); wrap.className = "gy-list";
+        G[opp].hand.forEach((hc, hi) => wrap.appendChild(makePickRow(hc.name, hc, null, "Return & Shuffle", "primary", () => {
+          closeModal(); pendingFlipPause = false;
+          const returned = G[opp].hand.splice(hi, 1)[0];
+          G[opp].deck.push(returned);
+          shuffleDeckArr(G[opp].deck);
+          addLog("Aetherbrew Sovereign returned 1 card (" + returned.name + ") from opponent's hand to their deck & shuffled!", actor, "p1");
+          sync(); renderDuel(); if (onDone) onDone(true);
+        }, true)));
+        modal("FLIP: Aetherbrew Sovereign", "Look at your opponent's hand and pick 1 card to return to their deck (then shuffle):", wrap, false);
+        return true;
+      } else {
+        const pickIdx = Math.floor(Math.random() * G[opp].hand.length);
+        const returned = G[opp].hand.splice(pickIdx, 1)[0];
+        G[opp].deck.push(returned);
+        shuffleDeckArr(G[opp].deck);
+        addLog("Aetherbrew Sovereign returned " + returned.name + " from your hand to your deck & shuffled!", actor, "p2");
+        if (onDone) onDone(false); return false;
+      }
+    }
     if (onDone) onDone(false); return false;
   }
   function resolveBattlePair(atkSide, atkIdx, defSide, defIdx, anims) {
@@ -2022,6 +2072,33 @@
       gy.splice(idx, 1); card.tempAtk = (card.tempAtk || 0) + 400; card.effectUsedTurn = G.turn; addLog("used Grave-Robber Ghoul (+400 ATK).", G.p1.name, "p1"); triggerAnim("fx", card.uid); showClashBeam("fx"); sync(); renderDuel();
     } else if (card.id === "m135") {
       const prevA = card.atk; card.atk = card.def; card.def = prevA; card.effectUsedTurn = G.turn; addLog("swapped Overclocked Sentry ATK/DEF.", G.p1.name, "p1"); triggerAnim("flip", card.uid); showClashBeam("fx"); sync(); renderDuel();
+    } else if (card.id === "cb17") {
+      if (G.p1.dawnflaskUsed) return modal("Once Per Duel", "Dawnflask Alchemist's effect can only be used once per duel.");
+      if (G.p1.lp <= 400) return modal("Not Enough LP", "You must pay 400 LP to activate Dawnflask Alchemist.");
+      if (!G.p2.hand.length && !G.p2.deck.length) return modal("No Cards", "Your opponent has no cards in hand or deck.");
+      G.p1.lp -= 400;
+      G.p1.dawnflaskUsed = true;
+      card.effectUsedTurn = G.turn;
+      triggerAnim("fx", card.uid); showClashBeam("fx"); showFXCallout("Dawnflask Alchemist (-400 LP)");
+      addLog("paid 400 LP to activate Dawnflask Alchemist!", G.p1.name, "p1");
+      if (isSolo) {
+        if (G.p2.hand.length && (G.p2.deck.length === 0 || Math.random() < 0.7)) {
+          const dropIdx = Math.floor(Math.random() * G.p2.hand.length);
+          const dropped = G.p2.hand.splice(dropIdx, 1)[0];
+          sendToGY("p2", dropped);
+          addLog("discarded " + dropped.name + " from hand (Dawnflask Alchemist).", G.p2.name, "p2");
+        } else if (G.p2.deck.length) {
+          const mill = G.p2.deck.pop();
+          sendToGY("p2", mill);
+          addLog("discarded " + mill.name + " from the top of their deck (Dawnflask Alchemist).", G.p2.name, "p2");
+        }
+        renderDuel();
+      } else {
+        waitingForTrap = true;
+        send({ type: "dawnflask_prompt" });
+        modal("Dawnflask Alchemist", "Waiting for " + oppName + " to choose 1 card from their hand or the top of their deck to discard...", null, false, null, true);
+        renderDuel();
+      }
     }
   }
   function tributeValueForMonster(m) {
@@ -2218,7 +2295,7 @@
         bp.disabled = c.switchedTurn === G.turn || c.summonedTurn === G.turn || c.attacked;
         bp.onclick = () => { const wasFD = c.faceDown; c.faceDown = false; c.pos = wasFD ? "atk" : (c.pos === "atk" ? "def" : "atk"); c.switchedTurn = G.turn; triggerAnim("flip", c.uid); showClashBeam("fx"); selField = null; const handled = wasFD ? triggerFlipOnReveal("p1", c, { source: "flip_summon" }) : false; if (!handled) sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel(); };
         acts.append(bp);
-        if (!c.faceDown && ["m32", "m131", "m135"].includes(c.id)) { const be = document.createElement("button"); be.type = "button"; be.className = "ok"; be.textContent = "Activate Effect"; be.disabled = c.effectUsedTurn === G.turn; be.onclick = () => activateMonsterIgnition(c, idx); acts.append(be); }
+        if (!c.faceDown && ["m32", "m131", "m135", "cb17"].includes(c.id)) { const be = document.createElement("button"); be.type = "button"; be.className = "ok"; be.textContent = c.id === "cb17" ? "Activate Effect (400 LP)" : "Activate Effect"; be.disabled = c.id === "cb17" ? (!!G.p1.dawnflaskUsed || G.p1.lp <= 400 || (!G.p2.hand.length && !G.p2.deck.length)) : (c.effectUsedTurn === G.turn); be.onclick = () => activateMonsterIgnition(c, idx); acts.append(be); }
       }
     } else if (selFieldST !== null && G.p1.st[selFieldST]) {
       const c = G.p1.st[selFieldST], idx = selFieldST;
