@@ -1135,7 +1135,7 @@
     M("t52","Breeze-Wing Cicada","Insect",1,300,300,"Flyer. Can attack your opponent's LP directly even if they control Fables.",true,"WIND","flyer"),
     T("t53","Booby-Trapped Briefcase","Normal","negate_burn",500,"Deal 500 burn.","other",0),
     M("t54","Venomthorn Dartweaver","Plant",7,2800,2000,"Cannot be Normal Summoned/Set. Special Summon by banishing 2 EARTH Fables + 1 WIND Fable from your GY. Once per duel: poison 1 face-up Fable (-200 ATK; opponent loses 200 LP each turn until either card leaves the field).",true,"EARTH","ranged"),
-    T("t55","Smoke & Mirrors","Normal","negate_heal",0,"Negate attack.","attack",0),
+    M("t55","Nightblade Hexer","Warrior",3,1200,800,"Limit 1. When this card is destroyed or banished, banish 1 Spell from your opponent's GY.",true,"DARK","melee"),
     T("t56","Decoy Bomb","Normal","destroy_atk",0,"Destroy target.","other",0),
     T("cb45","Ritual of Summoning","Normal","ritual_opp_gy",0,"Main Phase: Special Summon 1 monster from your opponent's GY to your field for 1 turn.","manual",0),
     T("cb46","Pyrebound Omen","Continuous","gy_anchor",0,"Limit 1. Special Summon 1 Fable from GY in ATK & equip this; if either leaves field, destroy both.","manual",0)
@@ -1803,6 +1803,7 @@
       if (!isSolo) sync(null, animList || []);
       matchClosed = true; markMatchClosed(activeMatchId); renderDuel();
       modal(draw ? "Draw!" : (iWon ? "Victory!" : "Defeat"), draw ? "Both players hit 0 LP." : (iWon ? "You reduced your opponent to 0 LP!" : "Your LP hit 0."), null, true, returnToMainMenu);
+      setTimeout(returnToMainMenu, 1500);
       return true;
     }
     return false;
@@ -1810,8 +1811,8 @@
   function handleMatchMsg(from, msg) {
     if (!msg || !msg.type) return;
     if (msg.matchId && activeMatchId && msg.matchId !== activeMatchId) return;
-    if (msg.type === "match_closed") { matchClosed = true; markMatchClosed(msg.matchId || activeMatchId); if (G) G.over = true; modal("Match Ended", "Both players left this match.", null, true, returnToMainMenu); return; }
-    if (msg.type === "surrender_end" || msg.type === "surrender") { matchClosed = true; markMatchClosed(msg.matchId || activeMatchId); if (G) G.over = true; modal("Victory!", oppName + " surrendered!", null, true, returnToMainMenu); return; }
+    if (msg.type === "match_closed") { matchClosed = true; markMatchClosed(msg.matchId || activeMatchId); if (G) G.over = true; modal("Match Ended", "The match ended.", null, true, returnToMainMenu); setTimeout(returnToMainMenu, 1400); return; }
+    if (msg.type === "surrender_end" || msg.type === "surrender") { matchClosed = true; markMatchClosed(msg.matchId || activeMatchId); if (G) G.over = true; modal("Match Ended", oppName + " surrendered. Returning to main menu...", null, true, returnToMainMenu); setTimeout(returnToMainMenu, 1400); return; }
     if (msg.type === "player_left") { delete matchPeers[from]; return; }
     matchPeers[from] = Date.now();
     if (msg.type === "rejoin_request" && G && !matchClosed) sync({ title: "RECONNECTED", sub: (msg.name || oppName) + " rejoined!" }, []);
@@ -1856,7 +1857,8 @@
       $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
       if (G.over || G.p1.lp <= 0 || G.p2.lp <= 0) {
         G.over = true; matchClosed = true; markMatchClosed(activeMatchId);
-        modal(G.p1.lp <= 0 && G.p2.lp <= 0 ? "Draw!" : (G.p2.lp <= 0 ? "Victory!" : "Defeat"), "Match ended.", null, true, returnToMainMenu);
+        modal(G.p1.lp <= 0 && G.p2.lp <= 0 ? "Draw!" : (G.p2.lp <= 0 ? "Victory!" : "Defeat"), "Match ended. Returning to main menu...", null, true, returnToMainMenu);
+        setTimeout(returnToMainMenu, 1500);
       } else if (!matchClosed) saveLastState();
     } else if (msg.type === "opponent_left") modal("Opponent Disconnected", oppName + " left the match.", null, true, () => show("s-lobby"));
   }
@@ -2035,7 +2037,7 @@
     if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
     const card = G.p1.hand.splice(handIdx, 1)[0]; selHand = null;
     trio.sort((a, b) => b - a).forEach(i => ensureGY("p1").splice(i, 1));
-    card.faceDown = false; card.pos = "atk"; card.attacked = false; card.attacksUsed = 0; card.summonedTurn = G.turn; card.switchedTurn = G.turn;
+    card.faceDown = false; card.pos = "atk"; card.attacked = false; card.summonedTurn = G.turn; card.switchedTurn = G.turn;
     G.p1.mon[slot] = card;
     triggerAnim("lay", card.uid); triggerAnim("fx", card.uid); showClashBeam("fx");
     showFXCallout("GY Banish Summon: Sunroot Hierophant!");
@@ -2873,7 +2875,7 @@
     if (sunrootP2) { const gain = G.p2.mon.filter(Boolean).length * 50; G.p2.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p2.name, "p2"); }
     G.p2.mon.forEach(m => { if (m && !m.faceDown && m.id === "t8" && m.normalSummoned && (m.drawGrowthTicks || 0) < 3) m.drawGrowthTicks = (m.drawGrowthTicks || 0) + 1; });
     const anims = []; if (G.p2.deck.length) { const dr = G.p2.deck.pop(); G.p2.hand.push(dr); anims.push({ kind: "draw", uid: dr.uid }); }
-    addLog("Draw Phase • drew a card.", G.p2.name, "p2"); sync({ title: "TURN " + G.turn, sub: "YOUR TURN • DRAW & MAIN PHASE 1" }, anims); renderDuel();
+    waitingForTrap = false; pendingFlipPause = false; addLog("Draw Phase • drew a card.", G.p2.name, "p2"); sync({ title: "TURN " + G.turn, sub: "YOUR TURN • DRAW & MAIN PHASE 1" }, anims); renderDuel();
     showPhaseBanner("TURN " + G.turn, G.p2.name.toUpperCase() + " • DRAW & MAIN PHASE 1", () => { if (isSolo && G && !G.over) scheduleAITurn(); });
   }
   function openDiscardModal() { const need = G.p1.hand.length - 6; if (need <= 0) return finishEndTurn(); const wrap = document.createElement("div"); wrap.className = "gy-list"; G.p1.hand.forEach((c, idx) => wrap.appendChild(makePickRow(c.name, c, null, "Discard", "primary", () => { sendToGY("p1", G.p1.hand.splice(idx, 1)[0]); renderDuel(); if (G.p1.hand.length > 6) openDiscardModal(); else { closeModal(); finishEndTurn(); } }, true))); modal("Hand Limit (Max 6)", "Discard " + need + " card(s):", wrap, false); }
@@ -3204,7 +3206,7 @@
     yes.onclick = () => {
       closeModal(); G.over = true; const mId = activeMatchId;
       if (!isSolo && mqttClient && mqttClient.connected && matchTopic) mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg: { type: "surrender_end", matchId: mId } }), { qos: 1 });
-      setTimeout(() => { matchClosed = true; markMatchClosed(mId); modal("Defeat", "You surrendered.", null, true, returnToMainMenu); }, 150);
+      setTimeout(() => { matchClosed = true; markMatchClosed(mId); modal("Defeat", "You surrendered. Returning to main menu...", null, true, returnToMainMenu); setTimeout(returnToMainMenu, 1400); }, 150);
     };
     const no = document.createElement("button"); no.type = "button"; no.textContent = "Keep Playing"; no.onclick = () => closeModal();
     wrap.append(yes, no); modal("Surrender?", "End the match and surrender?", wrap, false);
