@@ -1012,7 +1012,7 @@
     M("x10","Moth Cocoon","Insect",2,0,1600,"After this card stays face-up on the field for 4 turns, transform it into Armored Caterpillar.",true,"WIND","melee"),
     M("x11","Armored Caterpillar","Insect",4,300,2600,"Can only be summoned by Moth Cocoon. While this card is face-up on the field, your opponent can only attack with 1 monster per turn.",true,"EARTH","melee"),
     M("x12","Hexfang Gremlin","Fiend",2,700,600,"Limit 1. FLIP: Target 1 Fable on the field; destroy it.", true, "DARK", "melee"),
-    B("x13","Inferno Furnace Golem","Dragon/Machine",7,2600,2300,"Cinder Hatchling + Steam-Powered Tank.", "FIRE", "flyer"),
+    T("x13","Dragon Cage","Continuous","dragon_cage",0,"Continuous Trap: Target 1 Dragon Fable on the field; it cannot attack or be Tributed. When this card is destroyed, return that Dragon to its owner's hand.","manual",0),
     B("x14","Shadow-Ops Assassin","Fiend/Warrior",5,2000,1400,"Wraith of the Alley + Stealth Operative.", "DARK", "melee"),
     B("x15","Grand Clockwork Sorcerer","Spellcaster/Machine",7,2400,2400,"Grand Archmage + Clockwork Guard.", "LIGHT", "ranged"),
     B("x16","Apex Alley Beast","Beast/Fiend",6,2350,1500,"Alley Cat Bruiser + Crypt Hound.", "DARK", "melee"),
@@ -1030,7 +1030,7 @@
     S("s4","Comic Mashup","Normal","bind_sub",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, substitute 1 missing Bind Material for 300 LP (max 2/duel)."),
     S("s5","Shatter Spell","Quick-Play","pop_st",1,"Limit 2. Quick-Play: Destroy 1 Spell or Trap card on your opponent's field. Can be played during the opponent's turn only if they are using a Spell or Trap card."),
     S("s6","Starfall","Normal","pop",1,"Limit 1. Destroy 1 opponent Fable."),
-    S("s7","Healing Mist","Normal","heal",1000,"Gain +1000 LP."), S("s8","Goblin Peek","Quick-Play","peek_set",0,"Quick-Play: When your opponent sets a Spell or Trap face-down, inspect 1 face-down Spell/Trap they control, then flip it back face-down."), S("s9","Shadow Storm","Normal","shadow_storm",300,"Limit 1. Pay 300 LP, discard 1 card from your hand, and destroy all Fables on your opponent's side of the field."),
+    S("s7","Healing Mist","Normal","heal",1000,"Gain +1000 LP."), S("s8","Goblin Peek","Quick-Play","peek_set",0,"Quick-Play: When your opponent sets a Spell or Trap face-down, inspect 1 face-down Spell/Trap they control, then flip it back face-down."), S("s9","Shadow Storm","Normal","shadow_storm",300,"Limit 1. Pay 300 LP, discard 1 card from your hand, and destroy all face-up Fables on your opponent's side of the field."),
     S("s10","Firebolt","Normal","burn",500,"Deal 500 damage to your opponent's LP."), S("s11","Blood-Tally Altar","Continuous","kill_heal",100,"Continuous: Each time a Fable is destroyed by battle while this card is face-up, gain +100 LP."), S("s12","Arcane Dampener","Continuous","weaken_spellcaster",0,"Continuous: Spellcaster Fables on the field lose 300 ATK and 500 DEF. When this card leaves the field, stats return to normal."),
     S("s13","Soul Draw","Normal","draw",1,"Draw 1 card."), S("s14","Dragonbane Shackles","Continuous","weaken_dragon",0,"Continuous: Dragon Fables on the field lose 200 ATK and 300 DEF. When this card leaves the field, stats return to normal."), S("s15","Demolition Charge","Normal","pop",1,"Limit 1. Destroy 1 face-up Fable."),
     S("s16","Back-Alley Shakedown","Normal","pop_st",1,"Destroy 1 set Spell or Trap."), M("s17","Webspinner Fiend","Fiend",3,800,1400,"Continuous Effect: All Insect Fables you control gain +400 ATK and +400 DEF.", true, "EARTH", "melee"), S("s18","Clear the Panel","Normal","pop",1,"Limit 1. Destroy 1 opponent Fable."),
@@ -1072,7 +1072,7 @@
     S("s60","Plot Armor","Normal","heal",500,"Gain +500 LP."),
     S("s61","Crossover Express","Normal","bind",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, Bind Summon 1 Bind Fable (max 2/duel)."),
     S("s62","Bind","Normal","bind",1,"Combine matching Fable materials from your hand, field, or both to Bind Summon 1 Bind Fable from your Extra Deck (max 2/duel)."),
-    S("cb37","Arcanery Wall","Continuous","flip_down",0,"Limit 3. On activation, flip opp set Fables to face-up ATK; stays 3 opp turns and blocks opp attacks."),
+    S("cb37","Arcanery Wall","Continuous","flip_down",0,"Limit 1. On activation, flip opp set Fables to face-up ATK; stays 3 opp turns and blocks opp attacks."),
     S("cb38","Oathbreaker's Purge","Normal","pop",1,"Limit 1. Destroy 1 set Fable; if Flip Fable, banish it & purge matching names from both Decks."),
     S("cb39","Bribe","Normal","greedy_draw",3,"Limit 1. Pay 300 LP; draw 3, then discard 1."),
     S("cb40","Dragonscale Greaves","Equip","equip_atk",200,"Equip only to a Dragon Fable; it gains +200 ATK.","Dragon"),
@@ -1086,11 +1086,11 @@
     T("t3","Reverse Attack","Normal","reverse_wipe",0,"Limit 1. Negate the attack and destroy all Fables on your opponent's side of the field.","attack",0),
     T("t4","Spike Snare","Normal","negate_burn",500,"Negate attack and deal 500 burn damage.","attack",0),
     T("t5","Iron Cage","Normal","negate_burn",800,"Negate attack and deal 800 burn damage.","attack",0),
-    T("t6","Deadfall","Normal","destroy_atk",0,"Destroy attacking Fable.","attack",0),
+    T("t6","Deadfall","Normal","destroy_atk",0,"Limit 1. Destroy attacking Fable.","attack",0),
     T("t7","Reflect Wall","Normal","reflect",0,"Negate attack & reflect ATK.","attack",0),
     T("t8","Smoke Bomb","Normal","negate_heal",0,"Negate the attack.","attack",0),
     T("t9","Thorn Barrier","Normal","negate_burn",400,"Negate attack, deal 400 burn, gain +400 LP.","attack",0),
-    T("t10","Frost Trap","Normal","negate_heal",0,"Negate attack.","attack",0),
+    M("t10","Mirelotus Stalker","Plant",4,1100,1100,"Gains +300 ATK for each Plant card in your Graveyard.",true,"WATER","melee"),
     T("t11","Shock Wire","Normal","negate_burn",600,"Negate attack and deal 600 burn damage.","attack",0),
     T("t12","Hidden Blade","Normal","negate_burn",500,"Negate attack and deal 500 burn damage.","attack",0),
     T("t13","Caltrops","Normal","negate_burn",300,"Deal 300 burn when attacked.","attack",0),
@@ -1382,6 +1382,10 @@
       if (String(m.cardClass || "").includes("Spellcaster") && allST.some(s => s && !s.faceDown && s.eff === "weaken_spellcaster")) {
         atkBonus -= 300; defBonus -= 500;
       }
+    }
+    if (m.id === "t10" && !m.faceDown) {
+      const plantGyCount = ensureGY(side).filter(c => c && String(c.cardClass || "").includes("Plant")).length;
+      atkBonus += plantGyCount * 300;
     }
     let finalAtk = Math.max(0, m.atk + atkBonus);
     if (m.necroCapped) finalAtk = Math.min(finalAtk, 1500);
@@ -2473,6 +2477,18 @@
       const targets = G.p2.st.map((s, i) => s ? { s, i } : null).filter(Boolean); if (!targets.length) return modal("No Valid Target", "No opponent S/T.");
       const wrap = document.createElement("div"); wrap.className = "gy-list";
       targets.forEach(({ s, i }) => wrap.appendChild(makePickRow(s.faceDown ? ("Set S/T (Slot " + (i + 1) + ")") : s.name, s, null, "Destroy", "primary", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, null); sendToGY("p2", s); G.p2.st[i] = null;
+        if (s.eff === "dragon_cage" && s.trappedUid) {
+          const tSide = s.trappedSide || "p2";
+          const mIdx = G[tSide].mon.findIndex(m => m && m.uid === s.trappedUid);
+          if (mIdx !== -1) {
+            const freed = G[tSide].mon[mIdx];
+            freed.trappedByCage = false;
+            cleanupEquips(tSide, freed.uid);
+            G[tSide].hand.push(freed);
+            G[tSide].mon[mIdx] = null;
+            addLog("Dragon Cage was destroyed, returning " + freed.name + " to hand!", G[tSide].name, tSide);
+          }
+        }
         if (s.eff === "gy_anchor" && s.equippedUid) {
           const mIdx = G.p2.mon.findIndex(m => m && m.uid === s.equippedUid);
           if (mIdx !== -1) {
@@ -2500,7 +2516,7 @@
         G.p1.lp = Math.max(0, G.p1.lp - 300);
         const anims = [];
         G.p2.mon.forEach((m, mi) => {
-          if (m) {
+          if (m && !m.faceDown) {
             cleanupEquips("p2", m.uid);
             sendToGY("p2", m);
             G.p2.mon[mi] = null;
@@ -2632,7 +2648,7 @@
       if (slot === -1) return modal("Tribute Requirement", "You must control a Medium Level 5 Dragon to Tribute Summon Large Level 7 Dragon.");
       return summonMonster(card, handIdx, faceDown, [slot]);
     }
-    const live = G.p1.mon.map((m, i) => m ? i : -1).filter(i => i !== -1);
+    const live = G.p1.mon.map((m, i) => (m && !m.trappedByCage) ? i : -1).filter(i => i !== -1);
     const totalVal = live.reduce((sum, s) => sum + tributeValueForMonster(G.p1.mon[s]), 0);
     if (totalVal < req) return modal("Need Tributes", "Need " + req + " tribute(s).");
     const picked = new Set(), wrap = document.createElement("div"); wrap.className = "gy-list";
@@ -2660,6 +2676,7 @@
     if ((atkC.pos || "atk") !== "atk") return modal("Defense Position", atkC.name + " is in DEF position and cannot attack.");
     if (atkC.attacked) return modal("Already Attacked", atkC.name + " has already attacked this turn.");
     if ((atkC.sleepTurns || 0) > 0) return modal("Asleep", atkC.name + " cannot attack while asleep.");
+    if (atkC.trappedByCage) return modal("Trapped", atkC.name + " is trapped by Dragon Cage and cannot attack.");
     const atkRange = inferRange(atkC.name, atkC.cardClass, atkC.desc, atkC.range);
     if (defIdx >= 0) {
       const defC = G.p2.mon[defIdx];
@@ -2968,6 +2985,33 @@
             showClashBeam("fx"); showFXCallout("Swarm Toll: -" + dmg + " LP");
             if (checkMatchOver([])) return;
             sync(); renderDuel();
+          };
+          acts.append(bt);
+        }
+        if (c.type === "trap" && c.eff === "dragon_cage") {
+          const bt = document.createElement("button"); bt.type = "button"; bt.className = "ok"; bt.textContent = "Trap Dragon";
+          bt.onclick = () => {
+            const targets = [];
+            ["p1", "p2"].forEach(side => G[side].mon.forEach((m, mi) => {
+              if (m && !m.faceDown && String(m.cardClass || "").includes("Dragon")) {
+                targets.push({ side, m, mi, label: (side === "p1" ? "Your " : "Opp ") + m.name });
+              }
+            }));
+            if (!targets.length) return modal("No Dragon Target", "There are no face-up Dragon Fables on the field.");
+            const wrap = document.createElement("div"); wrap.className = "gy-list";
+            targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.m, t.side, "Cage", "ok", () => {
+              closeModal();
+              c.faceDown = false;
+              c.trappedUid = t.m.uid;
+              c.trappedSide = t.side;
+              t.m.trappedByCage = true;
+              selFieldST = null;
+              triggerAnim("flip", c.uid);
+              addLog("activated Dragon Cage on " + t.m.name + "!", G.p1.name, "p1");
+              showClashBeam("fx"); showFXCallout("Dragon Caged: " + t.m.name);
+              sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel();
+            }, true)));
+            modal("Dragon Cage", "Choose 1 face-up Dragon Fable to trap:", wrap, true);
           };
           acts.append(bt);
         }
