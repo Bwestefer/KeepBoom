@@ -993,13 +993,13 @@
 
     S("x1","Reinforce Wall","Continuous","reinforce_wall",200,"Continuous: All face-up monsters gain +200 DEF (+400 DEF if Bunker is face-up)."),
     M("m141","Monarchwing Morpho","Insect",6,2100,1300,"Limit 1. Flyer. Must be Special Summoned by Chrysalis Veil. Once per turn: target 1 opponent Fable; put it to sleep so it cannot attack and skips its next Battle Phase. Cannot be Special Summoned from the GY except by a Trap card.", true, "WIND", "flyer"),
-    M("x3","Crypt Warden Ghoul","Zombie",7,2300,2700,"Limit 1. While this card is in Attack Position, negate all Trap cards.", true, "EARTH", "melee"),
+    M("x3","Rotwing Scavenger","Zombie",4,1800,700,"Limit 1. Flyer. A decaying winged zombie that swoops down from the skies.", false, "EARTH", "flyer"),
     M("x4","Bog-Bound Revenant","Zombie",4,1700,900,"Undead soldier raised from the earth.", false, "EARTH", "melee"),
     M("x5","Necro-Lore Scholar","Spellcaster",4,700,900,"When destroyed from the field, Special Summon 1 Zombie Fable from your Deck; if its ATK is over 1500, it drops to 1500 and cannot increase until destroyed.", true, "LIGHT", "ranged"),
-    B("x6","Arcane Siege Cannon","Spellcaster/Machine",7,2500,2200,"Light Sorcerer + Heavy Mortar Tank.", "LIGHT", "ranged"),
+    M("x6","Gravelord Marksman","Zombie",4,1800,800,"Limit 1. Ranged. An undead sharpshooter who fires bone bolts from the trenches.", false, "EARTH", "ranged"),
     B("x7","Dread Necro-Wyvern","Zombie/Dragon",8,2800,2100,"Tomb King Grok + Ash Wyvern.", "DARK", "flyer"),
-    B("x8","Ironclad Rocket Knight","Warrior/Machine",6,2250,1800,"Tin-Can Squire + Jetpack Raider.", "WIND", "flyer"),
-    B("x9","Chimera of the Scrapyard","Beast/Machine",7,2550,2000,"Thunder Lizard + Forklift Crusher.", "EARTH", "melee"),
+    M("x8","Sunken Grave Robber","Zombie",4,1200,900,"Limit 1. Ignition: Return 1 Trap card from your GY to your hand.", true, "WATER", "melee"),
+    M("x9","Twice-Risen Husk","Zombie",2,300,200,"Must be destroyed twice in battle before going to the GY (no LP damage on first death). All Zombie Fables you control gain +200 ATK.", true, "EARTH", "melee"),
     B("x10","Paladin of the Riot Shield","Warrior",6,1900,2700,"Shield Wall Paladin + Riot Shield Unit.", "LIGHT", "melee"),
     B("x11","Lich-King Mecha","Zombie/Machine",8,2750,2500,"Lich of the Sewer + Armored Mech Mk. II.", "DARK", "melee"),
     B("x12","Storm-strike Gryphon","Winged Beast/Machine",6,2200,1700,"Golden Gryphon + Recon Drone.", "WIND", "flyer"),
@@ -1172,7 +1172,7 @@
   const STARTERS = [
     { name: "Iron & Spellcaster (40)", starter: true, extra: ["x4"], cards: ["m21","m1","m2","m3","m3","m22","m22","m4","m4","m23","m23","m5","m5","m24","m24","m6","m6","m26","m7","m7","m65","m25","s37","s31","s28","s62","s4","s3","s10","s2","s1","s5","s40","t3","t3","t21","t21","t1","t2","t22"] },
     { name: "Dark & Doomsday (40)", starter: true, extra: ["x2", "x7"], cards: ["m61","m41","m42","m43","m43","m62","m62","m44","m44","m45","m45","m63","m63","m46","m46","m64","m64","m105","m27","m27","m65","m25","s38","s29","s34","s62","s4","s13","s11","s2","s1","s5","s45","t4","t4","t6","t6","t1","t2","t22"] },
-    { name: "Ops & Overdrive (40)", starter: true, extra: ["x9", "x20"], cards: ["m101","m81","m82","m82","m83","m83","m84","m84","m102","m102","m85","m85","m103","m103","m88","m88","m86","m104","m104","m87","m65","m25","s39","s30","s32","s62","s4","s8","s3","s2","s1","s5","s43","t5","t5","t7","t7","t1","t2","t22"] }
+    { name: "Ops & Overdrive (40)", starter: true, extra: ["x20"], cards: ["m101","m81","m82","m82","m83","m83","m84","m84","m102","m102","m85","m85","m103","m103","m88","m88","m86","m104","m104","m87","m65","m25","s39","s30","s32","s62","s4","s8","s3","s2","s1","s5","s43","t5","t5","t7","t7","t1","t2","t22"] }
   ];
 
   let customDecks = null;
@@ -1312,6 +1312,9 @@
     if (String(m.cardClass || "").includes("Insect") && G[side].mon.some(x => x && !x.faceDown && x.id === "s17")) {
       mods.push({ from: "Webspinner Fiend", text: "+400 ATK / +400 DEF (Insect)" });
     }
+    if (String(m.cardClass || "").includes("Zombie") && G[side].mon.some(x => x && !x.faceDown && x.id === "x9")) {
+      mods.push({ from: "Twice-Risen Husk", text: "+200 ATK (Zombie)" });
+    }
     const hasBunker = isBunkerActiveOnField();
     if ((m.range || "melee") === "melee" && G[side].st.some(s => s && !s.faceDown && s.eff === "turret_buff")) {
       mods.push({ from: "Turret", text: (hasBunker ? "+300 ATK" : "+200 ATK") + " & can attack Flyers" });
@@ -1340,6 +1343,9 @@
     }
     if (!m.faceDown && String(m.cardClass || "").includes("Insect") && G[side].mon.some(x => x && !x.faceDown && x.id === "s17")) {
       atkBonus += 400; defBonus += 400;
+    }
+    if (!m.faceDown && String(m.cardClass || "").includes("Zombie") && G[side].mon.some(x => x && !x.faceDown && x.id === "x9")) {
+      atkBonus += 200;
     }
     if (!m.faceDown) {
       const hasBunker = isBunkerActiveOnField();
@@ -2101,8 +2107,26 @@
       else if (atkStats.atk < defStats.def) { const diff = defStats.def - atkStats.atk; G[atkSide].lp = Math.max(0, G[atkSide].lp - diff); showFXCallout("WALL HELD: -" + diff + " LP"); addLog(defC.name + " held in FACE UP DEF (-" + diff + " LP to " + G[atkSide].name + ").", G[defSide].name, defSide); }
       else { showFXCallout("STALEMATE (ATK = DEF)"); addLog("ATK = DEF: nothing happens.", G[atkSide].name, atkSide); }
     } else {
-      if (atkStats.atk > defStats.atk) { const diff = atkStats.atk - defStats.atk; cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null; if (defC.id === "cb23") deadSides.push(defSide); G[defSide].lp = Math.max(0, G[defSide].lp - diff); triggerAnim("hit", defC.uid); if (anims) anims.push({ kind: "hit", uid: defC.uid }); showFXCallout(atkC.name + " WINS (-" + diff + " LP)"); addLog(atkC.name + " defeated " + defC.name + " (-" + diff + " LP).", G[atkSide].name, atkSide); }
-      else if (atkStats.atk < defStats.atk) { const diff = defStats.atk - atkStats.atk; cleanupEquips(atkSide, atkC.uid); sendToGY(atkSide, atkC); G[atkSide].mon[atkIdx] = null; if (atkC.id === "cb23") deadSides.push(atkSide); G[atkSide].lp = Math.max(0, G[atkSide].lp - diff); triggerAnim("hit", atkC.uid); if (anims) anims.push({ kind: "hit", uid: atkC.uid }); showFXCallout(defC.name + " WINS (-" + diff + " LP)"); addLog(defC.name + " defeated " + atkC.name + " (-" + diff + " LP).", G[defSide].name, defSide); }
+      if (atkStats.atk > defStats.atk) {
+        if (defC.id === "x9" && !defC.usedFirstLife) {
+          defC.usedFirstLife = true;
+          triggerAnim("fx", defC.uid);
+          showFXCallout("Twice-Risen Husk Survived! (1st Death)");
+          addLog(defC.name + " survived its first battle death (0 LP damage)!", G[defSide].name, defSide);
+        } else {
+          const diff = atkStats.atk - defStats.atk; cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null; if (defC.id === "cb23") deadSides.push(defSide); G[defSide].lp = Math.max(0, G[defSide].lp - diff); triggerAnim("hit", defC.uid); if (anims) anims.push({ kind: "hit", uid: defC.uid }); showFXCallout(atkC.name + " WINS (-" + diff + " LP)"); addLog(atkC.name + " defeated " + defC.name + " (-" + diff + " LP).", G[atkSide].name, atkSide);
+        }
+      }
+      else if (atkStats.atk < defStats.atk) {
+        if (atkC.id === "x9" && !atkC.usedFirstLife) {
+          atkC.usedFirstLife = true;
+          triggerAnim("fx", atkC.uid);
+          showFXCallout("Twice-Risen Husk Survived! (1st Death)");
+          addLog(atkC.name + " survived its first battle death (0 LP damage)!", G[atkSide].name, atkSide);
+        } else {
+          const diff = defStats.atk - atkStats.atk; cleanupEquips(atkSide, atkC.uid); sendToGY(atkSide, atkC); G[atkSide].mon[atkIdx] = null; if (atkC.id === "cb23") deadSides.push(atkSide); G[atkSide].lp = Math.max(0, G[atkSide].lp - diff); triggerAnim("hit", atkC.uid); if (anims) anims.push({ kind: "hit", uid: atkC.uid }); showFXCallout(defC.name + " WINS (-" + diff + " LP)"); addLog(defC.name + " defeated " + atkC.name + " (-" + diff + " LP).", G[defSide].name, defSide);
+        }
+      }
       else { cleanupEquips(atkSide, atkC.uid); sendToGY(atkSide, atkC); G[atkSide].mon[atkIdx] = null; if (atkC.id === "cb23") deadSides.push(atkSide); cleanupEquips(defSide, defC.uid); sendToGY(defSide, defC); G[defSide].mon[defIdx] = null; if (defC.id === "cb23") deadSides.push(defSide); triggerAnim("hit", atkC.uid); triggerAnim("hit", defC.uid); if (anims) anims.push({ kind: "hit", uid: atkC.uid }, { kind: "hit", uid: defC.uid }); showFXCallout("DOUBLE KO • 0 LP DMG"); addLog("Double KO between " + atkC.name + " and " + defC.name + ".", G[atkSide].name, atkSide); }
     }
     function checkNecroScholar(side) {
@@ -2375,6 +2399,20 @@
         sync(null, [{ kind: "fx", uid: m.uid }]); renderDuel();
       }, !m.faceDown)));
       modal("Monarchwing Morpho", "Choose 1 opponent Fable to fall asleep:", wrap, true);
+    } else if (card.id === "x8") {
+      const traps = ensureGY("p1").map((c, i) => (c && c.type === "trap") ? { c, i } : null).filter(Boolean);
+      if (!traps.length) return modal("No Traps in GY", "You have no Trap cards in your Graveyard.");
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      traps.forEach(t => wrap.appendChild(makePickRow(t.c.name, t.c, null, "To Hand", "ok", () => {
+        closeModal();
+        const picked = ensureGY("p1").splice(t.i, 1)[0];
+        G.p1.hand.push(picked);
+        card.effectUsedTurn = G.turn;
+        addLog("used Sunken Grave Robber to return " + picked.name + " from GY to hand!", G.p1.name, "p1");
+        triggerAnim("fx", card.uid); showClashBeam("fx"); showFXCallout("Recovered: " + picked.name);
+        sync(); renderDuel();
+      }, true)));
+      modal("Sunken Grave Robber", "Pick 1 Trap card from your GY to add to your hand:", wrap, true);
     }
   }
   function tributeValueForMonster(m) {
@@ -2578,7 +2616,7 @@
         bp.disabled = c.switchedTurn === G.turn || c.summonedTurn === G.turn || c.attacked || lockedDef;
         bp.onclick = () => { const wasFD = c.faceDown; c.faceDown = false; c.pos = wasFD ? "atk" : (c.pos === "atk" ? "def" : "atk"); c.switchedTurn = G.turn; triggerAnim("flip", c.uid); showClashBeam("fx"); selField = null; const handled = wasFD ? triggerFlipOnReveal("p1", c, { source: "flip_summon" }) : false; if (!handled) sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel(); };
         acts.append(bp);
-        if (!c.faceDown && ["m32", "m131", "m135", "cb17", "m141", "m142"].includes(c.id)) {
+        if (!c.faceDown && ["m32", "m131", "m135", "cb17", "m141", "m142", "x8"].includes(c.id)) {
           const be = document.createElement("button"); be.type = "button"; be.className = "ok";
           be.textContent = c.id === "cb17" ? "Activate Effect (400 LP)" : c.id === "m142" ? ("Hatch (" + (c.faceUpTurns || 0) + "/4)") : c.id === "m141" ? "Put to Sleep" : "Activate Effect";
           be.disabled = c.id === "cb17" ? (!!G.p1.dawnflaskUsed || G.p1.lp <= 400 || (!G.p2.hand.length && !G.p2.deck.length))
