@@ -2035,7 +2035,7 @@
     if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
     const card = G.p1.hand.splice(handIdx, 1)[0]; selHand = null;
     trio.sort((a, b) => b - a).forEach(i => ensureGY("p1").splice(i, 1));
-    card.faceDown = false; card.pos = "atk"; card.attacked = false; card.summonedTurn = G.turn; card.switchedTurn = G.turn;
+    card.faceDown = false; card.pos = "atk"; card.attacked = false; card.attacksUsed = 0; card.summonedTurn = G.turn; card.switchedTurn = G.turn;
     G.p1.mon[slot] = card;
     triggerAnim("lay", card.uid); triggerAnim("fx", card.uid); showClashBeam("fx");
     showFXCallout("GY Banish Summon: Sunroot Hierophant!");
@@ -2697,7 +2697,6 @@
         sync(); renderDuel();
       }, true)));
       modal("Sunken Grave Robber", "Pick 1 Trap card from your GY to add to your hand:", wrap, true);
-    }
     } else if (card.id === "t54") {
       if (G.p1.dartweaverUsed) return modal("Once Per Duel", "Venomthorn Dartweaver's poison effect can only be used once per duel.");
       const targets = [];
@@ -2718,7 +2717,6 @@
         sync(null, [{ kind: "fx", uid: t.m.uid }]); renderDuel();
       }, true)));
       modal("Venomthorn Dartweaver", "Choose 1 face-up Fable to poison:", wrap, true);
-    }
     } else if (card.id === "t51") {
       const openSlots = [];
       G.p1.mon.forEach((m, mi) => { if (!m && openSlots.length < 2) openSlots.push(mi); });
