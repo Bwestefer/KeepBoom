@@ -1009,8 +1009,8 @@
     M("x7","Bramble-Shield Treant","Plant",3,1200,1500,"If a Plant or Insect Fable is destroyed by battle, perform damage calculation as normal, then destroy this card instead.",true,"EARTH","melee"),
     M("x8","Sunken Grave Robber","Zombie",4,1200,900,"Limit 1. Ignition: Return 1 Trap card from your GY to your hand.", true, "WATER", "melee"),
     M("x9","Twice-Risen Husk","Zombie",2,300,200,"Must be destroyed twice in battle before going to the GY (no LP damage on first death). All Zombie Fables you control gain +200 ATK.", true, "EARTH", "melee"),
-    B("x10","Ironhide Mastodon","Beast",6,200,3000,"Limit 1. Towering EARTH Beast wall.", "EARTH", "melee"),
-    B("x11","Lich-King Mecha","Zombie/Machine",8,2750,2500,"Lich of the Sewer + Armored Mech Mk. II.", "DARK", "melee"),
+    M("x10","Moth Cocoon","Insect",2,0,1600,"After this card stays face-up on the field for 4 turns, transform it into Armored Caterpillar.",true,"WIND","melee"),
+    M("x11","Armored Caterpillar","Insect",4,300,2600,"Can only be summoned by Moth Cocoon. While this card is face-up on the field, your opponent can only attack with 1 monster per turn.",true,"EARTH","melee"),
     M("x12","Hexfang Gremlin","Fiend",2,700,600,"Limit 1. FLIP: Target 1 Fable on the field; destroy it.", true, "DARK", "melee"),
     B("x13","Inferno Furnace Golem","Dragon/Machine",7,2600,2300,"Cinder Hatchling + Steam-Powered Tank.", "FIRE", "flyer"),
     B("x14","Shadow-Ops Assassin","Fiend/Warrior",5,2000,1400,"Wraith of the Alley + Stealth Operative.", "DARK", "melee"),
@@ -2308,6 +2308,7 @@
     if (!G || G.active !== "p1" || G.phase === "Battle" || G.summonUsed || bannerLock) return;
     if (card.id === "m42") return modal("Special Summon Only", "Special Summon by banishing 1 Spellcaster + 1 Zombie/Fiend from GY.");
     if (card.id === "cb34") return modal("Special Summon Only", "Special Summon by banishing 3 LIGHT Fables from GY.");
+    if (card.id === "x11") return modal("Cocoon Only", "Armored Caterpillar can only be summoned by Moth Cocoon.");
     (tribSlots || []).forEach(s => { const dead = G.p1.mon[s]; if (dead) { cleanupEquips("p1", dead.uid); sendToGY("p1", dead); } G.p1.mon[s] = null; });
     const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "All 5 Fable Zones are full.");
     G.p1.hand.splice(handIdx, 1); selHand = null;
@@ -2719,7 +2720,18 @@
   }
   function finishEndTurn() {
     selHand = selField = selFieldST = selAtk = null; G.turn++; G.active = "p2"; G.phase = "Main 1"; G.summonUsed = false;
-    G.p1.mon.forEach((m, mi) => { if (m && m.rentalTurn && m.rentalTurn < G.turn) { cleanupEquips("p1", m.uid); sendToGY("p2", m); G.p1.mon[mi] = null; return; } if (m) { if (m.swapUntilTurn && m.swapUntilTurn < G.turn) { const tmp = m.atk; m.atk = m.def; m.def = tmp; m.swapUntilTurn = 0; } m.tempAtk = 0; if (!m.faceDown) m.faceUpTurns = (m.faceUpTurns || 0) + 1; if (m.sleepTurns) m.sleepTurns = Math.max(0, m.sleepTurns - 1); if (m.skipBattleTurns) m.skipBattleTurns = Math.max(0, m.skipBattleTurns - 1); } });
+    G.p1.mon.forEach((m, mi) => { if (m && m.rentalTurn && m.rentalTurn < G.turn) { cleanupEquips("p1", m.uid); sendToGY("p2", m); G.p1.mon[mi] = null; return; } if (m) {
+      if (m.swapUntilTurn && m.swapUntilTurn < G.turn) { const tmp = m.atk; m.atk = m.def; m.def = tmp; m.swapUntilTurn = 0; }
+      m.tempAtk = 0;
+      if (!m.faceDown) m.faceUpTurns = (m.faceUpTurns || 0) + 1;
+      if (!m.faceDown && m.id === "x10" && (m.faceUpTurns || 0) >= 4) {
+        const cat = byId("x11");
+        if (cat) {
+          G.p1.mon[mi] = Object.assign({}, cat, { uid: m.uid, faceDown: false, pos: m.pos || "def", attacked: false, attacksUsed: 0, summonedTurn: G.turn, switchedTurn: G.turn, tempAtk: 0, faceUpTurns: 1, sleepTurns: 0, skipBattleTurns: 0 });
+          addLog("Moth Cocoon transformed into Armored Caterpillar!", G.p1.name, "p1");
+          triggerAnim("flip", m.uid);
+        }
+      } if (m.sleepTurns) m.sleepTurns = Math.max(0, m.sleepTurns - 1); if (m.skipBattleTurns) m.skipBattleTurns = Math.max(0, m.skipBattleTurns - 1); } });
     G.p2.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; if (!m.faceDown) m.faceUpTurns = (m.faceUpTurns || 0) + 1; if (m.sleepTurns) m.sleepTurns = Math.max(0, m.sleepTurns - 1); if (m.skipBattleTurns) m.skipBattleTurns = Math.max(0, m.skipBattleTurns - 1); } });
     const sunrootP2 = G.p2.mon.some(m => m && !m.faceDown && m.id === "cb34");
     if (sunrootP2) { const gain = G.p2.mon.filter(Boolean).length * 50; G.p2.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p2.name, "p2"); }
@@ -2743,7 +2755,10 @@
   function runAIBattle() { if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause) return; G.phase = "Battle"; addLog("entered Battle Phase.", G.p2.name, "p2"); renderDuel(); showPhaseBanner("BATTLE PHASE", "TURN " + G.turn + " • " + G.p2.name.toUpperCase(), () => { if (isSolo && G && !G.over && G.active === "p2" && !pendingFlipPause) aiTimer = setTimeout(stepAIAttack, 500); }); }
   function stepAIAttack() {
     if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause || bannerLock) return;
-    const cpu = G.p2, opp = G.p1, atkIdx = cpu.mon.findIndex(m => m && !m.faceDown && m.pos === "atk" && !m.attacked); if (atkIdx === -1) { aiTimer = setTimeout(endAITurn, 700); return; }
+    const cpu = G.p2, opp = G.p1;
+    const catLock = opp.mon.some(m => m && !m.faceDown && m.id === "x11");
+    if (catLock && cpu.mon.some(m => m && m.attacked)) { addLog("Armored Caterpillar limits opponent to 1 attack this turn.", cpu.name, "p2"); aiTimer = setTimeout(endAITurn, 700); return; }
+    const atkIdx = cpu.mon.findIndex(m => m && !m.faceDown && m.pos === "atk" && !m.attacked); if (atkIdx === -1) { aiTimer = setTimeout(endAITurn, 700); return; }
     const atkC = cpu.mon[atkIdx], atkRange = inferRange(atkC.name, atkC.cardClass, atkC.desc, atkC.range), atkVal = getLiveStats("p2", atkC).atk;
     const oppMons = opp.mon.map((m, i) => {
       if (!m) return null;
