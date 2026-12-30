@@ -364,44 +364,51 @@
   .edit-grid label { font-size: 0.72rem; color: var(--gold); font-weight: 700; display: block; margin-bottom: 2px; }
 
   @media (max-width: 959px) {
-    body { padding: 4px; overflow-x: hidden; }
+    body { padding: 3px; overflow: hidden; height: 100dvh; }
     #s-duel.active {
       height: 100dvh; max-height: 100dvh; overflow: hidden;
       display: flex; flex-direction: column;
     }
     #s-duel .duel-layout {
-      display: flex; flex-direction: column; gap: 3px;
+      display: flex; flex-direction: column; gap: 2px;
       height: 100%; max-height: 100%; overflow: hidden;
     }
     #s-duel .duel-wrap {
       display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; gap: 2px;
     }
-    #s-duel .duel-wrap > .row { gap: 3px; margin-bottom: 0 !important; flex-wrap: wrap; }
-    #s-duel .duel-wrap > .row button { padding: 3px 6px; font-size: 0.64rem; white-space: nowrap; border-radius: 6px; }
-    #s-duel .duel-wrap > .row .pill, #s-duel .duel-wrap > .row .muted { font-size: 0.64rem; white-space: nowrap; }
-    #s-duel .lp-bar { padding: 2px 6px; margin-bottom: 0; border-radius: 6px; gap: 3px; flex-shrink: 0; }
-    #s-duel .lp-bar strong { font-size: 0.68rem; }
-    #s-duel .lp-bar .pill { font-size: 0.56rem; padding: 1px 4px; }
-    #s-duel .lp-bar button.small { padding: 1px 5px; font-size: 0.56rem; }
-    #s-duel .lp-val { font-size: 0.78rem; }
-    #s-duel .opp-hand-bar { min-height: 20px; margin-bottom: 0; padding: 2px 5px; gap: 2px; flex-shrink: 0; }
-    #s-duel .opp-card-back { width: 12px; height: 17px; }
-    #s-duel .opp-hand-bar .muted { font-size: 0.58rem; }
-    #s-duel .board-half { padding: 2px; margin-bottom: 0; border-radius: 6px; flex: 0.9 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: stretch; gap: 2px; }
+    #s-duel .duel-wrap > .row { gap: 3px; margin-bottom: 0 !important; flex-wrap: nowrap; overflow-x: auto; flex-shrink: 0; }
+    #s-duel .duel-wrap > .row button { padding: 4px 7px; font-size: 0.72rem; white-space: nowrap; border-radius: 6px; }
+    #s-duel .duel-wrap > .row .pill, #s-duel .duel-wrap > .row .muted { font-size: 0.72rem; white-space: nowrap; }
+    #s-duel .lp-bar { padding: 3px 7px; margin-bottom: 0; border-radius: 6px; gap: 4px; flex-shrink: 0; }
+    #s-duel .lp-bar strong { font-size: 0.78rem; }
+    #s-duel .lp-bar .pill { font-size: 0.64rem; padding: 1px 5px; }
+    #s-duel .lp-bar button.small { padding: 2px 6px; font-size: 0.64rem; }
+    #s-duel .lp-val { font-size: 0.92rem; }
+    #s-duel .opp-hand-bar { min-height: 22px; margin-bottom: 0; padding: 2px 6px; gap: 3px; flex-shrink: 0; }
+    #s-duel .opp-card-back { width: 14px; height: 20px; }
+    #s-duel .opp-hand-bar .muted { font-size: 0.68rem; }
+    #s-duel .board-half { padding: 2px; margin-bottom: 0; border-radius: 6px; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: stretch; gap: 2px; }
     #s-duel .zrow { gap: 2px; margin-bottom: 0; flex: 1 1 0; min-height: 0; }
     #s-duel .zone { height: 100%; min-height: 0; border-radius: 4px; }
-    #s-duel .zone .c-tile { font-size: 0.45rem; line-height: 1.04; padding: 1px 2px; }
-    #s-duel .zone .tile-art { width: 14px; height: 14px; }
-    #s-duel .zone .pos-tag, #s-duel .zone .rng-tag { font-size: 0.42rem; padding: 0 2px; }
-    #s-duel .status-line { padding: 2px 6px; font-size: 0.62rem; margin-bottom: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
-    #s-duel .duel-wrap > .panel { padding: 3px 4px !important; margin-bottom: 0; flex-shrink: 0; }
-    #s-duel .hand-bar { min-height: 86px; max-height: 102px; padding: 3px 2px; gap: 5px; }
-    #s-duel .hand-bar .c-tile { min-width: 96px; max-width: 108px; min-height: 78px; height: auto; padding: 4px 5px; font-size: 0.58rem; line-height: 1.15; gap: 2px; justify-content: flex-start; overflow-wrap: anywhere; word-break: normal; }
-    #s-duel .hand-bar .c-tile strong { font-size: 0.64rem; line-height: 1.12; overflow-wrap: normal; word-break: keep-all; hyphens: none; }
-    #s-duel .hand-bar .attr-badge, #s-duel .hand-bar .rng-tag { font-size: 0.52rem; padding: 1px 4px; margin-top: 1px; }
-    #s-duel .hand-bar .stat-chip { font-size: 0.58rem; padding: 1px 5px; margin-top: auto; }
-    #s-duel #my-actions { margin-top: 2px !important; gap: 3px; flex-wrap: nowrap; overflow-x: auto; }
-    #s-duel #my-actions button { padding: 3px 6px; font-size: 0.62rem; white-space: nowrap; }
+    #s-duel .zone .c-tile { font-size: 0.56rem; line-height: 1.08; padding: 2px 3px; }
+    #s-duel .zone .tile-art { width: 16px; height: 16px; }
+    #s-duel .zone .pos-tag, #s-duel .zone .rng-tag { font-size: 0.5rem; padding: 0 2px; }
+    #s-duel .status-line { padding: 2px 7px; font-size: 0.72rem; margin-bottom: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+    #s-duel .duel-wrap > .panel { padding: 3px 3px !important; margin-bottom: 0; flex-shrink: 0; }
+    #s-duel .hand-bar {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 2px; overflow: hidden; min-height: 98px; max-height: 112px; padding: 2px 0;
+    }
+    #s-duel .hand-bar .c-tile {
+      min-width: 0; max-width: none; width: 100%; min-height: 92px; height: 100%;
+      padding: 3px 2px; font-size: 0.6rem; line-height: 1.12; gap: 2px;
+      justify-content: flex-start; overflow: hidden;
+    }
+    #s-duel .hand-bar .c-tile strong { font-size: 0.68rem; line-height: 1.1; overflow-wrap: anywhere; word-break: normal; hyphens: none; }
+    #s-duel .hand-bar .attr-badge, #s-duel .hand-bar .rng-tag { font-size: 0.5rem; padding: 1px 2px; margin-left: 0; margin-top: 1px; }
+    #s-duel .hand-bar .stat-chip { font-size: 0.6rem; padding: 1px 2px; margin-top: auto; text-align: center; }
+    #s-duel #my-actions { margin-top: 3px !important; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
+    #s-duel #my-actions button { padding: 4px 8px; font-size: 0.74rem; white-space: nowrap; }
     #s-duel .log-panel { display: none; }
   }
   @media (max-width: 959px) and (orientation: landscape) {
@@ -613,8 +620,8 @@
             <option value="Machine">Machine</option><option value="Zombie">Zombie</option>
             
             <option value="Reptile">Reptile</option>
-            <option value="Plant">Plant</option><option value="Winged Beast">Winged Beast</option>
-            <option value="Dinosaur">Dinosaur</option><option value="Beast-Warrior">Beast-Warrior</option>
+            <option value="Plant">Plant</option>
+            <option value="Dinosaur">Dinosaur</option>
           </select>
           <select id="db-sort" style="flex:1;padding:6px 8px;font-size:0.82rem;">
             <option value="default">Sort: Default</option><option value="atk-desc">ATK (High → Low)</option><option value="atk-asc">ATK (Low → High)</option>
@@ -755,7 +762,7 @@
   const RANGE_TIERS = ["flyer", "ranged", "melee"];
   const YGO_TYPES = [
     "Spellcaster","Warrior","Dragon","Beast","Insect","Fiend","Machine","Zombie",
-    "Reptile","Plant","Winged Beast","Dinosaur","Beast-Warrior"
+    "Reptile","Plant","Dinosaur"
   ];
 
   const MAP_TYPE = cls => {
@@ -765,7 +772,9 @@
       .replace(/Undead/g, "Zombie")
       .replace(/Military/g, "Warrior")
       .replace(/Construct/g, "Machine")
-      .replace(/Wyrm/g, "Dragon");
+      .replace(/Wyrm/g, "Dragon")
+      .replace(/Winged Beast/g, "Beast")
+      .replace(/Beast-Warrior/g, "Beast");
   };
   const DEFAULT_ATTR = cls => {
     if (cls.includes("Dragon") || cls.includes("Pyro")) return "FIRE";
@@ -1000,14 +1009,14 @@
     B("x7","Dread Necro-Wyvern","Zombie/Dragon",8,2800,2100,"Tomb King Grok + Ash Wyvern.", "DARK", "flyer"),
     M("x8","Sunken Grave Robber","Zombie",4,1200,900,"Limit 1. Ignition: Return 1 Trap card from your GY to your hand.", true, "WATER", "melee"),
     M("x9","Twice-Risen Husk","Zombie",2,300,200,"Must be destroyed twice in battle before going to the GY (no LP damage on first death). All Zombie Fables you control gain +200 ATK.", true, "EARTH", "melee"),
-    B("x10","Paladin of the Riot Shield","Warrior",6,1900,2700,"Shield Wall Paladin + Riot Shield Unit.", "LIGHT", "melee"),
+    B("x10","Ironhide Mastodon","Beast",6,200,3000,"Limit 1. Towering EARTH Beast wall.", "EARTH", "melee"),
     B("x11","Lich-King Mecha","Zombie/Machine",8,2750,2500,"Lich of the Sewer + Armored Mech Mk. II.", "DARK", "melee"),
-    B("x12","Storm-strike Gryphon","Winged Beast/Machine",6,2200,1700,"Golden Gryphon + Recon Drone.", "WIND", "flyer"),
+    M("x12","Hexfang Gremlin","Fiend",2,700,600,"Limit 1. FLIP: Target 1 Fable on the field; destroy it.", true, "DARK", "melee"),
     B("x13","Inferno Furnace Golem","Dragon/Machine",7,2600,2300,"Cinder Hatchling + Steam-Powered Tank.", "FIRE", "flyer"),
     B("x14","Shadow-Ops Assassin","Fiend/Warrior",5,2000,1400,"Wraith of the Alley + Stealth Operative.", "DARK", "melee"),
     B("x15","Grand Clockwork Sorcerer","Spellcaster/Machine",7,2400,2400,"Grand Archmage + Clockwork Guard.", "LIGHT", "ranged"),
     B("x16","Apex Alley Beast","Beast/Fiend",6,2350,1500,"Alley Cat Bruiser + Crypt Hound.", "DARK", "melee"),
-    B("x17","Bastion Dragon-Knight","Warrior/Dragon",8,2850,2300,"Sir Ironclad + Bone-Scale Drake.", "EARTH", "flyer"),
+    B("x17","Galebound Owlbear","Beast",8,2800,2600,"Limit 1. Once per duel: Summon 1 Owlbear Cub Token (0/0). If it survives 4 turns, it grows to match this card's ATK/DEF.", "WIND", "flyer"),
     M("x18","Pyre-Draw Revenant","Zombie",4,1600,1500,"When you draw a card while this card is face-up, gain +200 LP, but skip your Main Phase 2.", true, "FIRE", "melee"),
     S("x19","Spell-Breaker Lens","Quick-Play","spell_lens",0,"Quick-Play: Counter a Spell activation from hand/field; or in Main Phase, flip 1 face-down S/T (if Trap, flip it back face-down)."),
     B("x20","Tactical Mech Sovereign","Warrior/Machine",8,2700,2800,"General Strike Force + Armored Mech Mk. II.", "EARTH", "melee"),
@@ -1046,7 +1055,7 @@
     S("s43","Pocket Wrench","Equip","equip_def",550,"Equip (Machine): Equipped Machine Fable gains +550 DEF.","Machine"),
     S("s44","Valor Charm","Equip","equip_atk",400,"Equip (Warrior): Equipped Warrior Fable gains +400 ATK.","Warrior"),
     S("s45","Cursed Knuckles","Equip","equip_atk",700,"Equip (Zombie): Equipped Zombie Fable gains +700 ATK.","Zombie"),
-    S("s46","Rapid Bind","Normal","bind",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, Bind Summon 1 Bind Fable (max 2/duel)."),
+    M("s46","Ambush Mantis","Insect",3,1100,900,"FLIP: If flipped by an attack, destroy the attacking Fable; otherwise destroy the monster with the lowest ATK.", true, "EARTH", "melee"),
     S("s47","Dragon's Calling","Normal","draw",1,"Draw 1 card."),
     S("s48","Black Ritual Tome","Continuous","atk_class",300,"Continuous: All your Spellcaster Fables gain +300 ATK.","Spellcaster"),
     S("s49","De-Bind Pulse","Normal","heal",500,"Gain +500 LP."),
@@ -2085,7 +2094,32 @@
       showFXCallout("FLIP: Aetherbrew Sovereign");
       if (!G[opp].hand.length) {
         addLog("Aetherbrew Sovereign FLIP: opponent's hand is empty.", actor, side);
-        if (onDone) onDone(false); return false;
+        if (card.id === "x12") {
+      const targets = [];
+      ["p1", "p2"].forEach(s => G[s].mon.forEach((m, i) => { if (m) targets.push({ s, m, i }); }));
+      showFXCallout("FLIP: Hexfang Gremlin");
+      if (targets.length) {
+        const pick = targets[0];
+        cleanupEquips(pick.s, pick.m.uid); sendToGY(pick.s, pick.m); G[pick.s].mon[pick.i] = null;
+        triggerAnim("hit", pick.m.uid);
+        addLog("Hexfang Gremlin destroyed " + pick.m.name + "!", actor, side);
+      }
+      if (onDone) onDone(false); return false;
+    }
+    if (card.id === "s46") {
+      showFXCallout("FLIP: Ambush Mantis");
+      const allMons = [];
+      ["p1", "p2"].forEach(s => G[s].mon.forEach((m, i) => { if (m && m.uid !== card.uid) allMons.push({ s, m, i, atk: getLiveStats(s, m).atk }); }));
+      if (allMons.length) {
+        allMons.sort((a, b) => a.atk - b.atk);
+        const pick = allMons[0];
+        cleanupEquips(pick.s, pick.m.uid); sendToGY(pick.s, pick.m); G[pick.s].mon[pick.i] = null;
+        triggerAnim("hit", pick.m.uid);
+        addLog("Ambush Mantis destroyed " + pick.m.name + "!", actor, side);
+      }
+      if (onDone) onDone(false); return false;
+    }
+    if (onDone) onDone(false); return false;
       }
       const shuffleDeckArr = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } };
       if (side === "p1") {
@@ -2603,7 +2637,7 @@
       const defC = G.p2.mon[defIdx];
       if (!defC) return;
       const defRange = inferRange(defC.name, defC.cardClass, defC.desc, defC.range);
-      if (!canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : (atkC ? atkC.id : null))) {
+      if (!canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : null)) {
         return modal("Out of Range", atkC.name + " (" + atkRange.toUpperCase() + ") cannot attack " + defC.name + " (FLYER). Use a Flyer or Ranged Fable.");
       }
     }
@@ -2687,7 +2721,7 @@
     const oppMons = opp.mon.map((m, i) => {
       if (!m) return null;
       const defRange = inferRange(m.name, m.cardClass, m.desc, m.range);
-      return canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : (atkC ? atkC.id : null)) ? { m, i } : null;
+      return canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : null) ? { m, i } : null;
     }).filter(Boolean);
     const hasAnyOppMon = opp.mon.some(Boolean);
     if (hasAnyOppMon && !oppMons.length) { atkC.attacked = true; addLog(atkC.name + " (" + atkRange.toUpperCase() + ") has no in-range target.", cpu.name, "p2"); aiTimer = setTimeout(stepAIAttack, 700); return; }
@@ -2760,7 +2794,7 @@
         const z = document.createElement("div");
         const defRange = (c && isMon) ? inferRange(c.name, c.cardClass, c.desc, c.range) : "melee";
         const oppHasNoFables = side === "p2" && isMon && (!G.p2.mon.some(Boolean) || (atkCard && atkCard.id === "t30"));
-        const hi = !!(atkCard && side === "p2" && isMon && ((c && canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : (atkC ? atkC.id : null))) || oppHasNoFables));
+        const hi = !!(atkCard && side === "p2" && isMon && ((c && canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : null)) || oppHasNoFables));
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         const isHorizDef = !!(c && isMon && (c.faceDown || c.pos === "def"));
         z.className = "zone" + (isHorizDef ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
@@ -2782,7 +2816,7 @@
         } else z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + '"><div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
         z.onclick = () => {
           if (locked) return;
-          if (mine && G.phase === "Battle" && isMon) { if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) { selAtk = i; selHand = selField = selFieldST = null; renderDuel(); return; } if (side === "p2" && selAtk !== null) { if (c) { declareAttack(selAtk, i); return; } if (!G.p2.mon.some(Boolean) || (atkCard && atkCard.id === "t30")) { declareAttack(selAtk, -1); return; } } }
+          if (mine && G.phase === "Battle" && isMon) { if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) { selAtk = i; selHand = selField = selFieldST = null; renderDuel(); return; } if (side === "p2" && selAtk !== null) { if (c) { declareAttack(selAtk, i); return; } declareAttack(selAtk, -1); return; } }
           if (side === "p1" && isMon && c) { selHand = selFieldST = null; selField = i; renderDuel(); return; }
           if (side === "p1" && !isMon && c) { selHand = selField = null; selFieldST = i; renderDuel(); return; }
           if (c && !c.faceDown) viewCardPopup(c, side);
