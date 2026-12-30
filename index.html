@@ -998,7 +998,7 @@
     M("cb31","Loamguard Cub","Beast",1,300,400,"When opp Fable declares an attack: discard this card from hand; negate that attack.", true, "EARTH", "melee"),
     M("cb32","Starlit Familiar","Spellcaster",1,300,200,"If Normal or Flip Summoned: add 1 Bind card or 1 Spellcaster Fable (1700 ATK) from Deck to hand.", true, "LIGHT", "ranged"),
     M("cb33","Zephyrfiend Revenant","Fiend",6,2200,1200,"A windswept revenant that answers the call of the storm. (No effect)", false, "WIND", "melee"),
-    M("cb34","Sunroot Hierophant","Spellcaster",5,2700,2200,"Limit 1. Cannot Normal Summon/Set. Special Summon by banishing 3 LIGHT Fables from GY. Each turn, gain 50 LP per monster you control. Can attack twice in a single turn.", true, "LIGHT", "ranged"),
+    M("cb34","Sunroot Hierophant","Spellcaster",5,2700,2200,"Limit 1. Cannot Normal Summon/Set. Special Summon by banishing 4 LIGHT Fables from GY. Each turn, gain 50 LP per monster you control. Can attack twice in a single turn.", true, "LIGHT", "ranged"),
 
     T("x1","Reinforce Wall","Continuous","reinforce_wall",200,"Continuous Trap: All face-up monsters gain +200 DEF (+400 DEF if Bunker is face-up).","manual",0),
     M("m141","Monarchwing Morpho","Insect",6,2100,1300,"Limit 1. Flyer. Must be Special Summoned by Chrysalis Veil. Once per turn: target 1 opponent Fable; put it to sleep so it cannot attack and skips its next Battle Phase. Cannot be Special Summoned from the GY except by a Trap card.", true, "WIND", "flyer"),
@@ -1014,7 +1014,7 @@
     M("x12","Hexfang Gremlin","Fiend",2,700,600,"Limit 1. FLIP: Target 1 Fable on the field; destroy it.", true, "DARK", "melee"),
     T("x13","Dragon Cage","Continuous","dragon_cage",0,"Continuous Trap: Target 1 Dragon Fable on the field; it cannot attack or be Tributed. When this card is destroyed, return that Dragon to its owner's hand.","manual",0),
     B("x14","Shadow-Ops Assassin","Fiend/Warrior",5,2000,1400,"Wraith of the Alley + Stealth Operative.", "DARK", "melee"),
-    B("x15","Grand Clockwork Sorcerer","Spellcaster/Machine",7,2400,2400,"Grand Archmage + Clockwork Guard.", "LIGHT", "ranged"),
+    B("x15","Grand Clockwork Sorcerer","Plant",5,2100,1100,"1 Tribute. Grand Archmage + Clockwork Guard.", "WIND", "ranged"),
     B("x16","Apex Alley Beast","Beast/Fiend",6,2350,1500,"Alley Cat Bruiser + Crypt Hound.", "DARK", "melee"),
     B("x17","Galebound Owlbear","Beast",8,2800,2600,"Limit 1. Once per duel: Summon 1 Owlbear Cub Token (0/0). If it survives 4 turns, it grows to match this card's ATK/DEF.", "WIND", "flyer"),
     M("x18","Pyre-Draw Revenant","Zombie",4,1600,1500,"When you draw a card while this card is face-up, gain +200 LP, but skip your Main Phase 2.", true, "FIRE", "melee"),
@@ -1097,13 +1097,13 @@
     T("t14","Decoy Doll","Normal","negate_heal",0,"Negate direct attack.","attack",0),
     T("t15","Ambush Net","Normal","negate_heal",0,"Negate the attack.","attack",0),
     T("t16","Vengeance","Normal","negate_burn",500,"Deal 500 burn damage.","other",0),
-    T("t17","Gale Push","Normal","negate_heal",0,"Negate the attack.","attack",0),
+    M("t17","Gale Push","Plant",6,2200,1800,"1 Tribute. Plant Fable that sweeps aside incoming pressure.",true,"WIND","melee"),
     T("t18","Shield Bash","Normal","negate_heal",0,"Negate the attack.","attack",0),
     T("t19","Blast Mine","Normal","destroy_atk",0,"Destroy attacking Fable with 1800+ ATK.","attack",1800),
     T("t20","Final Counter","Normal","negate_heal",1000,"Negate direct attack and gain +1000 LP.","attack",0),
     T("t21","Pitfall","Normal","destroy_atk",0,"When opp summons a non-Flyer Fable with 1500+ ATK, destroy it (cannot destroy Flyers).","summon",1500),
     T("t22","Graveyard Anchor","Continuous","gy_anchor",0,"Continuous: Activate during your Main Phase to revive 1 Fable from either GY. When this card is destroyed, destroy that Fable.","manual",0),
-    T("t23","Gravity Snare","Normal","negate_heal",0,"Negate summon response.","summon",0),
+    T("t23","Gravity Snare","Continuous","sky_snare",0,"Limit 1. Continuous Trap: When an opponent's Flyer destroys a Melee or Ranged Fable, trap that Flyer. You can destroy it while trapped; if this card is destroyed, return the trapped Dragon/Flyer Fable to its owner's hand.","attack",0),
     S("t24","ATK and DEF Switch","Normal","swap_all_stats",0,"All monsters on the field swap their ATK and DEF until the end of the next turn."),
     T("t25","False Flag","Normal","negate_heal",0,"Negate effect.","other",0),
     T("t26","Shatter Ward","Normal","negate_burn",500,"Deal 500 burn.","other",0),
@@ -1794,6 +1794,7 @@
     if (isTrapNegatedByCryptWarden()) return false;
     if (!c || c.type !== "trap" || c.trigger === "manual") return false;
     if (c.id === "t21") return eventType === "summon" && atkVal >= 1500 && String(c._eventRange || "").toLowerCase() !== "flyer";
+    if (c.id === "t23") return eventType === "attack" && !!c._skySnareEligible;
     if (eventType === "attack" && c.trigger !== "attack") return false;
     if (eventType === "summon" && c.trigger !== "summon") return false;
     return (c.minAtk || 0) <= atkVal;
@@ -1982,7 +1983,7 @@
     gy.forEach((c, i) => {
       if (c && (c.type === "monster" || c.type === "bind") && c.attr === "LIGHT") lightIndices.push(i);
     });
-    return lightIndices.length >= 3 ? lightIndices.slice(0, 3) : null;
+    return lightIndices.length >= 4 ? lightIndices.slice(0, 4) : null;
   }
   function canSpecialSummonMarksmanBlade() {
     const gy = ensureGY("p1");
@@ -2562,7 +2563,7 @@
       const targets = G.p2.st.map((s, i) => s ? { s, i } : null).filter(Boolean); if (!targets.length) return modal("No Valid Target", "No opponent S/T.");
       const wrap = document.createElement("div"); wrap.className = "gy-list";
       targets.forEach(({ s, i }) => wrap.appendChild(makePickRow(s.faceDown ? ("Set S/T (Slot " + (i + 1) + ")") : s.name, s, null, "Destroy", "primary", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, null); sendToGY("p2", s); G.p2.st[i] = null;
-        if (s.eff === "dragon_cage" && s.trappedUid) {
+        if ((s.eff === "dragon_cage" || s.eff === "sky_snare") && s.trappedUid) {
           const tSide = s.trappedSide || "p2";
           const mIdx = G[tSide].mon.findIndex(m => m && m.uid === s.trappedUid);
           if (mIdx !== -1) {
@@ -2816,7 +2817,9 @@
     }
     const liveAtk = getLiveStats("p1", atkC).atk;
     if (isSolo) return finalizeAttack(atkIdx, defIdx, chooseCPUTrap("attack", liveAtk));
-    if (G.p2.st.some(t => isTrapValidForEvent(t, "attack", liveAtk))) {
+    const defCardCheck = defIdx >= 0 ? G.p2.mon[defIdx] : null;
+    const skyEligible = !!(atkC && defCardCheck && String(atkC.range || "").toLowerCase() === "flyer" && ["melee", "ranged"].includes(String(defCardCheck.range || "melee").toLowerCase()));
+    if (G.p2.st.some(t => { if (t) t._skySnareEligible = skyEligible; return isTrapValidForEvent(t, "attack", liveAtk); })) {
       waitingForTrap = true; selAtk = null;
       send({ type: "trap_prompt", eventType: "attack", atkIdx, defIdx, atkName: atkC.name, atkLv: atkC.lv, atkClass: atkC.cardClass, atkVal: liveAtk, atkDef: atkC.def, atkCard: atkC });
       modal("Attack Declared", "Waiting for " + oppName + "...", null, false, null, true); renderDuel(); return;
@@ -2870,7 +2873,17 @@
         }
       } else if (tr.eff === "reverse_wipe") {
         G.p1.mon.forEach((m, mi) => { if (m) { cleanupEquips("p1", m.uid); sendToGY("p1", m); G.p1.mon[mi] = null; triggerAnim("hit", m.uid); anims.push({ kind: "hit", uid: m.uid }); } });
-      } else if (tr.eff === "negate_burn") G.p1.lp = Math.max(0, G.p1.lp - tr.val); else if (tr.eff === "negate_heal") G.p2.lp += tr.val; else if (tr.eff === "destroy_atk") { cleanupEquips("p1", atkC.uid); sendToGY("p1", atkC); G.p1.mon[atkIdx] = null; } else if (tr.eff === "reflect") G.p1.lp = Math.max(0, G.p1.lp - atkVal);
+      } else if (tr.eff === "negate_burn") G.p1.lp = Math.max(0, G.p1.lp - tr.val); else if (tr.eff === "negate_heal") G.p2.lp += tr.val; else if (tr.eff === "destroy_atk") { cleanupEquips("p1", atkC.uid); sendToGY("p1", atkC); G.p1.mon[atkIdx] = null; } else if (tr.eff === "reflect") G.p1.lp = Math.max(0, G.p1.lp - atkVal); else if (tr.eff === "sky_snare") {
+        const trapSlot = G.p2.st.findIndex(s => s && s.uid === tr.uid);
+        if (trapSlot !== -1) {
+          tr.faceDown = false;
+          tr.trappedUid = atkC.uid;
+          tr.trappedSide = "p1";
+          atkC.trappedByCage = true;
+          G.p2.st[trapSlot] = tr;
+          addLog("Gravity Snare trapped " + atkC.name + "!", G.p2.name, "p2");
+        }
+      }
       modal("Trap Activated!", G.lastLog, null, true);
     } else if (defIdx === -1) { G.p2.lp = Math.max(0, G.p2.lp - atkVal); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p1.name, "p1"); }
     else {
@@ -2995,7 +3008,17 @@
         finishAITaking();
         return;
       }
-    } else if (tr.eff === "reverse_wipe") { G.p2.mon.forEach((m, mi) => { if (m) { cleanupEquips("p2", m.uid); sendToGY("p2", m); G.p2.mon[mi] = null; triggerAnim("hit", m.uid); } }); } else if (tr.eff === "destroy_atk") { cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null; } else if (tr.eff === "negate_heal") G.p1.lp += tr.val; else if (tr.eff === "negate_burn") G.p2.lp = Math.max(0, G.p2.lp - tr.val); afterAttack(); return; }
+    } else if (tr.eff === "reverse_wipe") { G.p2.mon.forEach((m, mi) => { if (m) { cleanupEquips("p2", m.uid); sendToGY("p2", m); G.p2.mon[mi] = null; triggerAnim("hit", m.uid); } }); } else if (tr.eff === "destroy_atk") { cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null; } else if (tr.eff === "negate_heal") G.p1.lp += tr.val; else if (tr.eff === "negate_burn") G.p2.lp = Math.max(0, G.p2.lp - tr.val); else if (tr.eff === "sky_snare") {
+      const trapSlot = G.p1.st.findIndex(s => s && s.uid === tr.uid);
+      if (trapSlot !== -1) {
+        tr.faceDown = false;
+        tr.trappedUid = atkC.uid;
+        tr.trappedSide = "p2";
+        atkC.trappedByCage = true;
+        G.p1.st[trapSlot] = tr;
+        addLog("Gravity Snare trapped " + atkC.name + "!", G.p1.name, "p1");
+      }
+    } afterAttack(); return; }
     if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p2.name, "p2"); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); afterAttack(); return; }
     const defC = G.p1.mon[defIdx], finishPair = () => { if (defC) defC.faceDown = false; resolveBattlePair("p2", atkIdx, "p1", defIdx, null); afterAttack(); };
     if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) return; }
@@ -3193,7 +3216,7 @@
           };
           acts.append(bt);
         }
-        if (c.type === "trap" && (c.eff === "bunker_lock" || c.eff === "turret_buff" || c.eff === "reinforce_wall")) {
+        if (c.type === "trap" && (c.eff === "bunker_lock" || c.eff === "turret_buff" || c.eff === "reinforce_wall" || c.eff === "sky_snare")) {
           const bt = document.createElement("button"); bt.type = "button"; bt.className = "ok"; bt.textContent = "Activate Trap";
           bt.onclick = () => { c.faceDown = false; selFieldST = null; triggerAnim("flip", c.uid); addLog("activated " + c.name + ".", G.p1.name, "p1"); showClashBeam("fx"); showFXCallout(c.name + " Active"); sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel(); };
           acts.append(bt);
@@ -3206,7 +3229,7 @@
           const bLock = document.createElement("button"); bLock.type = "button"; bLock.disabled = true; bLock.textContent = "Chrysalis Veil Only"; acts.append(bLock);
         } else 
         if (c.id === "m42") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (GY Banish)"; bsp.disabled = !canAct || !canSpecialSummonParagon(); bsp.onclick = () => specialSummonParagon(i); acts.append(bsp); }
-        else if (c.id === "cb34") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (3 LIGHT GY)"; bsp.disabled = !canAct || !canSpecialSummonSunroot(); bsp.onclick = () => specialSummonSunroot(i); acts.append(bsp); }
+        else if (c.id === "cb34") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (4 LIGHT GY)"; bsp.disabled = !canAct || !canSpecialSummonSunroot(); bsp.onclick = () => specialSummonSunroot(i); acts.append(bsp); }
         else if (c.id === "t35") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (5 Zombie GY)"; bsp.disabled = !canAct || !canSpecialSummonMarksmanBlade(); bsp.onclick = () => specialSummonMarksmanBlade(i); acts.append(bsp); }
         else if (c.id === "t54") { const bsp = document.createElement("button"); bsp.type = "button"; bsp.className = "ok"; bsp.textContent = "Special Summon (2 EARTH + 1 WIND GY)"; bsp.disabled = !canAct || !canSpecialSummonDartweaver(); bsp.onclick = () => specialSummonDartweaver(i); acts.append(bsp); }
         else { const req = tribReq(c), b1 = document.createElement("button"); b1.type = "button"; b1.className = "primary"; b1.textContent = req ? ("Tribute " + req + " & Summon ATK") : "Summon ATK"; b1.disabled = !canAct || G.summonUsed; b1.onclick = () => req ? openTributePicker(c, i, false, req) : summonMonster(c, i, false); const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = req ? ("Tribute " + req + " & Set DEF") : "Set DEF"; b2.disabled = !canAct || G.summonUsed; b2.onclick = () => req ? openTributePicker(c, i, true, req) : summonMonster(c, i, true); acts.append(b1, b2); }
