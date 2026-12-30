@@ -998,7 +998,7 @@
     M("cb31","Loamguard Cub","Beast",1,300,400,"When opp Fable declares an attack: discard this card from hand; negate that attack.", true, "EARTH", "melee"),
     M("cb32","Starlit Familiar","Spellcaster",1,300,200,"If Normal or Flip Summoned: add 1 Bind card or 1 Spellcaster Fable (1700 ATK) from Deck to hand.", true, "LIGHT", "ranged"),
     M("cb33","Zephyrfiend Revenant","Fiend",6,2200,1200,"A windswept revenant that answers the call of the storm. (No effect)", false, "WIND", "melee"),
-    M("cb34","Sunroot Hierophant","Spellcaster",5,2700,2200,"Limit 1. Cannot Normal Summon/Set. Special Summon by banishing 4 LIGHT Fables from GY. Each turn, gain 50 LP per monster you control. Can attack twice in a single turn.", true, "LIGHT", "ranged"),
+    M("cb34","Sunroot Hierophant","Spellcaster",8,2700,2200,"Limit 1. Cannot Normal Summon/Set. Special Summon by banishing 4 LIGHT Fables from GY. Each turn, gain 50 LP per monster you control. Can attack twice in a single turn.", true, "LIGHT", "ranged"),
 
     T("x1","Reinforce Wall","Continuous","reinforce_wall",200,"Continuous Trap: All face-up monsters gain +200 DEF (+400 DEF if Bunker is face-up).","manual",0),
     M("m141","Monarchwing Morpho","Insect",6,2100,1300,"Limit 1. Flyer. Must be Special Summoned by Chrysalis Veil. Once per turn: target 1 opponent Fable; put it to sleep so it cannot attack and skips its next Battle Phase. Cannot be Special Summoned from the GY except by a Trap card.", true, "WIND", "flyer"),
@@ -1013,7 +1013,7 @@
     M("x11","Armored Caterpillar","Insect",4,300,2600,"Can only be summoned by Moth Cocoon. While this card is face-up on the field, your opponent can only attack with 1 monster per turn.",true,"EARTH","melee"),
     M("x12","Hexfang Gremlin","Fiend",2,700,600,"Limit 1. FLIP: Target 1 Fable on the field; destroy it.", true, "DARK", "melee"),
     T("x13","Dragon Cage","Continuous","dragon_cage",0,"Continuous Trap: Target 1 Dragon Fable on the field; it cannot attack or be Tributed. When this card is destroyed, return that Dragon to its owner's hand.","manual",0),
-    M("x14","Shadow-Ops Assassin","Dinosaur",8,2900,2200,"2 Tributes. Gains +100 DEF for each Dinosaur in your Graveyard.",true,"EARTH","melee"),
+    M("x14","Shadow-Ops Assassin","Fiend",5,2000,1400,"1 Tribute. If this card is destroyed by a Trap effect, Special Summon 1 Fiend Fable from your Deck with 1500 ATK or less.",true,"DARK","melee"),
     M("x15","Honeybee Scout","Insect",2,200,100,"FLIP: If you control a Plant Fable, attach this card to it as an Equip granting +200 ATK.",true,"WIND","flyer"),
     S("x16","Sting-Wing Direct","Equip","equip_insect_direct",0,"Equip (Insect): Equipped Insect can attack LP directly. If it does not attack during your turn, send this card and the equipped Fable to GY. If this card is destroyed, destroy the equipped Fable.","all"),
     M("x17","Nectarbloom Treant","Plant",4,1500,1700,"Limit 1. While this card is face-up on the field, all Insect Fables on the field gain +300 ATK and +300 DEF.",true,"EARTH","melee"),
@@ -1023,6 +1023,7 @@
     M("cb35","Aetherbrew Sovereign","Spellcaster",2,400,100,"FLIP: Look at your opponent's hand, pick 1 card and return it to their deck, then shuffle their deck.", true, "DARK", "ranged"),
     M("m142","Chrysalis Veil","Insect",2,200,400,"Limit 1. If this card stays face-up on the field for 4 turns without being destroyed: Special Summon 1 Monarchwing Morpho from your hand, deck, or GY.", true, "EARTH", "melee"),
     M("cb36","Dusk Drake, the Bound Sovereign","Spellcaster",4,1900,2400,"Limit 1. No effect.", false, "DARK", "ranged"),
+    M("m143","Cretaceous Titan","Dinosaur",8,2900,2200,"2 Tributes. Gains +100 DEF for each Dinosaur in your Graveyard.",true,"EARTH","melee"),
 
     S("s1","Greedy Satchel","Normal","greedy_draw",2,"Limit 1. Draw 2 cards, then place 1 card from your hand on the bottom of your deck."),
     S("s2","Second Wind","Normal","revive",0,"Limit 1. Revive 1 Fable from either GY in ATK (cannot attack this turn)."),
@@ -1074,7 +1075,7 @@
     S("s62","Bind","Normal","bind",1,"Combine matching Fable materials from your hand, field, or both to Bind Summon 1 Bind Fable from your Extra Deck (max 2/duel)."),
     S("cb37","Arcanery Wall","Continuous","flip_down",0,"Limit 1. On activation, flip opp set Fables to face-up ATK; stays 3 opp turns and blocks opp attacks."),
     S("cb38","Oathbreaker's Purge","Normal","pop",1,"Limit 1. Destroy 1 set Fable; if Flip Fable, banish it & purge matching names from both Decks."),
-    S("cb39","Bribe","Normal","greedy_draw",3,"Limit 1. Pay 300 LP; draw 3, then discard 1."),
+    S("cb39","Bribe","Normal","bribe_draw2",3,"Limit 1. Pay 300 LP; draw 3, then discard 2."),
     S("cb40","Dragonscale Greaves","Equip","equip_atk",200,"Equip only to a Dragon Fable; it gains +200 ATK.","Dragon"),
     S("cb41","Mindshackle Pact","Normal","pop",1,"Limit 1. Pay 600 LP, opp gains 300 LP; borrow 1 opp Fable for the turn (no Tribute/Bind)."),
     S("cb42","Gravebound Recall","Normal","revive",0,"Limit 1. Add 1 non-Special-Summon-only Fable from either GY to hand."),
@@ -1328,9 +1329,9 @@
     if (String(m.cardClass || "").includes("Insect") && ["p1", "p2"].some(s => G[s] && G[s].mon.some(x => x && !x.faceDown && x.id === "x17"))) {
       mods.push({ from: "Nectarbloom Treant", text: "+300 ATK / +300 DEF (Insect Aura)" });
     }
-    if (m.id === "x14" && !m.faceDown) {
+    if (m.id === "m143" && !m.faceDown) {
       const dinoGy = ensureGY(side).filter(c => c && String(c.cardClass || "").includes("Dinosaur")).length;
-      if (dinoGy > 0) mods.push({ from: "Shadow-Ops Assassin", text: "+" + (dinoGy * 100) + " DEF (" + dinoGy + " Dino in GY)" });
+      if (dinoGy > 0) mods.push({ from: "Cretaceous Titan", text: "+" + (dinoGy * 100) + " DEF (" + dinoGy + " Dino in GY)" });
     }
     if (String(m.cardClass || "").includes("Zombie") && G[side].mon.some(x => x && !x.faceDown && x.id === "x9")) {
       mods.push({ from: "Twice-Risen Husk", text: "+200 ATK (Zombie)" });
@@ -1376,7 +1377,7 @@
     if (!m.faceDown && String(m.cardClass || "").includes("Insect") && ["p1", "p2"].some(s => G[s] && G[s].mon.some(x => x && !x.faceDown && x.id === "x17"))) {
       atkBonus += 300; defBonus += 300;
     }
-    if (!m.faceDown && m.id === "x14") {
+    if (!m.faceDown && m.id === "m143") {
       const dinoGy = ensureGY(side).filter(c => c && String(c.cardClass || "").includes("Dinosaur")).length;
       defBonus += dinoGy * 100;
     }
@@ -2481,6 +2482,17 @@
           if (tr.id !== "t21" || (liveAtk >= 1500 && !isFlyer)) {
             triggerAnim("hit", mon.uid); anims.push({ kind: "hit", uid: mon.uid }); cleanupEquips("p1", mon.uid);
             sendToGY("p1", mon); G.p1.mon[monIdx] = null;
+            if (mon && mon.id === "x14") {
+              const fIdx = G.p1.deck.findIndex(c => c && c.type === "monster" && String(c.cardClass || "").includes("Fiend") && (c.atk || 0) <= 1500);
+              const openSlot = G.p1.mon.findIndex(x => !x);
+              if (fIdx !== -1 && openSlot !== -1) {
+                const summoned = G.p1.deck.splice(fIdx, 1)[0];
+                summoned.faceDown = false; summoned.pos = "atk"; summoned.attacked = false; summoned.tempAtk = 0;
+                G.p1.mon[openSlot] = summoned;
+                triggerAnim("lay", summoned.uid);
+                addLog("Shadow-Ops Assassin Special Summoned " + summoned.name + " from Deck!", G.p1.name, "p1");
+              }
+            }
             addLog("destroyed " + mon.name + " with " + tr.name + "!", G.p2.name, "p2");
           }
         }
@@ -2554,6 +2566,41 @@
   }
   function activateSpellCard(card, fromHand, idx) {
     if (card.eff === "greedy_draw") return runGreedySatchel(card, fromHand, idx);
+    if (card.eff === "bribe_draw2") {
+      if (G.p1.lp <= 300) return modal("Not Enough LP", "You need more than 300 LP to pay the cost for Bribe.");
+      placeOrActivateSpell(card, fromHand, idx, null);
+      G.p1.lp = Math.max(0, G.p1.lp - 300);
+      for (let d = 0; d < 3 && G.p1.deck.length; d++) { const dr = G.p1.deck.pop(); G.p1.hand.push(dr); triggerAnim("draw", dr.uid); }
+      renderDuel();
+      const disc = () => {
+        const need = Math.min(2, G.p1.hand.length);
+        if (need <= 0) { sync(); renderDuel(); return; }
+        const wrap = document.createElement("div"); wrap.className = "gy-list";
+        G.p1.hand.forEach((hc, hi) => wrap.appendChild(makePickRow(hc.name, hc, null, "Discard", "primary", () => {
+          closeModal();
+          sendToGY("p1", G.p1.hand.splice(hi, 1)[0]);
+          renderDuel();
+          if (G.p1.hand.length > 0 && (G.p1.hand._bribeDiscarded || 0) < 1) {
+            G.p1.hand._bribeDiscarded = 1;
+            const wrap2 = document.createElement("div"); wrap2.className = "gy-list";
+            G.p1.hand.forEach((hc2, hi2) => wrap2.appendChild(makePickRow(hc2.name, hc2, null, "Discard", "primary", () => {
+              closeModal();
+              sendToGY("p1", G.p1.hand.splice(hi2, 1)[0]);
+              delete G.p1.hand._bribeDiscarded;
+              addLog("activated Bribe (-300 LP, drew 3, discarded 2).", G.p1.name, "p1");
+              sync(); renderDuel();
+            }, true)));
+            modal("Bribe — Discard 2nd Card", "Pick 1 more card to discard:", wrap2, false);
+          } else {
+            addLog("activated Bribe (-300 LP, drew 3, discarded 1).", G.p1.name, "p1");
+            sync(); renderDuel();
+          }
+        }, true)));
+        modal("Bribe — Discard 2 Cards", "Pick 2 cards from your hand to discard:", wrap, false);
+      };
+      disc();
+      return;
+    }
     if (card.eff === "bind" || card.eff === "bind_sub") return openBindSummon(card, fromHand, idx);
     if (card.eff === "revive") {
       const slot = G.p1.mon.findIndex(x => !x); if (slot === -1) return modal("Board Full", "Free up a Fable Zone first.");
