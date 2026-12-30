@@ -1022,10 +1022,10 @@
     S("s5","Shatter Spell","Quick-Play","pop_st",1,"Limit 2. Quick-Play: Destroy 1 Spell or Trap card on your opponent's field. Can be played during the opponent's turn only if they are using a Spell or Trap card."),
     S("s6","Starfall","Normal","pop",1,"Limit 1. Destroy 1 opponent Fable."),
     S("s7","Healing Mist","Normal","heal",1000,"Gain +1000 LP."), S("s8","Goblin Peek","Quick-Play","peek_set",0,"Quick-Play: When your opponent sets a Spell or Trap face-down, inspect 1 face-down Spell/Trap they control, then flip it back face-down."), S("s9","Shadow Storm","Normal","shadow_storm",300,"Limit 1. Pay 300 LP, discard 1 card from your hand, and destroy all Fables on your opponent's side of the field."),
-    S("s10","Firebolt","Normal","burn",500,"Deal 500 damage to your opponent's LP."), S("s11","Meteor Shard","Normal","burn",700,"Deal 700 damage to your opponent's LP."), S("s12","Lightning Arc","Normal","burn",600,"Deal 600 damage to your opponent's LP."),
-    S("s13","Soul Draw","Normal","draw",1,"Draw 1 card."), S("s14","Tactician's Map","Normal","draw",1,"Draw 1 card."), S("s15","Demolition Charge","Normal","pop",1,"Destroy 1 face-up Fable."),
+    S("s10","Firebolt","Normal","burn",500,"Deal 500 damage to your opponent's LP."), S("s11","Blood-Tally Altar","Continuous","kill_heal",100,"Continuous: Each time a Fable is destroyed by battle while this card is face-up, gain +100 LP."), S("s12","Arcane Dampener","Continuous","weaken_spellcaster",0,"Continuous: Spellcaster Fables on the field lose 300 ATK and 500 DEF. When this card leaves the field, stats return to normal."),
+    S("s13","Soul Draw","Normal","draw",1,"Draw 1 card."), S("s14","Dragonbane Shackles","Continuous","weaken_dragon",0,"Continuous: Dragon Fables on the field lose 200 ATK and 300 DEF. When this card leaves the field, stats return to normal."), S("s15","Demolition Charge","Normal","pop",1,"Limit 1. Destroy 1 face-up Fable."),
     S("s16","Back-Alley Shakedown","Normal","pop_st",1,"Destroy 1 set Spell or Trap."), M("s17","Webspinner Fiend","Fiend",3,800,1400,"Continuous Effect: All Insect Fables you control gain +400 ATK and +400 DEF.", true, "EARTH", "melee"), S("s18","Clear the Panel","Normal","pop",1,"Limit 1. Destroy 1 opponent Fable."),
-    S("s19","Heavy Rain","Normal","pop_st",1,"Limit 1. Destroy 1 opponent Spell/Trap."), S("s20","Spark Lance","Normal","burn",400,"Deal 400 burn damage."), S("s21","Quick March","Normal","heal",0,"Gain +300 LP and rally your squad."),
+    S("s19","Heavy Rain","Normal","pop_st",1,"Limit 1. Destroy 1 opponent Spell/Trap."), S("s20","Emberbrand Greatsword","Equip","equip_fire_atk",700,"Equip (FIRE Fable): Equipped FIRE Fable gains +700 ATK.","all"), S("s21","Quick March","Normal","heal",0,"Gain +300 LP and rally your squad."),
     S("s22","Smoke Flare","Normal","heal",0,"Gain +400 LP."), S("s23","Supply Drop","Normal","draw",1,"Draw 1 card."), S("s24","Blaze Strike","Normal","pop",1,"Destroy 1 opponent Fable."),
     S("s25","Oathbreaker","Normal","pop_st",1,"Limit 2. Destroy 1 opponent Spell/Trap."), S("s26","Nova Burst","Normal","burn",800,"Deal 800 burn damage."), S("s27","Royal Command","Normal","heal",500,"Gain +500 LP."),
     S("s28","Round Table Banner","Continuous","atk_class",350,"Continuous: All your Warrior Fables gain +350 ATK.","Warrior"),
@@ -1303,6 +1303,7 @@
       if (s.eff === "atk_class" && (!s.targetClass || s.targetClass === "all" || m.cardClass.includes(s.targetClass))) mods.push({ from: s.name, text: "+" + s.val + " ATK" });
       if (s.eff === "def_class" && (!s.targetClass || s.targetClass === "all" || m.cardClass.includes(s.targetClass))) mods.push({ from: s.name, text: "+" + s.val + " DEF" });
       if (s.eff === "equip_atk" && s.equippedUid === m.uid) mods.push({ from: s.name, text: "Equipped: +" + s.val + " ATK" });
+      if (s.eff === "equip_fire_atk" && s.equippedUid === m.uid && m.attr === "FIRE") mods.push({ from: s.name, text: "Equipped (FIRE): +" + s.val + " ATK" });
       if (s.eff === "equip_def" && s.equippedUid === m.uid) mods.push({ from: s.name, text: "Equipped: +" + s.val + " DEF" });
     });
     if (m.id === "m22" && !m.faceDown) {
@@ -1322,6 +1323,13 @@
     if (G[side].st.some(s => s && !s.faceDown && s.eff === "reinforce_wall")) {
       mods.push({ from: "Reinforce Wall", text: hasBunker ? "+400 DEF" : "+200 DEF" });
     }
+    const allST = (G.p1.st || []).concat(G.p2.st || []);
+    if (String(m.cardClass || "").includes("Dragon") && allST.some(s => s && !s.faceDown && s.eff === "weaken_dragon")) {
+      mods.push({ from: "Dragonbane Shackles", text: "-200 ATK / -300 DEF" });
+    }
+    if (String(m.cardClass || "").includes("Spellcaster") && allST.some(s => s && !s.faceDown && s.eff === "weaken_spellcaster")) {
+      mods.push({ from: "Arcane Dampener", text: "-300 ATK / -500 DEF" });
+    }
     if (m.tempAtk) mods.push({ from: "Effect", text: "+" + m.tempAtk + " ATK (this turn)" });
     return mods;
   }
@@ -1334,6 +1342,7 @@
         if (s.eff === "atk_class" && (!s.targetClass || s.targetClass === "all" || m.cardClass.includes(s.targetClass))) atkBonus += s.val;
         if (s.eff === "def_class" && (!s.targetClass || s.targetClass === "all" || m.cardClass.includes(s.targetClass))) defBonus += s.val;
         if (s.eff === "equip_atk" && s.equippedUid === m.uid) atkBonus += s.val;
+        if (s.eff === "equip_fire_atk" && s.equippedUid === m.uid && m.attr === "FIRE") atkBonus += s.val;
         if (s.eff === "equip_def" && s.equippedUid === m.uid) defBonus += s.val;
       });
     }
@@ -1354,6 +1363,15 @@
       }
       if (G[side].st.some(s => s && !s.faceDown && s.eff === "reinforce_wall")) {
         defBonus += hasBunker ? 400 : 200;
+      }
+    }
+    if (!m.faceDown) {
+      const allST = (G.p1.st || []).concat(G.p2.st || []);
+      if (String(m.cardClass || "").includes("Dragon") && allST.some(s => s && !s.faceDown && s.eff === "weaken_dragon")) {
+        atkBonus -= 200; defBonus -= 300;
+      }
+      if (String(m.cardClass || "").includes("Spellcaster") && allST.some(s => s && !s.faceDown && s.eff === "weaken_spellcaster")) {
+        atkBonus -= 300; defBonus -= 500;
       }
     }
     let finalAtk = Math.max(0, m.atk + atkBonus);
@@ -2185,6 +2203,16 @@
       }
     }
     checkDragonLadderSearch(atkSide, !G[defSide].mon[defIdx], !G[atkSide].mon[atkIdx]);
+    const killCount = (!G[defSide].mon[defIdx] ? 1 : 0) + (!G[atkSide].mon[atkIdx] ? 1 : 0);
+    if (killCount > 0) {
+      ["p1", "p2"].forEach(s => {
+        if (G[s].st.some(st => st && !st.faceDown && st.eff === "kill_heal")) {
+          const gain = killCount * 100;
+          G[s].lp += gain;
+          addLog("Blood-Tally Altar gained +" + gain + " LP!", G[s].name, s);
+        }
+      });
+    }
     if (deadSides.includes("p1")) triggerDawnbeamBattleEffect("p1");
     else if (deadSides.includes("p2")) triggerDawnbeamBattleEffect("p2");
   }
@@ -2304,7 +2332,14 @@
       targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.m, null, "Flip Down", "primary", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, null); t.m.faceDown = true; t.m.pos = "def"; t.m.flipTriggered = false; addLog("flipped " + t.m.name + " face-down.", G.p1.name, "p1"); triggerAnim("flip", t.m.uid); showClashBeam("fx"); sync(null, [{ kind: "flip", uid: t.m.uid }]); renderDuel(); }, true)));
       modal(card.name, "Pick a face-up Fable:", wrap, true); return;
     }
-    if (card.eff === "atk_class" || card.eff === "def_class" || card.eff === "bunker_lock" || card.eff === "turret_buff" || card.eff === "reinforce_wall") { placeOrActivateSpell(card, fromHand, idx, null); addLog("activated " + card.name + ".", G.p1.name, "p1"); showClashBeam("fx"); showFXCallout(card.name + " Active"); sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel(); return; }
+    if (card.eff === "atk_class" || card.eff === "def_class" || card.eff === "bunker_lock" || card.eff === "turret_buff" || card.eff === "reinforce_wall" || card.eff === "weaken_dragon" || card.eff === "weaken_spellcaster" || card.eff === "kill_heal") { placeOrActivateSpell(card, fromHand, idx, null); addLog("activated " + card.name + ".", G.p1.name, "p1"); showClashBeam("fx"); showFXCallout(card.name + " Active"); sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel(); return; }
+    if (card.eff === "equip_fire_atk") {
+      const targets = G.p1.mon.map((m, i) => (m && !m.faceDown && m.attr === "FIRE") ? { m, i } : null).filter(Boolean);
+      if (!targets.length) return modal("No Valid Target", "Requires a face-up FIRE Fable.");
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      targets.forEach(({ m }) => wrap.appendChild(makePickRow(m.name, m, "p1", "Equip +700", "ok", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, m.uid); addLog("equipped " + card.name + " to " + m.name + ".", G.p1.name, "p1"); triggerAnim("fx", m.uid); showClashBeam("fx"); sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: m.uid }]); renderDuel(); }, true)));
+      modal("Equip Spell", "Choose FIRE target:", wrap, true); return;
+    }
     if (card.eff === "equip_atk" || card.eff === "equip_def") {
       const targets = G.p1.mon.map((m, i) => (m && !m.faceDown && (!card.targetClass || card.targetClass === "all" || m.cardClass.includes(card.targetClass))) ? { m, i } : null).filter(Boolean);
       if (!targets.length) return modal("No Valid Target", "Requires a face-up " + (card.targetClass || "") + " Fable.");
