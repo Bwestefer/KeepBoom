@@ -921,7 +921,7 @@
     M("cb31","Loamguard Cub","Beast",1,300,400,"When opp Fable declares an attack: discard this card from hand; negate that attack.", true, "EARTH", "melee"),
     M("cb32","Starlit Familiar","Spellcaster",1,300,200,"If Normal or Flip Summoned: add 1 Bind card or 1 Spellcaster Fable (1700 ATK) from Deck to hand.", true, "LIGHT", "ranged"),
     M("cb33","Zephyrfiend Revenant","Fiend",6,2200,1200,"A windswept revenant that answers the call of the storm. (No effect)", false, "WIND", "melee"),
-    M("cb34","Sunroot Hierophant","Spellcaster",5,2700,2200,"Cannot Normal Summon/Set. Special Summon by banishing 3 LIGHT Fables from GY. Each turn, gain 50 LP per monster you control. Can attack twice in a single turn.", true, "LIGHT", "ranged"),
+    M("cb34","Sunroot Hierophant","Spellcaster",5,2700,2200,"Limit 1. Cannot Normal Summon/Set. Special Summon by banishing 3 LIGHT Fables from GY. Each turn, gain 50 LP per monster you control. Can attack twice in a single turn. Counts as 2 Tributes while it is a Spellcaster (otherwise 1 Tribute).", true, "LIGHT", "ranged"),
 
     B("x1","Dragon-Bane Archknight","Spellcaster/Warrior",8,2900,2400,"Solar Arcanist + Scale-Breaker Knight.", "LIGHT", "melee"),
     B("x2","Tri-Headed Cataclysm Wyrm","Dragon",10,4500,3800,"3x Doomsday Wyrm.", "FIRE", "flyer"),
@@ -1383,7 +1383,8 @@
       $("v-add").disabled = !!d.starter || ex.length >= MAX_EXTRA_BINDS;
       $("v-rem").disabled = !!d.starter || copies <= 0;
     } else {
-      $("v-add").disabled = !!d.starter || copies >= 3 || d.cards.length >= 60;
+      const maxCopies = id === "cb34" ? 1 : 3;
+      $("v-add").disabled = !!d.starter || copies >= maxCopies || d.cards.length >= 60;
       $("v-rem").disabled = !!d.starter || copies <= 0;
     }
   }
@@ -1507,7 +1508,7 @@
     if (dbSlot < STARTERS.length) return;
     const d = customDecks[dbSlot - STARTERS.length], c = byId(viewId); if (!c) return;
     if (c.type === "bind") { if (!Array.isArray(d.extra)) d.extra = []; if (d.extra.length < MAX_EXTRA_BINDS) { d.extra.push(viewId); renderDB(); } }
-    else if (d.cards.length < 60 && d.cards.filter(x => x === viewId).length < 3) { d.cards.push(viewId); renderDB(); }
+    else { const maxCopies = viewId === "cb34" ? 1 : 3; if (d.cards.length < 60 && d.cards.filter(x => x === viewId).length < maxCopies) { d.cards.push(viewId); renderDB(); } }
   };
   $("v-rem").onclick = () => {
     if (dbSlot < STARTERS.length) return;
@@ -2014,13 +2015,31 @@
       const prevA = card.atk; card.atk = card.def; card.def = prevA; card.effectUsedTurn = G.turn; addLog("swapped Overclocked Sentry ATK/DEF.", G.p1.name, "p1"); triggerAnim("flip", card.uid); showClashBeam("fx"); sync(); renderDuel();
     }
   }
+  function tributeValueForMonster(m) {
+    if (!m) return 0;
+    if (m.id === "cb34" && !m.faceDown && String(m.cardClass || "").includes("Spellcaster")) return 2;
+    return 1;
+  }
   function openTributePicker(card, handIdx, faceDown, req) {
-    const live = G.p1.mon.map((m, i) => m ? i : -1).filter(i => i !== -1); if (live.length < req) return modal("Need Tributes", "Need " + req + " tribute(s).");
+    const live = G.p1.mon.map((m, i) => m ? i : -1).filter(i => i !== -1);
+    const totalVal = live.reduce((sum, s) => sum + tributeValueForMonster(G.p1.mon[s]), 0);
+    if (totalVal < req) return modal("Need Tributes", "Need " + req + " tribute(s).");
     const picked = new Set(), wrap = document.createElement("div"); wrap.className = "gy-list";
+    const getPickedVal = () => Array.from(picked).reduce((sum, s) => sum + tributeValueForMonster(G.p1.mon[s]), 0);
     const confirmBtn = document.createElement("button"); confirmBtn.type = "button"; confirmBtn.className = "primary"; confirmBtn.textContent = "Tribute " + req + " & Summon"; confirmBtn.disabled = true; confirmBtn.style.marginTop = "6px";
     confirmBtn.onclick = () => { closeModal(); summonMonster(card, handIdx, faceDown, Array.from(picked)); };
-    live.forEach(s => { const m = G.p1.mon[s], row = document.createElement("div"); row.className = "pick-item"; const tBtn = document.createElement("button"); tBtn.type = "button"; tBtn.className = "small"; tBtn.textContent = "Select"; tBtn.onclick = () => { if (picked.has(s)) { picked.delete(s); tBtn.classList.remove("ok"); tBtn.textContent = "Select"; } else if (picked.size < req) { picked.add(s); tBtn.classList.add("ok"); tBtn.textContent = "Picked"; } confirmBtn.disabled = picked.size !== req; }; row.innerHTML = "<span><strong>" + m.name + "</strong></span>"; row.appendChild(tBtn); wrap.appendChild(row); });
-    wrap.appendChild(confirmBtn); modal("Tribute Summon", "Select " + req + " Fable(s):", wrap, true);
+    live.forEach(s => {
+      const m = G.p1.mon[s], val = tributeValueForMonster(m), row = document.createElement("div"); row.className = "pick-item";
+      const tBtn = document.createElement("button"); tBtn.type = "button"; tBtn.className = "small"; tBtn.textContent = "Select";
+      tBtn.onclick = () => {
+        if (picked.has(s)) { picked.delete(s); tBtn.classList.remove("ok"); tBtn.textContent = "Select"; }
+        else if (getPickedVal() + val <= req) { picked.add(s); tBtn.classList.add("ok"); tBtn.textContent = "Picked"; }
+        confirmBtn.disabled = getPickedVal() !== req;
+      };
+      row.innerHTML = "<span><strong>" + m.name + "</strong> <span class=\"muted\">(" + val + " Trib)</span></span>";
+      row.appendChild(tBtn); wrap.appendChild(row);
+    });
+    wrap.appendChild(confirmBtn); modal("Tribute Summon", "Select Fables totaling " + req + " Tribute(s):", wrap, true);
   }
   function declareAttack(atkIdx, defIdx) {
     if (waitingForTrap || pendingFlipPause || bannerLock || matchClosed) return;
