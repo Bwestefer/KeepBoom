@@ -1034,8 +1034,8 @@
     S("s10","Firebolt","Normal","burn",500,"Deal 500 damage to your opponent's LP."), S("s11","Blood-Tally Altar","Continuous","kill_heal",100,"Continuous: Each time a Fable is destroyed by battle while this card is face-up, gain +100 LP."), S("s12","Arcane Dampener","Continuous","weaken_spellcaster",0,"Continuous: Spellcaster Fables on the field lose 300 ATK and 500 DEF. When this card leaves the field, stats return to normal."),
     S("s13","Soul Draw","Normal","draw",1,"Draw 1 card."), S("s14","Dragonbane Shackles","Continuous","weaken_dragon",0,"Continuous: Dragon Fables on the field lose 200 ATK and 300 DEF. When this card leaves the field, stats return to normal."), S("s15","Demolition Charge","Normal","pop",1,"Limit 1. Destroy 1 face-up Fable."),
     S("s16","Back-Alley Shakedown","Normal","pop_st",1,"Destroy 1 set Spell or Trap."), M("s17","Webspinner Fiend","Fiend",3,800,1400,"Continuous Effect: All Insect Fables you control gain +400 ATK and +400 DEF.", true, "EARTH", "melee"), S("s18","Clear the Panel","Normal","pop",1,"Limit 1. Destroy 1 opponent Fable."),
-    S("s19","Heavy Rain","Normal","pop_st",1,"Limit 1. Destroy 1 opponent Spell/Trap."), S("s20","Emberbrand Greatsword","Equip","equip_fire_atk",700,"Limit 1. Equip (FIRE Fable): Equipped FIRE Fable gains +700 ATK.","all"), S("s21","Quick March","Normal","heal",0,"Gain +300 LP and rally your squad."),
-    S("s22","Smoke Flare","Normal","heal",0,"Gain +400 LP."), S("s23","Supply Drop","Normal","draw",1,"Draw 1 card."), S("s24","Blaze Strike","Normal","pop",1,"Destroy 1 opponent Fable."),
+    S("s19","Heavy Rain","Normal","pop_st",1,"Limit 1. Destroy 1 opponent Spell/Trap."), S("s20","Emberbrand Greatsword","Equip","equip_fire_atk",700,"Limit 1. Equip (FIRE Fable): Equipped FIRE Fable gains +700 ATK.","all"), S("s21","Trident of the Tides","Equip","equip_water_atk",500,"Equip (WATER Fable): Equipped WATER Fable gains +500 ATK.","all"),
+    S("s22","Dragon Claw","Equip","equip_atk",300,"Equip (Dragon): Equipped Dragon Fable gains +300 ATK.","Dragon"), S("s23","Supply Drop","Normal","draw",1,"Draw 1 card."), S("s24","Blaze Strike","Normal","pop",1,"Destroy 1 opponent Fable."),
     S("s25","Oathbreaker","Normal","pop_st",1,"Limit 2. Destroy 1 opponent Spell/Trap."), S("s26","Nova Burst","Normal","burn",800,"Deal 800 burn damage."), M("s27","Shadow-Court Enforcer","Fiend",4,1600,1300,"A ruthless fiend that answers dark decrees.",false,"DARK","melee"),
     S("s28","Round Table Banner","Continuous","atk_class",350,"Continuous: All your Warrior Fables gain +350 ATK.","Warrior"),
     S("s29","Moonlit Graveyard","Continuous","atk_class",350,"Continuous: All your Zombie Fables gain +350 ATK.","Zombie"),
@@ -1114,7 +1114,7 @@
     M("t31","Tide-Scale Viper","Reptile",4,1200,1200,"When destroyed by battle, your opponent must reveal 2 cards from their hand.",true,"WATER","melee"),
     T("t32","Static Field","Normal","negate_burn",200,"Deal 200 burn.","attack",0),
     T("t33","Bone Trap","Normal","destroy_atk",0,"Destroy GY-revived Fable.","summon",0),
-    T("t34","Barrel Roll","Normal","negate_heal",0,"Negate effect.","other",0),
+    M("t34","Raptor Stalker","Dinosaur",3,1200,700,"Gains +200 ATK each time this card destroys an opponent's Fable by battle.",true,"EARTH","melee"),
     M("t35","Rotting Marksman-Blade","Zombie",9,3000,2800,"Cannot be Normal Summoned/Set. Special Summon by banishing 5 Zombie Fables from your GY. Can also attack Flyers (its ATK becomes 2200 when attacking Flyers).",true,"EARTH","melee"),
     T("t36","Bind Ambush","Normal","negate_heal",0,"Negate attack.","attack",0),
     T("t37","Spell Shield","Normal","negate_heal",0,"Negate Spell.","other",0),
@@ -1313,6 +1313,7 @@
       if (s.eff === "def_class" && (!s.targetClass || s.targetClass === "all" || m.cardClass.includes(s.targetClass))) mods.push({ from: s.name, text: "+" + s.val + " DEF" });
       if (s.eff === "equip_atk" && s.equippedUid === m.uid) mods.push({ from: s.name, text: "Equipped: +" + s.val + " ATK" });
       if (s.eff === "equip_fire_atk" && s.equippedUid === m.uid && m.attr === "FIRE") mods.push({ from: s.name, text: "Equipped (FIRE): +" + s.val + " ATK" });
+      if (s.eff === "equip_water_atk" && s.equippedUid === m.uid && m.attr === "WATER") mods.push({ from: s.name, text: "Equipped (WATER): +" + s.val + " ATK" });
       if (s.eff === "equip_def" && s.equippedUid === m.uid) mods.push({ from: s.name, text: "Equipped: +" + s.val + " DEF" });
     });
     if (m.id === "m22" && !m.faceDown) {
@@ -1352,6 +1353,7 @@
         if (s.eff === "def_class" && (!s.targetClass || s.targetClass === "all" || m.cardClass.includes(s.targetClass))) defBonus += s.val;
         if (s.eff === "equip_atk" && s.equippedUid === m.uid) atkBonus += s.val;
         if (s.eff === "equip_fire_atk" && s.equippedUid === m.uid && m.attr === "FIRE") atkBonus += s.val;
+        if (s.eff === "equip_water_atk" && s.equippedUid === m.uid && m.attr === "WATER") atkBonus += s.val;
         if (s.eff === "equip_def" && s.equippedUid === m.uid) defBonus += s.val;
       });
     }
@@ -2359,6 +2361,14 @@
     if (!G[defSide].mon[defIdx]) { applyPlantBattleDeathEffects(defSide, atkSide, defC, atkC); applyTreantSubstitution(defSide, defC); }
     if (!G[atkSide].mon[atkIdx]) { applyPlantBattleDeathEffects(atkSide, defSide, atkC, defC); applyTreantSubstitution(atkSide, atkC); }
     const killCount = (!G[defSide].mon[defIdx] ? 1 : 0) + (!G[atkSide].mon[atkIdx] ? 1 : 0);
+    if (atkC && atkC.id === "t34" && !G[defSide].mon[defIdx]) {
+      atkC.atk = (atkC.atk || 0) + 200;
+      addLog("Raptor Stalker gained +200 ATK from its battle kill!", G[atkSide].name, atkSide);
+    }
+    if (defC && defC.id === "t34" && !G[atkSide].mon[atkIdx]) {
+      defC.atk = (defC.atk || 0) + 200;
+      addLog("Raptor Stalker gained +200 ATK from its battle kill!", G[defSide].name, defSide);
+    }
     if (killCount > 0) {
       ["p1", "p2"].forEach(s => {
         if (G[s].st.some(st => st && !st.faceDown && st.eff === "kill_heal")) {
@@ -2500,6 +2510,13 @@
       const wrap = document.createElement("div"); wrap.className = "gy-list";
       targets.forEach(({ m }) => wrap.appendChild(makePickRow(m.name, m, "p1", "Equip +700", "ok", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, m.uid); addLog("equipped " + card.name + " to " + m.name + ".", G.p1.name, "p1"); triggerAnim("fx", m.uid); showClashBeam("fx"); sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: m.uid }]); renderDuel(); }, true)));
       modal("Equip Spell", "Choose FIRE target:", wrap, true); return;
+    }
+    if (card.eff === "equip_water_atk") {
+      const targets = G.p1.mon.map((m, i) => (m && !m.faceDown && m.attr === "WATER") ? { m, i } : null).filter(Boolean);
+      if (!targets.length) return modal("No Valid Target", "Requires a face-up WATER Fable.");
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      targets.forEach(({ m }) => wrap.appendChild(makePickRow(m.name, m, "p1", "Equip +500", "ok", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, m.uid); addLog("equipped " + card.name + " to " + m.name + ".", G.p1.name, "p1"); triggerAnim("fx", m.uid); showClashBeam("fx"); sync(null, [{ kind: "lay", uid: card.uid }, { kind: "fx", uid: m.uid }]); renderDuel(); }, true)));
+      modal("Equip Spell", "Choose WATER target:", wrap, true); return;
     }
     if (card.eff === "equip_atk" || card.eff === "equip_def") {
       const targets = G.p1.mon.map((m, i) => (m && !m.faceDown && (!card.targetClass || card.targetClass === "all" || m.cardClass.includes(card.targetClass))) ? { m, i } : null).filter(Boolean);
