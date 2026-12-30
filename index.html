@@ -1030,7 +1030,7 @@
     T("s3","Bunker","Continuous","bunker_lock",0,"Continuous Trap: While this card remains face-up on the field, Flyer Fables cannot attack Melee or Ranged Fables.","manual",0),
     S("s4","Comic Mashup","Normal","bind_sub",1,"Requires Fusion Bond in hand or S/T. Starting Turn 2, substitute 1 missing Bind Material for 300 LP (max 2/duel)."),
     S("s5","Shatter Spell","Quick-Play","pop_st",1,"Limit 2. Quick-Play: Destroy 1 Spell or Trap card on your opponent's field. Can be played during the opponent's turn only if they are using a Spell or Trap card."),
-    S("s6","Starfall","Normal","pop",1,"Limit 1. Destroy 1 opponent Fable."),
+    S("s6","Death Sentence","Normal","destroy_min_atk",0,"Limit 1. Destroy the opponent Fable with the lowest ATK."),
     S("s7","Healing Mist","Normal","heal",1000,"Gain +1000 LP."), S("s8","Goblin Peek","Quick-Play","peek_set",0,"Quick-Play: When your opponent sets a Spell or Trap face-down, inspect 1 face-down Spell/Trap they control, then flip it back face-down."), S("s9","Shadow Storm","Normal","shadow_storm",300,"Limit 1. Pay 300 LP, discard 1 card from your hand, and destroy all face-up Fables on your opponent's side of the field."),
     S("s10","Firebolt","Normal","burn",500,"Deal 500 damage to your opponent's LP."), S("s11","Blood-Tally Altar","Continuous","kill_heal",100,"Continuous: Each time a Fable is destroyed by battle while this card is face-up, gain +100 LP."), S("s12","Arcane Dampener","Continuous","weaken_spellcaster",0,"Continuous: Spellcaster Fables on the field lose 300 ATK and 500 DEF. When this card leaves the field, stats return to normal."),
     S("s13","Soul Draw","Normal","draw",1,"Draw 1 card."), S("s14","Dragonbane Shackles","Continuous","weaken_dragon",0,"Continuous: Dragon Fables on the field lose 200 ATK and 300 DEF. When this card leaves the field, stats return to normal."), S("s15","Demolition Charge","Normal","pop",1,"Limit 1. Destroy 1 face-up Fable."),
@@ -1117,12 +1117,12 @@
     T("t33","Bone Trap","Normal","destroy_atk",0,"Destroy GY-revived Fable.","summon",0),
     M("t34","Raptor Stalker","Dinosaur",3,1200,700,"Limit 1. Gains +200 ATK each time this card destroys an opponent's Fable by battle.",true,"EARTH","melee"),
     M("t35","Rotting Marksman-Blade","Zombie",9,3000,2800,"Cannot be Normal Summoned/Set. Special Summon by banishing 5 Zombie Fables from your GY. Can also attack Flyers (its ATK becomes 2200 when attacking Flyers).",true,"EARTH","melee"),
-    T("t36","Bind Ambush","Normal","negate_heal",0,"Negate attack.","attack",0),
+    S("t36","Switch Position","Normal","switch_pos",0,"Switch 1 Fable's battle position (ATK to DEF or DEF to ATK)."),
     T("t37","Spell Shield","Normal","negate_heal",0,"Negate Spell.","other",0),
-    T("t38","Dragon's Roar","Normal","negate_heal",0,"Negate effect.","other",0),
+    M("t38","Zephyr Raptor","Dinosaur",2,500,300,"When summoned, add 1 Spell from your GY to your hand and banish 1 card from your GY.",true,"WIND","melee"),
     T("t39","Reinforcement Drop","Normal","negate_heal",0,"Negate effect.","other",0),
     T("t40","Chaos Barrier","Normal","negate_heal",0,"Negate attack.","attack",0),
-    T("t41","Emergency Eject","Normal","negate_heal",0,"Negate effect.","other",0),
+    S("t41","Armor Shatter","Normal","destroy_max_def",0,"Destroy the Fable on the field with the highest DEF."),
     T("t42","Flip Jammer","Normal","destroy_atk",0,"Destroy target.","other",0),
     T("t43","Graveyard Lockdown","Normal","negate_burn",400,"Deal 400 burn.","summon",0),
     T("t44","Paperwork Error","Normal","negate_heal",0,"Negate effect.","other",0),
@@ -2448,6 +2448,20 @@
     G.p1.mon[slot] = card; G.summonUsed = true;
     const liveAtk = getLiveStats("p1", card).atk;
     addLog(faceDown ? "set a Fable in FACE DOWN DEF." : ("summoned " + card.name + " [" + card.range.toUpperCase() + "] in ATK (" + liveAtk + " ATK)."), G.p1.name, "p1");
+    if (!faceDown && card.id === "t38") {
+      const gy = ensureGY("p1");
+      const spIdx = gy.findIndex(c => c && c.type === "spell");
+      if (spIdx !== -1) {
+        const recovered = gy.splice(spIdx, 1)[0];
+        G.p1.hand.push(recovered);
+        if (gy.length) {
+          const banished = gy.pop();
+          addLog("Zephyr Raptor recovered " + recovered.name + " from GY and banished " + banished.name + "!", G.p1.name, "p1");
+        } else {
+          addLog("Zephyr Raptor recovered " + recovered.name + " from GY!", G.p1.name, "p1");
+        }
+      }
+    }
     triggerAnim("lay", card.uid);
     if (!faceDown && card.id === "m3") {
       const oppTargets = G.p2.mon.map((m, mi) => m ? { m, mi } : null).filter(Boolean);
@@ -2774,6 +2788,41 @@
       addLog("activated ATK and DEF Switch! All monsters swapped ATK/DEF until the end of next turn.", G.p1.name, "p1");
       showClashBeam("fx"); showFXCallout("ATK & DEF Swapped!");
       sync(); renderDuel(); return;
+    }
+    if (card.eff === "destroy_min_atk") {
+      const oppMons = G.p2.mon.map((m, i) => m ? { m, i, atk: getLiveStats("p2", m).atk } : null).filter(Boolean);
+      if (!oppMons.length) return modal("No Valid Target", "Your opponent controls no Fables.");
+      oppMons.sort((a, b) => a.atk - b.atk);
+      const target = oppMons[0];
+      placeOrActivateSpell(card, fromHand, idx, null);
+      cleanupEquips("p2", target.m.uid); sendToGY("p2", target.m); G.p2.mon[target.i] = null;
+      addLog("activated Death Sentence to destroy " + target.m.name + " (lowest ATK: " + target.atk + ")!", G.p1.name, "p1");
+      triggerAnim("hit", target.m.uid); showClashBeam("fx"); sync(); renderDuel(); return;
+    }
+    if (card.eff === "destroy_max_def") {
+      const allMons = [];
+      ["p1", "p2"].forEach(s => G[s].mon.forEach((m, i) => { if (m) allMons.push({ s, m, i, def: getLiveStats(s, m).def }); }));
+      if (!allMons.length) return modal("No Valid Target", "No Fables on the field.");
+      allMons.sort((a, b) => b.def - a.def);
+      const target = allMons[0];
+      placeOrActivateSpell(card, fromHand, idx, null);
+      cleanupEquips(target.s, target.m.uid); sendToGY(target.s, target.m); G[target.s].mon[target.i] = null;
+      addLog("activated Armor Shatter to destroy " + target.m.name + " (highest DEF: " + target.def + ")!", G.p1.name, "p1");
+      triggerAnim("hit", target.m.uid); showClashBeam("fx"); sync(); renderDuel(); return;
+    }
+    if (card.eff === "switch_pos") {
+      const targets = [];
+      ["p1", "p2"].forEach(s => G[s].mon.forEach((m, i) => { if (m) targets.push({ s, m, i, label: (s === "p1" ? "Your " : "Opp ") + m.name }); }));
+      if (!targets.length) return modal("No Valid Target", "No Fables on the field.");
+      const wrap = document.createElement("div"); wrap.className = "gy-list";
+      targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.m, t.s, "Switch", "ok", () => {
+        closeModal(); placeOrActivateSpell(card, fromHand, idx, null);
+        t.m.faceDown = false;
+        t.m.pos = t.m.pos === "def" ? "atk" : "def";
+        addLog("activated Switch Position on " + t.m.name + " (" + t.m.pos.toUpperCase() + ")!", G.p1.name, "p1");
+        triggerAnim("flip", t.m.uid); showClashBeam("fx"); sync(); renderDuel();
+      }, true)));
+      modal("Switch Position", "Choose 1 Fable to switch ATK/DEF:", wrap, true); return;
     }
     if (card.eff === "pop") {
       const targets = G.p2.mon.map((m, i) => m ? { m, i } : null).filter(Boolean); if (!targets.length) return modal("No Valid Target", "No opponent Fables.");
