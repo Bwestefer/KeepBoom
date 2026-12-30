@@ -1728,10 +1728,11 @@
   function stopTimers() { if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; } if (pruneTimer) { clearInterval(pruneTimer); pruneTimer = null; } }
   function disconnectAll() { stopTimers(); try { if (mqttClient) mqttClient.end(true); } catch (_) {} mqttClient = null; lobbyPeers = {}; matchPeers = {}; matchTopic = ""; activeMatchId = ""; oppId = null; waitingForTrap = false; pendingFlipPause = false; bannerLock = false; renderLobbyPlayers(); }
   function pubLobby(msg) { if (isSolo || !mqttClient || !mqttClient.connected || !lobbyTopic) return; mqttClient.publish(lobbyTopic, JSON.stringify({ from: myClientId, name: myName, msg })); }
-  function send(msg) { if (isSolo || !mqttClient || !mqttClient.connected || !matchTopic || matchClosed) return; mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg })); }
+  function send(msg) { if (isSolo || !mqttClient || !mqttClient.connected || !matchTopic || matchClosed) return; mqttClient.publish(matchTopic, JSON.stringify({ from: myClientId, msg }), { qos: 1 }); }
   function mirror(state) {
-    const mirroredLog = (state.log || []).map(e => Object.assign({}, e, { side: e.side === "p1" ? "p2" : "p1", tag: e.side === "p1" ? "OPP" : "YOU" }));
-    return { turn: state.turn, active: state.active === "p1" ? "p2" : "p1", phase: state.phase, summonUsed: state.summonUsed, over: state.over, lastLog: state.lastLog, log: mirroredLog, p1: state.p2, p2: state.p1 };
+    const snap = JSON.parse(JSON.stringify(state || {}));
+    const mirroredLog = (snap.log || []).map(e => Object.assign({}, e, { side: e.side === "p1" ? "p2" : "p1", tag: e.side === "p1" ? "OPP" : "YOU" }));
+    return { turn: snap.turn, active: snap.active === "p1" ? "p2" : "p1", phase: snap.phase, summonUsed: snap.summonUsed, over: snap.over, lastLog: snap.lastLog, log: mirroredLog, p1: snap.p2, p2: snap.p1 };
   }
   function sync(extraBanner, animList) {
     saveLastState();
@@ -1831,9 +1832,9 @@
       waitingForTrap = false; closeModal(); renderDuel();
     } else if (msg.type === "trap_response" && waitingForTrap && G && !matchClosed) {
       waitingForTrap = false; closeModal();
-      if (msg.eventType === "summon") finalizeSummonTrap(msg.monIdx, msg.trapIdx); else finalizeAttack(msg.atkIdx, msg.defIdx, msg.trapIdx);
+      if (msg.eventType === "summon") finalizeSummonTrap(msg.monIdx ?? 0, msg.trapIdx ?? -1); else finalizeAttack(msg.atkIdx ?? 0, msg.defIdx ?? -1, msg.trapIdx ?? -1);
     } else if (msg.type === "state" && msg.G) {
-      G = msg.G; ensureGY("p1"); ensureGY("p2"); if (!Array.isArray(G.log)) G.log = []; selHand = selField = selFieldST = selAtk = null;
+      G = msg.G; ensureGY("p1"); ensureGY("p2"); if (!Array.isArray(G.log)) G.log = []; selHand = selField = selFieldST = selAtk = null; if (!modalEl.classList.contains("open")) waitingForTrap = false;
       if (Array.isArray(msg.anims)) { if (msg.anims.some(a => a.kind === "atk")) showClashBeam("atk"); else if (msg.anims.some(a => a.kind === "fx")) showClashBeam("fx"); msg.anims.forEach(a => triggerAnim(a.kind, a.uid)); }
       if (msg.banner && msg.banner.title) showPhaseBanner(msg.banner.title, msg.banner.sub);
       $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
