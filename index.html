@@ -52,7 +52,7 @@
     background: #2f2217; border: 1px solid var(--line); color: var(--gold); font-size: 0.74rem; font-weight: 800;
   }
   .attr-badge {
-    display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 0.6rem; font-weight: 900;
+    display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 900;
     letter-spacing: 0.3px; color: #fff; margin-left: 3px;
   }
   .attr-LIGHT { background: #b8961f; }
@@ -62,7 +62,7 @@
   .attr-WIND { background: #26875c; }
   .attr-EARTH { background: #7a5832; }
   .rng-tag {
-    display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 0.56rem; font-weight: 900;
+    display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 900;
     text-transform: uppercase; margin-left: 3px; border: 1px solid rgba(255,255,255,0.28);
   }
   .rng-flyer { background: #1d4e78; color: #dff3ff; }
@@ -163,8 +163,8 @@
     border-radius: 6px; padding: 8px; font-size: 0.78rem; margin-bottom: 8px; text-align: left;
   }
   .pos-tag {
-    display: inline-block; padding: 1px 4px; border-radius: 4px; font-size: 0.54rem;
-    font-weight: 900; letter-spacing: 0.3px; background: rgba(0,0,0,0.55); border: 1px solid rgba(240,192,90,0.6); color: var(--gold);
+    display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.68rem;
+    font-weight: 900; letter-spacing: 0.3px; background: rgba(0,0,0,0.68); border: 1px solid rgba(240,192,90,0.72); color: var(--gold);
   }
 
   .center-card { max-width: 720px; margin: 18px auto; }
@@ -277,12 +277,12 @@
   .zrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 5px; }
   .zrow:last-child { margin-bottom: 0; }
   .zone {
-    height: 78px; border: 2px dashed #4f3b24; border-radius: 7px; background: rgba(255,255,255,0.02);
-    display: flex; align-items: center; justify-content: center; font-size: 0.62rem; color: var(--muted);
+    height: 106px; border: 2px dashed #4f3b24; border-radius: 7px; background: rgba(255,255,255,0.02);
+    display: flex; align-items: center; justify-content: center; font-size: 0.78rem; color: var(--muted);
     padding: 2px; cursor: pointer; position: relative; overflow: hidden;
     perspective: 700px;
   }
-  .zone .c-tile { width: 100%; height: 100%; min-height: 0; padding: 3px 4px; font-size: 0.56rem; }
+  .zone .c-tile { width: 100%; height: 100%; min-height: 0; padding: 5px 6px; font-size: 0.76rem; line-height: 1.2; }
   .zone.def .c-tile { transform: none; width: 100%; height: 100%; padding: 4px 6px; }
   .zone.def .tile-art { width: 28px; height: 28px; }
 
@@ -299,8 +299,8 @@
 
   .zone .c-tile.pos-def::after,
   .zone .c-tile.pos-atk::after {
-    position: absolute; right: 4px; bottom: 3px; z-index: 4; pointer-events: none;
-    font-size: 0.72rem; line-height: 1; padding: 2px 4px; border-radius: 5px; font-weight: 900;
+    position: absolute; right: 5px; bottom: 4px; z-index: 4; pointer-events: none;
+    font-size: 1.05rem; line-height: 1; padding: 3px 6px; border-radius: 6px; font-weight: 900;
   }
   .zone .c-tile.pos-def::after {
     content: "🛡️"; background: rgba(18, 86, 175, 0.9); border: 1px solid #7cc4ff;
@@ -314,14 +314,14 @@
   .zone.target-ok { border-color: var(--gold); background: rgba(240,192,90,0.25); }
   .zone.sel { outline: 2px solid #7ef2b0; }
   .boosted { color: #7ef2b0; font-weight: 900; }
-  .hand-bar { display: flex; gap: 6px; overflow-x: auto; min-height: 122px; padding: 6px 2px; align-items: stretch; }
+  .hand-bar { display: flex; gap: 8px; overflow-x: auto; min-height: 146px; padding: 6px 2px; align-items: stretch; }
   .hand-bar .c-tile {
-    min-width: 132px; max-width: 132px; height: auto; min-height: 110px;
-    padding: 5px 6px; gap: 4px; font-size: 0.65rem; line-height: 1.18; overflow: visible;
+    min-width: 162px; max-width: 162px; height: auto; min-height: 132px;
+    padding: 7px 8px; gap: 5px; font-size: 0.84rem; line-height: 1.24; overflow: visible;
   }
-  .hand-bar .c-tile strong { display: block; word-break: break-word; }
-  .hand-bar .attr-badge, .hand-bar .rng-tag { font-size: 0.52rem; padding: 1px 4px; margin-top: 2px; }
-  .hand-bar .stat-chip { font-size: 0.62rem; padding: 1px 5px; }
+  .hand-bar .c-tile strong { display: block; word-break: break-word; font-size: 0.9rem; }
+  .hand-bar .attr-badge, .hand-bar .rng-tag { font-size: 0.66rem; padding: 2px 5px; margin-top: 3px; }
+  .hand-bar .stat-chip { font-size: 0.82rem; padding: 2px 7px; }
 
   .c-tile.just-drawn { animation: drawSlide 0.9s ease-out; }
   @keyframes drawSlide { 0% { opacity: 0; transform: translateX(64px) translateY(-36px) scale(0.72); } 100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); } }
@@ -370,37 +370,43 @@
       display: flex; flex-direction: column;
     }
     #s-duel .duel-layout {
-      display: flex; flex-direction: column; gap: 4px;
+      display: flex; flex-direction: column; gap: 3px;
       height: 100%; max-height: 100%; overflow: hidden;
     }
     #s-duel .duel-wrap {
-      display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; gap: 3px;
+      display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; gap: 2px;
     }
-    #s-duel .duel-wrap > .row { gap: 4px; margin-bottom: 0 !important; flex-wrap: nowrap; overflow-x: auto; }
-    #s-duel .duel-wrap > .row button { padding: 4px 6px; font-size: 0.66rem; white-space: nowrap; border-radius: 6px; }
-    #s-duel .duel-wrap > .row .pill, #s-duel .duel-wrap > .row .muted { font-size: 0.66rem; white-space: nowrap; }
-    #s-duel .lp-bar { padding: 3px 7px; margin-bottom: 0; border-radius: 6px; gap: 4px; }
-    #s-duel .lp-bar strong { font-size: 0.72rem; }
-    #s-duel .lp-bar .pill { font-size: 0.6rem; padding: 1px 5px; }
-    #s-duel .lp-bar button.small { padding: 2px 5px; font-size: 0.6rem; }
-    #s-duel .lp-val { font-size: 0.82rem; }
-    #s-duel .opp-hand-bar { min-height: 22px; margin-bottom: 0; padding: 2px 5px; gap: 3px; }
-    #s-duel .opp-card-back { width: 14px; height: 20px; }
-    #s-duel .opp-hand-bar .muted { font-size: 0.62rem; }
-    #s-duel .board-half { padding: 3px; margin-bottom: 0; border-radius: 7px; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
-    #s-duel .zrow { gap: 3px; margin-bottom: 0; flex: 1; min-height: 0; }
-    #s-duel .zone { height: 100%; min-height: 44px; border-radius: 5px; }
-    #s-duel .zone .c-tile { font-size: 0.48rem; padding: 2px; }
-    #s-duel .zone .tile-art { width: 18px; height: 18px; }
-    #s-duel .status-line { padding: 3px 7px; font-size: 0.66rem; margin-bottom: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #s-duel .duel-wrap > .panel { padding: 4px 5px !important; margin-bottom: 0; flex-shrink: 0; }
-    #s-duel .hand-bar { min-height: 68px; max-height: 76px; padding: 2px 0; gap: 4px; }
-    #s-duel .hand-bar .c-tile { min-width: 82px; max-width: 82px; min-height: 62px; padding: 3px 4px; font-size: 0.5rem; line-height: 1.08; gap: 2px; }
-    #s-duel .hand-bar .attr-badge, #s-duel .hand-bar .rng-tag { font-size: 0.44rem; padding: 0 3px; }
-    #s-duel .hand-bar .stat-chip { font-size: 0.5rem; padding: 0 4px; }
-    #s-duel #my-actions { margin-top: 3px !important; gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
-    #s-duel #my-actions button { padding: 4px 7px; font-size: 0.66rem; white-space: nowrap; }
+    #s-duel .duel-wrap > .row { gap: 3px; margin-bottom: 0 !important; flex-wrap: wrap; }
+    #s-duel .duel-wrap > .row button { padding: 3px 6px; font-size: 0.64rem; white-space: nowrap; border-radius: 6px; }
+    #s-duel .duel-wrap > .row .pill, #s-duel .duel-wrap > .row .muted { font-size: 0.64rem; white-space: nowrap; }
+    #s-duel .lp-bar { padding: 2px 6px; margin-bottom: 0; border-radius: 6px; gap: 3px; flex-shrink: 0; }
+    #s-duel .lp-bar strong { font-size: 0.68rem; }
+    #s-duel .lp-bar .pill { font-size: 0.56rem; padding: 1px 4px; }
+    #s-duel .lp-bar button.small { padding: 1px 5px; font-size: 0.56rem; }
+    #s-duel .lp-val { font-size: 0.78rem; }
+    #s-duel .opp-hand-bar { min-height: 20px; margin-bottom: 0; padding: 2px 5px; gap: 2px; flex-shrink: 0; }
+    #s-duel .opp-card-back { width: 12px; height: 17px; }
+    #s-duel .opp-hand-bar .muted { font-size: 0.58rem; }
+    #s-duel .board-half { padding: 2px; margin-bottom: 0; border-radius: 6px; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: stretch; gap: 2px; }
+    #s-duel .zrow { gap: 2px; margin-bottom: 0; flex: 1 1 0; min-height: 0; }
+    #s-duel .zone { height: 100%; min-height: 0; border-radius: 4px; }
+    #s-duel .zone .c-tile { font-size: 0.45rem; line-height: 1.04; padding: 1px 2px; }
+    #s-duel .zone .tile-art { width: 14px; height: 14px; }
+    #s-duel .zone .pos-tag, #s-duel .zone .rng-tag { font-size: 0.42rem; padding: 0 2px; }
+    #s-duel .status-line { padding: 2px 6px; font-size: 0.62rem; margin-bottom: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+    #s-duel .duel-wrap > .panel { padding: 3px 4px !important; margin-bottom: 0; flex-shrink: 0; }
+    #s-duel .hand-bar { min-height: 62px; max-height: 70px; padding: 2px 0; gap: 3px; }
+    #s-duel .hand-bar .c-tile { min-width: 74px; max-width: 74px; min-height: 56px; padding: 2px 3px; font-size: 0.48rem; line-height: 1.05; gap: 1px; }
+    #s-duel .hand-bar .attr-badge, #s-duel .hand-bar .rng-tag { font-size: 0.42rem; padding: 0 2px; }
+    #s-duel .hand-bar .stat-chip { font-size: 0.48rem; padding: 0 3px; }
+    #s-duel #my-actions { margin-top: 2px !important; gap: 3px; flex-wrap: nowrap; overflow-x: auto; }
+    #s-duel #my-actions button { padding: 3px 6px; font-size: 0.62rem; white-space: nowrap; }
     #s-duel .log-panel { display: none; }
+  }
+  @media (max-width: 959px) and (orientation: landscape) {
+    #s-duel .board-half { flex: 1.35 1 0; }
+    #s-duel .hand-bar { min-height: 54px; max-height: 62px; }
+    #s-duel .hand-bar .c-tile { min-width: 86px; max-width: 86px; min-height: 50px; }
   }
 
 </style>
