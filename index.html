@@ -1125,7 +1125,7 @@
   }
 
   let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbAttrFilter = "all", dbRangeFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m3";
-  let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0;
+  let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0, oppDeckCards = null;
   let myRps = null, oppRps = null, myCoin = null, isSoloCoin = false, soloSetup = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
   let waitingForTrap = false, pendingFlipPause = false;
@@ -1642,7 +1642,7 @@
     if (msg.type === "player_left") { delete matchPeers[from]; return; }
     matchPeers[from] = Date.now();
     if (msg.type === "rejoin_request" && G && !matchClosed) sync({ title: "RECONNECTED", sub: (msg.name || oppName) + " rejoined!" }, []);
-    else if (msg.type === "deck_confirm") { oppDeckOk = true; oppDeckIdx = msg.deckIdx || 0; renderPicker(); if (myDeckOk && oppDeckOk) goToRPS(); }
+    else if (msg.type === "deck_confirm") { oppDeckOk = true; oppDeckIdx = msg.deckIdx || 0; oppDeckCards = Array.isArray(msg.deckCards) ? msg.deckCards.slice() : null; renderPicker(); if (myDeckOk && oppDeckOk) goToRPS(); }
     else if (msg.type === "rps_throw") { oppRps = msg.throw; checkRpsResult(); }
     else if (msg.type === "start_match") initDuel(msg.firstIsHost, msg.hostName, msg.guestName, msg.hostDeckIdx, msg.guestDeckIdx, msg.hCards, msg.gCards);
     else if (msg.type === "trap_prompt" && G && !matchClosed) {
@@ -1717,7 +1717,7 @@
       div.onclick = () => { if (!myDeckOk && valid) { pickedDeck = i; saveLastMatchMeta(activeMatchId, role === "host", oppName, pickedDeck); renderPicker(); } }; grid.appendChild(div);
     });
   }
-  $("btn-confirm-deck").onclick = () => { const d = allDecks()[pickedDeck]; if (!d || d.cards.length < 40 || d.cards.length > 60) return; myDeckOk = true; saveLastMatchMeta(activeMatchId, role === "host", oppName, pickedDeck); send({ type: "deck_confirm", deckIdx: pickedDeck }); renderPicker(); if (myDeckOk && oppDeckOk) goToRPS(); };
+  $("btn-confirm-deck").onclick = () => { const d = allDecks()[pickedDeck]; if (!d || d.cards.length < 40 || d.cards.length > 60) return; myDeckOk = true; saveLastMatchMeta(activeMatchId, role === "host", oppName, pickedDeck); send({ type: "deck_confirm", deckIdx: pickedDeck, deckCards: d.cards.slice() }); renderPicker(); if (myDeckOk && oppDeckOk) goToRPS(); };
 
   function goToRPS() {
     isSoloCoin = false; myRps = oppRps = null;
@@ -1747,7 +1747,11 @@
     const firstIsHost = role === "host" ? iGoFirst : !iGoFirst;
     const hostDeckIdx = role === "host" ? pickedDeck : oppDeckIdx, guestDeckIdx = role === "host" ? oppDeckIdx : pickedDeck;
     const hName = role === "host" ? myName : oppName, gName = role === "host" ? oppName : myName;
-    const hCards = shuffleDeck((allDecks()[hostDeckIdx] || STARTERS[0]).cards), gCards = shuffleDeck((allDecks()[guestDeckIdx] || STARTERS[0]).cards);
+    const myDeckList = (allDecks()[pickedDeck] || STARTERS[0]).cards;
+    const opDeckList = (Array.isArray(oppDeckCards) && oppDeckCards.length >= 40) ? oppDeckCards : (allDecks()[oppDeckIdx] || STARTERS[0]).cards;
+    const hRaw = role === "host" ? myDeckList : opDeckList;
+    const gRaw = role === "host" ? opDeckList : myDeckList;
+    const hCards = shuffleDeck(hRaw), gCards = shuffleDeck(gRaw);
     send({ type: "start_match", firstIsHost, hostName: hName, guestName: gName, hostDeckIdx, guestDeckIdx, hCards, gCards });
     initDuel(firstIsHost, hName, gName, hostDeckIdx, guestDeckIdx, hCards, gCards);
   }
@@ -1774,8 +1778,10 @@
       turn: 1, active: myTurnFirst ? "p1" : "p2", phase: "Main 1", summonUsed: false, over: false,
       lastLog: myTurnFirst ? "Duel started! It's your turn." : ("Duel started! Waiting for " + oppName + "."),
       log: [{ turn: 1, side: myTurnFirst ? "p1" : "p2", tag: myTurnFirst ? "YOU" : "OPP", text: (myTurnFirst ? (isHost ? hName : gName) : (isHost ? gName : hName)) + " goes first!" }],
-      p1: { name: isHost ? hName : gName, lp: 8000, deck: isHost ? hCards : gCards, hand: (isHost ? hCards : gCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false },
-      p2: { name: isHost ? gName : hName, lp: 8000, deck: isHost ? gCards : hCards, hand: (isHost ? gCards : hCards).splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false }
+      const p1Deck = (Array.isArray(hCards) && hCards.length) ? (isHost ? hCards : gCards) : shuffleDeck((allDecks()[isHost ? hDeckIdx : gDeckIdx] || STARTERS[0]).cards);
+    const p2Deck = (Array.isArray(gCards) && gCards.length) ? (isHost ? gCards : hCards) : shuffleDeck((allDecks()[isHost ? gDeckIdx : hDeckIdx] || STARTERS[0]).cards);
+    p1: { name: isHost ? hName : gName, lp: 8000, deck: p1Deck, hand: p1Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false },
+      p2: { name: isHost ? gName : hName, lp: 8000, deck: p2Deck, hand: p2Deck.splice(0, 5), mon: [null,null,null,null,null], st: [null,null,null,null,null], gy: [], bindsUsed: 0, dawnflaskUsed: false }
     };
     prevLP = { p1: 8000, p2: 8000 }; selHand = selField = selFieldST = selAtk = null; waitingForTrap = false; pendingFlipPause = false;
     saveLastState(); $("duel-room-pill").textContent = "VS " + oppName; show("s-duel"); renderDuel();
