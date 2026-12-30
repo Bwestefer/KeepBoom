@@ -586,6 +586,15 @@
           <button type="button" class="small" data-ef="effect">Effect</button>
           <button type="button" class="small" data-ef="non-effect">Non-Effect</button>
         </div>
+        <div class="row" id="st-subfilters" style="display:none;margin-bottom:6px;">
+          <span class="muted" id="st-sub-lbl">Subtype:</span>
+          <button type="button" class="small active-f" data-sf="all">All</button>
+          <button type="button" class="small" data-sf="Normal">Normal</button>
+          <button type="button" class="small" data-sf="Quick-Play">Quick-Play</button>
+          <button type="button" class="small" data-sf="Continuous">Continuous</button>
+          <button type="button" class="small" data-sf="Equip">Equip</button>
+          <button type="button" class="small" data-sf="Counter">Counter</button>
+        </div>
         <div class="row" style="margin-bottom:8px;">
           <select id="db-attr-filter" style="flex:1;padding:6px 8px;font-size:0.82rem;">
             <option value="all">Attr: All</option>
@@ -1177,7 +1186,7 @@
     return ex.length ? ex.map(byId).filter(Boolean) : CARDS.filter(c => c.type === "bind").slice(0, MAX_EXTRA_BINDS);
   }
 
-  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbAttrFilter = "all", dbRangeFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m3";
+  let dbSlot = 0, dbFilter = "all", dbEffectFilter = "all", dbSubtypeFilter = "all", dbAttrFilter = "all", dbRangeFilter = "all", dbClassFilter = "all", dbSort = "default", dbSearch = "", viewId = "m3";
   let pickedDeck = 0, myDeckOk = false, oppDeckOk = false, oppDeckIdx = 0, oppDeckCards = null;
   let myRps = null, oppRps = null, myCoin = null, isSoloCoin = false, soloSetup = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
@@ -1514,7 +1523,28 @@
     $("db-count").textContent = d.cards.length; $("db-extra-count").textContent = ex.length;
     $("db-valid").textContent = (d.cards.length >= 40 && d.cards.length <= 60) ? "Main Deck Valid ✓" : "Need 40–60 Main";
 
+    const showStSub = (dbFilter === "spell" || dbFilter === "trap");
     $("fable-subfilters").style.display = (dbFilter === "all" || dbFilter === "monster") ? "flex" : "none";
+    $("st-subfilters").style.display = showStSub ? "flex" : "none";
+    if (showStSub) {
+      $("st-sub-lbl").textContent = dbFilter === "spell" ? "Spell:" : "Trap:";
+      document.querySelectorAll("[data-sf]").forEach(b => {
+        const sub = b.dataset.sf;
+        if (sub === "all" || sub === "Normal" || sub === "Continuous") b.style.display = "inline-block";
+        else if (dbFilter === "spell") b.style.display = (sub === "Quick-Play" || sub === "Equip") ? "inline-block" : "none";
+        else b.style.display = (sub === "Counter") ? "inline-block" : "none";
+        b.classList.toggle("active-f", sub === dbSubtypeFilter);
+      });
+    }
+    const clsSel = $("db-class-filter");
+    if (showStSub) {
+      const opts = dbFilter === "spell"
+        ? [["all","Subtype: All"],["Normal","Normal"],["Quick-Play","Quick-Play"],["Continuous","Continuous"],["Equip","Equip"]]
+        : [["all","Subtype: All"],["Normal","Normal"],["Continuous","Continuous"],["Counter","Counter"]];
+      clsSel.innerHTML = opts.map(([v,t]) => '<option value="' + v + '"' + (dbSubtypeFilter === v ? " selected" : "") + '>' + t + '</option>').join("");
+    } else if (clsSel.options.length <= 6) {
+      clsSel.innerHTML = '<option value="all">Type: All</option>' + YGO_TYPES.map(t => '<option value="' + t + '"' + (dbClassFilter === t ? " selected" : "") + '>' + t + '</option>').join("");
+    }
     document.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("active-f", b.dataset.f === dbFilter));
     document.querySelectorAll("[data-ef]").forEach(b => b.classList.toggle("active-f", b.dataset.ef === dbEffectFilter));
 
@@ -1525,10 +1555,12 @@
         if (dbEffectFilter === "effect" && !c.isEffect) return false;
         if (dbEffectFilter === "non-effect" && c.isEffect) return false;
       }
+      if ((dbFilter === "spell" || dbFilter === "trap") && dbSubtypeFilter !== "all" && c.subtype !== dbSubtypeFilter) return false;
       if (dbAttrFilter !== "all" && c.attr !== dbAttrFilter) return false;
       if (dbRangeFilter !== "all" && (c.type === "monster" || c.type === "bind") && (c.range || "melee") !== dbRangeFilter) return false;
       if (dbRangeFilter !== "all" && c.type !== "monster" && c.type !== "bind") return false;
-      if (dbClassFilter !== "all" && !c.cardClass.includes(dbClassFilter)) return false;
+      if ((dbFilter === "spell" || dbFilter === "trap") && dbSubtypeFilter !== "all" && c.subtype !== dbSubtypeFilter) return false;
+      if (dbFilter !== "spell" && dbFilter !== "trap" && dbClassFilter !== "all" && !c.cardClass.includes(dbClassFilter)) return false;
       if (q && !c.name.toLowerCase().includes(q) && !c.cardClass.toLowerCase().includes(q) && !(c.attr || "").toLowerCase().includes(q) && !(c.range || "").toLowerCase().includes(q)) return false;
       return true;
     });
@@ -1567,10 +1599,15 @@
   $("db-search").oninput = e => { dbSearch = e.target.value; renderDB(); };
   $("db-attr-filter").onchange = e => { dbAttrFilter = e.target.value; renderDB(); };
   $("db-range-filter").onchange = e => { dbRangeFilter = e.target.value; renderDB(); };
-  $("db-class-filter").onchange = e => { dbClassFilter = e.target.value; renderDB(); };
+  $("db-class-filter").onchange = e => {
+    if (dbFilter === "spell" || dbFilter === "trap") dbSubtypeFilter = e.target.value;
+    else dbClassFilter = e.target.value;
+    renderDB();
+  };
   $("db-sort").onchange = e => { dbSort = e.target.value; renderDB(); };
-  document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { dbFilter = b.dataset.f; renderDB(); });
+  document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { dbFilter = b.dataset.f; dbSubtypeFilter = "all"; dbClassFilter = "all"; renderDB(); });
   document.querySelectorAll("[data-ef]").forEach(b => b.onclick = () => { dbEffectFilter = b.dataset.ef; renderDB(); });
+  document.querySelectorAll("[data-sf]").forEach(b => b.onclick = () => { dbSubtypeFilter = b.dataset.sf; renderDB(); });
   $("v-add").onclick = () => {
     if (dbSlot < STARTERS.length) return;
     const d = customDecks[dbSlot - STARTERS.length], c = byId(viewId); if (!c) return;
