@@ -2664,7 +2664,7 @@
       const defC = G.p2.mon[defIdx];
       if (!defC) return;
       const defRange = inferRange(defC.name, defC.cardClass, defC.desc, defC.range);
-      if (!canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : null)) {
+      if (!canAttackTargetRange(atkRange, defRange, atkC.id)) {
         return modal("Out of Range", atkC.name + " (" + atkRange.toUpperCase() + ") cannot attack " + defC.name + " (FLYER). Use a Flyer or Ranged Fable.");
       }
     }
@@ -2748,7 +2748,7 @@
     const oppMons = opp.mon.map((m, i) => {
       if (!m) return null;
       const defRange = inferRange(m.name, m.cardClass, m.desc, m.range);
-      return canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : null) ? { m, i } : null;
+      return canAttackTargetRange(atkRange, defRange, atkC.id) ? { m, i } : null;
     }).filter(Boolean);
     const hasAnyOppMon = opp.mon.some(Boolean);
     if (hasAnyOppMon && !oppMons.length) { atkC.attacked = true; addLog(atkC.name + " (" + atkRange.toUpperCase() + ") has no in-range target.", cpu.name, "p2"); aiTimer = setTimeout(stepAIAttack, 700); return; }
@@ -2807,6 +2807,7 @@
     const lbl = document.createElement("span"); lbl.className = "muted"; lbl.style.marginRight = "6px"; lbl.textContent = G.p2.name + "'s Hand (" + count + "):"; oppHandEl.appendChild(lbl);
     for (let i = 0; i < count; i++) { const b = document.createElement("div"); b.className = "opp-card-back"; oppHandEl.appendChild(b); }
 
+    if (bannerLock && !$("phase-banner").classList.contains("show")) bannerLock = false;
     const locked = G.over || waitingForTrap || pendingFlipPause || bannerLock || matchClosed;
     $("btn-battle").disabled = !mine || G.turn === 1 || G.phase === "Battle" || locked;
     $("btn-main2").disabled = !mine || G.phase !== "Battle" || locked;
