@@ -2828,6 +2828,25 @@
           if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid }); sync(null, anims); if (triggerFlipOnReveal("p2", defC, { source: "attack" }, finishHeal)) { renderDuel(); return; } }
           finishHeal(); return;
         }
+      } else if (tr.eff === "taking_with_me") {
+        if (defIdx >= 0 && G.p2.mon[defIdx]) {
+          const defC = G.p2.mon[defIdx];
+          const finishTaking = () => {
+            if (defC) defC.faceDown = false;
+            resolveBattlePair("p1", atkIdx, "p2", defIdx, anims);
+            if (G.p1.mon[atkIdx]) {
+              cleanupEquips("p1", atkC.uid); sendToGY("p1", atkC); G.p1.mon[atkIdx] = null;
+              triggerAnim("hit", atkC.uid); anims.push({ kind: "hit", uid: atkC.uid });
+              addLog("Taking You With Me destroyed " + atkC.name + "!", G.p2.name, "p2");
+            }
+            if (checkMatchOver(anims)) return;
+            sync(null, anims); renderDuel();
+          };
+          if (defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid }); sync(null, anims); if (triggerFlipOnReveal("p2", defC, { source: "attack" }, finishTaking)) { renderDuel(); return; } }
+          finishTaking();
+          modal("Trap Activated!", G.lastLog, null, true);
+          return;
+        }
       } else if (tr.eff === "reverse_wipe") {
         G.p1.mon.forEach((m, mi) => { if (m) { cleanupEquips("p1", m.uid); sendToGY("p1", m); G.p1.mon[mi] = null; triggerAnim("hit", m.uid); anims.push({ kind: "hit", uid: m.uid }); } });
       } else if (tr.eff === "negate_burn") G.p1.lp = Math.max(0, G.p1.lp - tr.val); else if (tr.eff === "negate_heal") G.p2.lp += tr.val; else if (tr.eff === "destroy_atk") { cleanupEquips("p1", atkC.uid); sendToGY("p1", atkC); G.p1.mon[atkIdx] = null; } else if (tr.eff === "reflect") G.p1.lp = Math.max(0, G.p1.lp - atkVal);
@@ -2939,7 +2958,22 @@
       afterAttack(); return;
     }
     if (tr.eff === "taking_with_me") {
-      if (atkC) { cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null; triggerAnim("hit", atkC.uid); addLog("Taking You With Me destroyed " + atkC.name + "!", G.p1.name, "p1"); }
+      if (defIdx >= 0 && G.p1.mon[defIdx]) {
+        const defC = G.p1.mon[defIdx];
+        const finishAITaking = () => {
+          if (defC) defC.faceDown = false;
+          resolveBattlePair("p2", atkIdx, "p1", defIdx, null);
+          if (G.p2.mon[atkIdx]) {
+            cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null;
+            triggerAnim("hit", atkC.uid);
+            addLog("Taking You With Me destroyed " + atkC.name + "!", G.p1.name, "p1");
+          }
+          afterAttack();
+        };
+        if (defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishAITaking)) return; }
+        finishAITaking();
+        return;
+      }
     } else if (tr.eff === "reverse_wipe") { G.p2.mon.forEach((m, mi) => { if (m) { cleanupEquips("p2", m.uid); sendToGY("p2", m); G.p2.mon[mi] = null; triggerAnim("hit", m.uid); } }); } else if (tr.eff === "destroy_atk") { cleanupEquips("p2", atkC.uid); sendToGY("p2", atkC); G.p2.mon[atkIdx] = null; } else if (tr.eff === "negate_heal") G.p1.lp += tr.val; else if (tr.eff === "negate_burn") G.p2.lp = Math.max(0, G.p2.lp - tr.val); afterAttack(); return; }
     if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p2.name, "p2"); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); afterAttack(); return; }
     const defC = G.p1.mon[defIdx], finishPair = () => { if (defC) defC.faceDown = false; resolveBattlePair("p2", atkIdx, "p1", defIdx, null); afterAttack(); };
