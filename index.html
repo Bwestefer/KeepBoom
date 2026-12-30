@@ -1006,7 +1006,7 @@
     M("x4","Bog-Bound Revenant","Zombie",4,1700,900,"Undead soldier raised from the earth.", false, "EARTH", "melee"),
     M("x5","Necro-Lore Scholar","Spellcaster",4,700,900,"When destroyed from the field, Special Summon 1 Zombie Fable from your Deck; if its ATK is over 1500, it drops to 1500 and cannot increase until destroyed.", true, "LIGHT", "ranged"),
     T("x6","Taking You With Me","Normal","taking_with_me",0,"When a Fable you control is destroyed by battle, destroy the opponent's Fable that destroyed it.","attack",0),
-    B("x7","Dread Necro-Wyvern","Zombie/Dragon",8,2800,2100,"Tomb King Grok + Ash Wyvern.", "DARK", "flyer"),
+    M("x7","Bramble-Shield Treant","Plant",3,1200,1500,"If a Plant or Insect Fable is destroyed by battle, perform damage calculation as normal, then destroy this card instead.",true,"EARTH","melee"),
     M("x8","Sunken Grave Robber","Zombie",4,1200,900,"Limit 1. Ignition: Return 1 Trap card from your GY to your hand.", true, "WATER", "melee"),
     M("x9","Twice-Risen Husk","Zombie",2,300,200,"Must be destroyed twice in battle before going to the GY (no LP damage on first death). All Zombie Fables you control gain +200 ATK.", true, "EARTH", "melee"),
     B("x10","Ironhide Mastodon","Beast",6,200,3000,"Limit 1. Towering EARTH Beast wall.", "EARTH", "melee"),
@@ -2270,6 +2270,27 @@
       }
     }
     checkDragonLadderSearch(atkSide, !G[defSide].mon[defIdx], !G[atkSide].mon[atkIdx]);
+    function applyTreantSubstitution(side, deadCard) {
+      if (!deadCard) return;
+      const cls = String(deadCard.cardClass || "");
+      if (!(cls.includes("Plant") || cls.includes("Insect"))) return;
+      if (deadCard.id === "x7") return;
+      for (const s of ["p1", "p2"]) {
+        const tIdx = G[s].mon.findIndex(m => m && !m.faceDown && m.id === "x7");
+        if (tIdx !== -1) {
+          const treant = G[s].mon[tIdx];
+          cleanupEquips(s, treant.uid);
+          sendToGY(s, treant);
+          G[s].mon[tIdx] = null;
+          triggerAnim("hit", treant.uid);
+          if (anims) anims.push({ kind: "hit", uid: treant.uid });
+          addLog("Bramble-Shield Treant absorbed the battle destruction for " + deadCard.name + "!", G[s].name, s);
+          break;
+        }
+      }
+    }
+    if (!G[defSide].mon[defIdx]) applyTreantSubstitution(defSide, defC);
+    if (!G[atkSide].mon[atkIdx]) applyTreantSubstitution(atkSide, atkC);
     const killCount = (!G[defSide].mon[defIdx] ? 1 : 0) + (!G[atkSide].mon[atkIdx] ? 1 : 0);
     if (killCount > 0) {
       ["p1", "p2"].forEach(s => {
