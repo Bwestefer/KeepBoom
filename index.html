@@ -1025,7 +1025,7 @@
     S("s10","Firebolt","Normal","burn",500,"Deal 500 damage to your opponent's LP."), S("s11","Blood-Tally Altar","Continuous","kill_heal",100,"Continuous: Each time a Fable is destroyed by battle while this card is face-up, gain +100 LP."), S("s12","Arcane Dampener","Continuous","weaken_spellcaster",0,"Continuous: Spellcaster Fables on the field lose 300 ATK and 500 DEF. When this card leaves the field, stats return to normal."),
     S("s13","Soul Draw","Normal","draw",1,"Draw 1 card."), S("s14","Dragonbane Shackles","Continuous","weaken_dragon",0,"Continuous: Dragon Fables on the field lose 200 ATK and 300 DEF. When this card leaves the field, stats return to normal."), S("s15","Demolition Charge","Normal","pop",1,"Limit 1. Destroy 1 face-up Fable."),
     S("s16","Back-Alley Shakedown","Normal","pop_st",1,"Destroy 1 set Spell or Trap."), M("s17","Webspinner Fiend","Fiend",3,800,1400,"Continuous Effect: All Insect Fables you control gain +400 ATK and +400 DEF.", true, "EARTH", "melee"), S("s18","Clear the Panel","Normal","pop",1,"Limit 1. Destroy 1 opponent Fable."),
-    S("s19","Heavy Rain","Normal","pop_st",1,"Limit 1. Destroy 1 opponent Spell/Trap."), S("s20","Emberbrand Greatsword","Equip","equip_fire_atk",700,"Equip (FIRE Fable): Equipped FIRE Fable gains +700 ATK.","all"), S("s21","Quick March","Normal","heal",0,"Gain +300 LP and rally your squad."),
+    S("s19","Heavy Rain","Normal","pop_st",1,"Limit 1. Destroy 1 opponent Spell/Trap."), S("s20","Emberbrand Greatsword","Equip","equip_fire_atk",700,"Limit 1. Equip (FIRE Fable): Equipped FIRE Fable gains +700 ATK.","all"), S("s21","Quick March","Normal","heal",0,"Gain +300 LP and rally your squad."),
     S("s22","Smoke Flare","Normal","heal",0,"Gain +400 LP."), S("s23","Supply Drop","Normal","draw",1,"Draw 1 card."), S("s24","Blaze Strike","Normal","pop",1,"Destroy 1 opponent Fable."),
     S("s25","Oathbreaker","Normal","pop_st",1,"Limit 2. Destroy 1 opponent Spell/Trap."), S("s26","Nova Burst","Normal","burn",800,"Deal 800 burn damage."), S("s27","Royal Command","Normal","heal",500,"Gain +500 LP."),
     S("s28","Round Table Banner","Continuous","atk_class",350,"Continuous: All your Warrior Fables gain +350 ATK.","Warrior"),
@@ -1095,18 +1095,18 @@
     T("t21","Pitfall","Normal","destroy_atk",0,"When opp summons 1500+ ATK Fable, destroy it.","summon",1500),
     T("t22","Graveyard Anchor","Continuous","gy_anchor",0,"Continuous: Activate during your Main Phase to revive 1 Fable from either GY. When this card is destroyed, destroy that Fable.","manual",0),
     T("t23","Gravity Snare","Normal","negate_heal",0,"Negate summon response.","summon",0),
-    T("t24","Lockdown","Normal","negate_heal",0,"Negate effect.","other",0),
+    S("t24","ATK and DEF Switch","Normal","swap_all_stats",0,"All monsters on the field swap their ATK and DEF until the end of the next turn."),
     T("t25","False Flag","Normal","negate_heal",0,"Negate effect.","other",0),
     T("t26","Shatter Ward","Normal","negate_burn",500,"Deal 500 burn.","other",0),
-    T("t27","Doom Switch","Normal","destroy_atk",0,"Destroy summoned Fable.","summon",0),
+    S("t27","I'll Just Borrow That","Normal","borrow_tribute",0,"You can use 1 opponent Fable on the field as a Tribute this turn."),
     T("t28","Healing Barrier","Normal","heal_battle_dmg",0,"When your opponent attacks, battle still occurs, but instead of losing LP from battle damage, you gain that much LP.","attack",0),
     T("t29","Snare Line","Normal","negate_burn",400,"Deal 400 burn.","summon",0),
-    T("t30","Backlash","Normal","reflect",0,"Reflect damage.","other",0),
+    M("t30","Needle-Dart Mantis","Insect",3,300,100,"Ranged. Can attack your opponent's LP directly.",true,"WIND","ranged"),
     T("t31","Iron Net","Normal","negate_heal",0,"Negate effect.","other",0),
     T("t32","Static Field","Normal","negate_burn",200,"Deal 200 burn.","attack",0),
     T("t33","Bone Trap","Normal","destroy_atk",0,"Destroy GY-revived Fable.","summon",0),
     T("t34","Barrel Roll","Normal","negate_heal",0,"Negate effect.","other",0),
-    T("t35","Magic Snare","Normal","destroy_atk",0,"Destroy target.","other",0),
+    T("t35","Magic Snare","Normal","destroy_atk",0,"Limit 1 per phase. Destroy target.","other",0),
     T("t36","Bind Ambush","Normal","negate_heal",0,"Negate attack.","attack",0),
     T("t37","Spell Shield","Normal","negate_heal",0,"Negate Spell.","other",0),
     T("t38","Dragon's Roar","Normal","negate_heal",0,"Negate effect.","other",0),
@@ -2332,7 +2332,7 @@
       targets.forEach(t => wrap.appendChild(makePickRow(t.label, t.m, null, "Flip Down", "primary", () => { closeModal(); placeOrActivateSpell(card, fromHand, idx, null); t.m.faceDown = true; t.m.pos = "def"; t.m.flipTriggered = false; addLog("flipped " + t.m.name + " face-down.", G.p1.name, "p1"); triggerAnim("flip", t.m.uid); showClashBeam("fx"); sync(null, [{ kind: "flip", uid: t.m.uid }]); renderDuel(); }, true)));
       modal(card.name, "Pick a face-up Fable:", wrap, true); return;
     }
-    if (card.eff === "atk_class" || card.eff === "def_class" || card.eff === "bunker_lock" || card.eff === "turret_buff" || card.eff === "reinforce_wall" || card.eff === "weaken_dragon" || card.eff === "weaken_spellcaster" || card.eff === "kill_heal") { placeOrActivateSpell(card, fromHand, idx, null); addLog("activated " + card.name + ".", G.p1.name, "p1"); showClashBeam("fx"); showFXCallout(card.name + " Active"); sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel(); return; }
+    if (card.eff === "atk_class" || card.eff === "def_class" || card.eff === "bunker_lock" || card.eff === "turret_buff" || card.eff === "reinforce_wall" || card.eff === "weaken_dragon" || card.eff === "weaken_spellcaster" || card.eff === "kill_heal" || card.eff === "borrow_tribute") { placeOrActivateSpell(card, fromHand, idx, null); addLog("activated " + card.name + ".", G.p1.name, "p1"); showClashBeam("fx"); showFXCallout(card.name + " Active"); sync(null, [{ kind: "lay", uid: card.uid }]); renderDuel(); return; }
     if (card.eff === "equip_fire_atk") {
       const targets = G.p1.mon.map((m, i) => (m && !m.faceDown && m.attr === "FIRE") ? { m, i } : null).filter(Boolean);
       if (!targets.length) return modal("No Valid Target", "Requires a face-up FIRE Fable.");
@@ -2424,6 +2424,20 @@
         sync(null, anims); renderDuel();
       }, true)));
       modal("Shadow Storm", "Choose 1 card from your hand to discard (pays 300 LP and destroys all opponent Fables):", wrap, true); return;
+    }
+    if (card.eff === "swap_all_stats") {
+      placeOrActivateSpell(card, fromHand, idx, null);
+      ["p1", "p2"].forEach(side => {
+        G[side].mon.forEach(m => {
+          if (m) {
+            const tmp = m.atk; m.atk = m.def; m.def = tmp;
+            m.swapUntilTurn = G.turn + 1;
+          }
+        });
+      });
+      addLog("activated ATK and DEF Switch! All monsters swapped ATK/DEF until the end of next turn.", G.p1.name, "p1");
+      showClashBeam("fx"); showFXCallout("ATK & DEF Swapped!");
+      sync(); renderDuel(); return;
     }
     if (card.eff === "pop") {
       const targets = G.p2.mon.map((m, i) => m ? { m, i } : null).filter(Boolean); if (!targets.length) return modal("No Valid Target", "No opponent Fables.");
@@ -2609,7 +2623,7 @@
   }
   function finishEndTurn() {
     selHand = selField = selFieldST = selAtk = null; G.turn++; G.active = "p2"; G.phase = "Main 1"; G.summonUsed = false;
-    G.p1.mon.forEach((m, mi) => { if (m && m.rentalTurn && m.rentalTurn < G.turn) { cleanupEquips("p1", m.uid); sendToGY("p2", m); G.p1.mon[mi] = null; return; } if (m) { m.tempAtk = 0; if (!m.faceDown) m.faceUpTurns = (m.faceUpTurns || 0) + 1; if (m.sleepTurns) m.sleepTurns = Math.max(0, m.sleepTurns - 1); if (m.skipBattleTurns) m.skipBattleTurns = Math.max(0, m.skipBattleTurns - 1); } });
+    G.p1.mon.forEach((m, mi) => { if (m && m.rentalTurn && m.rentalTurn < G.turn) { cleanupEquips("p1", m.uid); sendToGY("p2", m); G.p1.mon[mi] = null; return; } if (m) { if (m.swapUntilTurn && m.swapUntilTurn < G.turn) { const tmp = m.atk; m.atk = m.def; m.def = tmp; m.swapUntilTurn = 0; } m.tempAtk = 0; if (!m.faceDown) m.faceUpTurns = (m.faceUpTurns || 0) + 1; if (m.sleepTurns) m.sleepTurns = Math.max(0, m.sleepTurns - 1); if (m.skipBattleTurns) m.skipBattleTurns = Math.max(0, m.skipBattleTurns - 1); } });
     G.p2.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; if (!m.faceDown) m.faceUpTurns = (m.faceUpTurns || 0) + 1; if (m.sleepTurns) m.sleepTurns = Math.max(0, m.sleepTurns - 1); if (m.skipBattleTurns) m.skipBattleTurns = Math.max(0, m.skipBattleTurns - 1); } });
     const sunrootP2 = G.p2.mon.some(m => m && !m.faceDown && m.id === "cb34");
     if (sunrootP2) { const gain = G.p2.mon.filter(Boolean).length * 50; G.p2.lp += gain; addLog("Sunroot Hierophant healed +" + gain + " LP!", G.p2.name, "p2"); }
@@ -2710,7 +2724,7 @@
       G[side][isMon ? "mon" : "st"].forEach((c, i) => {
         const z = document.createElement("div");
         const defRange = (c && isMon) ? inferRange(c.name, c.cardClass, c.desc, c.range) : "melee";
-        const oppHasNoFables = side === "p2" && isMon && !G.p2.mon.some(Boolean);
+        const oppHasNoFables = side === "p2" && isMon && (!G.p2.mon.some(Boolean) || (atkCard && atkCard.id === "t30"));
         const hi = !!(atkCard && side === "p2" && isMon && ((c && canAttackTargetRange(atkRange, defRange)) || oppHasNoFables));
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         const isHorizDef = !!(c && isMon && (c.faceDown || c.pos === "def"));
@@ -2733,7 +2747,7 @@
         } else z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + '"><div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
         z.onclick = () => {
           if (locked) return;
-          if (mine && G.phase === "Battle" && isMon) { if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) { selAtk = i; selHand = selField = selFieldST = null; renderDuel(); return; } if (side === "p2" && selAtk !== null) { if (c) { declareAttack(selAtk, i); return; } if (!G.p2.mon.some(Boolean)) { declareAttack(selAtk, -1); return; } } }
+          if (mine && G.phase === "Battle" && isMon) { if (side === "p1" && c && !c.faceDown && c.pos === "atk" && !c.attacked) { selAtk = i; selHand = selField = selFieldST = null; renderDuel(); return; } if (side === "p2" && selAtk !== null) { if (c) { declareAttack(selAtk, i); return; } if (!G.p2.mon.some(Boolean) || (atkCard && atkCard.id === "t30")) { declareAttack(selAtk, -1); return; } } }
           if (side === "p1" && isMon && c) { selHand = selFieldST = null; selField = i; renderDuel(); return; }
           if (side === "p1" && !isMon && c) { selHand = selField = null; selFieldST = i; renderDuel(); return; }
           if (c && !c.faceDown) viewCardPopup(c, side);
