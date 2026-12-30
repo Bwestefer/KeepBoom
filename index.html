@@ -1020,7 +1020,7 @@
     M("x18","Pyre-Draw Revenant","Zombie",4,1600,1500,"When you draw a card while this card is face-up, gain +200 LP, but skip your Main Phase 2.", true, "FIRE", "melee"),
     S("x19","Spell-Breaker Lens","Quick-Play","spell_lens",0,"Quick-Play: Counter a Spell activation from hand/field; or in Main Phase, flip 1 face-down S/T (if Trap, flip it back face-down)."),
     M("x20","Canopy Stalker","Plant",4,1200,300,"While you control a Plant Fable, this card cannot be targeted by attacks.",true,"EARTH","melee"),
-    M("cb35","Aetherbrew Sovereign","Spellcaster",2,400,100,"FLIP: Look at your opponent's hand, pick 1 card and return it to their deck, then shuffle their deck.", true, "DARK", "ranged"),
+    M("cb35","Aetherbrew Sovereign","Spellcaster",2,400,100,"FLIP: Look at your opponent's hand and choose 1 card to discard to their Graveyard.", true, "DARK", "ranged"),
     M("m142","Chrysalis Veil","Insect",2,200,400,"Limit 1. If this card stays face-up on the field for 4 turns without being destroyed: Special Summon 1 Monarchwing Morpho from your hand, deck, or GY.", true, "EARTH", "melee"),
     M("cb36","Dusk Drake, the Bound Sovereign","Spellcaster",4,1900,2400,"Limit 1. No effect.", false, "DARK", "ranged"),
     M("m143","Cretaceous Titan","Dinosaur",8,2900,2200,"2 Tributes. Gains +100 DEF for each Dinosaur in your Graveyard.",true,"EARTH","melee"),
@@ -1033,7 +1033,7 @@
     S("s6","Death Sentence","Normal","destroy_min_atk",0,"Limit 1. Destroy the opponent Fable with the lowest ATK."),
     S("s7","Healing Mist","Normal","heal",1000,"Gain +1000 LP."), S("s8","Goblin Peek","Quick-Play","peek_set",0,"Quick-Play: When your opponent sets a Spell or Trap face-down, inspect 1 face-down Spell/Trap they control, then flip it back face-down."), S("s9","Shadow Storm","Normal","shadow_storm",300,"Limit 1. Pay 300 LP, discard 1 card from your hand, and destroy all face-up Fables on your opponent's side of the field."),
     S("s10","Firebolt","Normal","burn",500,"Deal 500 damage to your opponent's LP."), S("s11","Blood-Tally Altar","Continuous","kill_heal",100,"Continuous: Each time a Fable is destroyed by battle while this card is face-up, gain +100 LP."), S("s12","Arcane Dampener","Continuous","weaken_spellcaster",0,"Continuous: Spellcaster Fables on the field lose 300 ATK and 500 DEF. When this card leaves the field, stats return to normal."),
-    S("s13","Soul Draw","Normal","draw",1,"Draw 1 card."), S("s14","Dragonbane Shackles","Continuous","weaken_dragon",0,"Continuous: Dragon Fables on the field lose 200 ATK and 300 DEF. When this card leaves the field, stats return to normal."), S("s15","Demolition Charge","Normal","pop",1,"Limit 1. Destroy 1 face-up Fable."),
+    M("s13","Rift-Claw Velociraptor","Dinosaur",4,1650,900,"When Normal Summoned, you may send 1 Dinosaur from your Deck to the GY.",true,"EARTH","ranged"), S("s14","Dragonbane Shackles","Continuous","weaken_dragon",0,"Continuous: Dragon Fables on the field lose 200 ATK and 300 DEF. When this card leaves the field, stats return to normal."), S("s15","Demolition Charge","Normal","pop",1,"Limit 1. Destroy 1 face-up Fable."),
     S("s16","Back-Alley Shakedown","Normal","pop_st",1,"Destroy 1 set Spell or Trap."), M("s17","Webspinner Fiend","Fiend",3,800,1400,"Continuous Effect: All Insect Fables you control gain +400 ATK and +400 DEF.", true, "EARTH", "melee"), S("s18","Weak Storm","Normal","bounce_all_st",0,"Return all Spell and Trap cards on the field to their owners' hands."),
     T("s19","Pirate Tool","Normal","negate_trap_400",400,"Negate a Trap card; pay 400 LP.","other",0), S("s20","Emberbrand Greatsword","Equip","equip_fire_atk",700,"Limit 1. Equip (FIRE Fable): Equipped FIRE Fable gains +700 ATK.","all"), S("s21","Trident of the Tides","Equip","equip_water_atk",500,"Limit 1. Equip (WATER Fable): Equipped WATER Fable gains +500 ATK.","all"),
     S("s22","Dragon Claw","Equip","equip_atk",300,"Limit 1. Equip (Dragon): Equipped Dragon Fable gains +300 ATK.","Dragon"), S("s23","Supply Drop","Normal","draw",1,"Draw 1 card."), M("s24","Baby Dino Hatchling","Dinosaur",2,500,300,"When destroyed while face-up in ATK, Special Summon 1 Dragon from your GY with 1500 ATK or less in any position.",true,"EARTH","melee"),
@@ -2160,18 +2160,16 @@
         addLog("Aetherbrew Sovereign FLIP: opponent's hand is empty.", actor, side);
         if (onDone) onDone(false); return false;
       }
-      const shuffleDeckArr = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } };
       pendingFlipPause = true;
       const wrap = document.createElement("div"); wrap.className = "gy-list";
-      G[opp].hand.forEach((hc, hi) => wrap.appendChild(makePickRow(hc.name, hc, null, "Return & Shuffle", "primary", () => {
+      G[opp].hand.forEach((hc, hi) => wrap.appendChild(makePickRow(hc.name, hc, null, "Discard", "primary", () => {
         closeModal(); pendingFlipPause = false;
-        const returned = G[opp].hand.splice(hi, 1)[0];
-        G[opp].deck.push(returned);
-        shuffleDeckArr(G[opp].deck);
-        addLog("Aetherbrew Sovereign returned 1 card (" + returned.name + ") from opponent's hand to their deck & shuffled!", actor, side);
-        sync(); renderDuel(); if (onDone) onDone(true);
+        const discarded = G[opp].hand.splice(hi, 1)[0];
+        sendToGY(opp, discarded);
+        addLog("Aetherbrew Sovereign forced " + G[opp].name + " to discard " + discarded.name + "!", actor, side);
+        sync(null, [{ kind: "fx", uid: card.uid }]); renderDuel(); if (onDone) onDone(true);
       }, true)));
-      modal("FLIP: Aetherbrew Sovereign", "Look at your opponent's hand and pick 1 card to return to their deck (then shuffle):", wrap, false);
+      modal("FLIP: Aetherbrew Sovereign", "Look at your opponent's hand and choose 1 card to discard:", wrap, false);
       return true;
     }
     if (card.id === "x12") {
@@ -2431,6 +2429,16 @@
         }
       });
     }
+    ["p1", "p2"].forEach(s => {
+      const deadAtk = atkSide === s && !G[s].mon[atkIdx] && atkC && atkC.id === "cb21" && (atkC.pos || "atk") === "atk";
+      const deadDef = defSide === s && !G[s].mon[defIdx] && defC && defC.id === "cb21" && (defC.pos || "atk") === "atk";
+      if ((deadAtk || deadDef) && G[s].deck.length) {
+        const dr = G[s].deck.pop();
+        G[s].hand.push(dr);
+        if (s === "p1") triggerAnim("draw", dr.uid);
+        addLog("Eclipse Arcanist drew 1 card when destroyed by battle!", G[s].name, s);
+      }
+    });
     if (deadSides.includes("p1")) triggerDawnbeamBattleEffect("p1");
     else if (deadSides.includes("p2")) triggerDawnbeamBattleEffect("p2");
   }
@@ -2448,6 +2456,20 @@
     G.p1.mon[slot] = card; G.summonUsed = true;
     const liveAtk = getLiveStats("p1", card).atk;
     addLog(faceDown ? "set a Fable in FACE DOWN DEF." : ("summoned " + card.name + " [" + card.range.toUpperCase() + "] in ATK (" + liveAtk + " ATK)."), G.p1.name, "p1");
+    if (!faceDown && card.id === "cb21" && G.p1.deck.length) {
+      const dr = G.p1.deck.pop();
+      G.p1.hand.push(dr);
+      triggerAnim("draw", dr.uid);
+      addLog("Eclipse Arcanist drew 1 card on summon!", G.p1.name, "p1");
+    }
+    if (!faceDown && card.id === "s13") {
+      const dIdx = G.p1.deck.findIndex(c => c && (c.type === "monster" || c.type === "bind") && String(c.cardClass || "").includes("Dinosaur"));
+      if (dIdx !== -1) {
+        const milled = G.p1.deck.splice(dIdx, 1)[0];
+        sendToGY("p1", milled);
+        addLog("Rift-Claw Velociraptor sent " + milled.name + " from Deck to GY!", G.p1.name, "p1");
+      }
+    }
     if (!faceDown && card.id === "t38") {
       const gy = ensureGY("p1");
       const spIdx = gy.findIndex(c => c && c.type === "spell");
@@ -3314,7 +3336,7 @@
         const bp = document.createElement("button"); bp.type = "button"; bp.textContent = c.faceDown ? "Flip Summon (ATK)" : (c.pos === "atk" ? "Switch to Face-Up DEF" : "Switch to Face-Up ATK");
         const lockedDef = !c.faceDown && c.pos === "atk" && c.lockedToAtk;
         bp.disabled = c.switchedTurn === G.turn || c.summonedTurn === G.turn || c.attacked || lockedDef;
-        bp.onclick = () => { const wasFD = c.faceDown; c.faceDown = false; c.pos = wasFD ? "atk" : (c.pos === "atk" ? "def" : "atk"); c.switchedTurn = G.turn; triggerAnim("flip", c.uid); showClashBeam("fx"); selField = null; const handled = wasFD ? triggerFlipOnReveal("p1", c, { source: "flip_summon" }) : false; if (!handled) sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel(); };
+        bp.onclick = () => { const wasFD = c.faceDown; c.faceDown = false; c.pos = wasFD ? "atk" : (c.pos === "atk" ? "def" : "atk"); c.switchedTurn = G.turn; triggerAnim("flip", c.uid); showClashBeam("fx"); selField = null; const handled = wasFD ? (c.id === "cb35" ? (c.flipTriggered = false, triggerFlipEffect("p1", c, { source: "flip_summon" })) : triggerFlipOnReveal("p1", c, { source: "flip_summon" })) : false; if (!handled) sync(null, [{ kind: "flip", uid: c.uid }]); renderDuel(); };
         acts.append(bp);
         if (!c.faceDown && ["m32", "m131", "m135", "cb17", "m141", "m142", "x8", "t54", "t51"].includes(c.id)) {
           const be = document.createElement("button"); be.type = "button"; be.className = "ok";
