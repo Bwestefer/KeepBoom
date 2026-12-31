@@ -520,6 +520,72 @@
   .zone.st-zone .c-tile {
     transform: none !important;
   }
+  .zone .c-tile.c-back::after,
+  .zone .c-tile.c-own-facedown::after {
+    content: "FABLE DUELS";
+  }
+  .zone .c-tile.c-back > *,
+  .zone .c-tile.c-own-facedown > * {
+    display: none !important;
+  }
+  .zone .field-mon-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 5px 6px !important;
+    overflow: hidden;
+  }
+  .zone .field-art-bg {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    opacity: 0.32;
+    pointer-events: none;
+    image-rendering: pixelated;
+    z-index: 0;
+  }
+  .zone .field-mon-card > :not(.field-art-bg) {
+    position: relative;
+    z-index: 1;
+  }
+  .zone .field-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    align-items: center;
+  }
+  .zone .field-name {
+    font-weight: 900;
+    font-size: 0.78rem;
+    line-height: 1.12;
+    color: #fff8e6;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.95);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .zone .field-type {
+    font-size: 0.64rem;
+    line-height: 1.1;
+    color: #f3dfb0;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.95);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .zone .field-stats {
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: #ffe39a;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.95);
+    padding-right: 26px;
+  }
 </style>
 </head>
 <body>
@@ -1317,9 +1383,10 @@
   const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" || c.id === "t35" || c.id === "t44" ? 99 : c.id === "t45" ? 1 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
   const STARTERS = [
-    { name: "Iron & Spellcaster (40)", starter: true, extra: ["x4"], cards: ["m21","m1","m2","m3","m3","m22","m22","m4","m4","m23","m23","m5","m5","m24","m24","m6","m6","m26","m7","m7","m65","m25","s37","s31","s28","s62","s4","s3","s10","s2","s1","s5","s40","t3","t3","t21","t21","t1","t2","t22"] },
-    { name: "Dark & Doomsday (40)", starter: true, extra: ["x2", "x7"], cards: ["m61","m41","m42","m43","m43","m62","m62","m44","m44","m45","m45","m63","m63","m46","m46","m64","m64","m105","m27","m27","m65","m25","s38","s29","s34","s62","s4","s13","s11","s2","s1","s5","s45","t4","t4","t6","t6","t1","t2","t22"] },
-    { name: "Ops & Overdrive (40)", starter: true, extra: ["x20"], cards: ["m101","m81","m82","m82","m83","m83","m84","m84","m102","m102","m85","m85","m103","m103","m88","m88","m86","m104","m104","m87","m65","m25","s39","s30","s32","s62","s4","s8","s3","s2","s1","s5","s43","t5","t5","t7","t7","t1","t2","t22"] }
+    { name: "Vanguard Starter (40)", starter: true, extra: ["bd03", "bd04"], cards: ["m4", "m4", "m5", "m5", "m6", "m6", "m7", "m7", "m8", "m8", "m9", "m9", "m14", "m14", "m15", "m15", "m17", "m17", "m20", "m20", "s28", "s28", "s40", "s40", "s10", "s10", "s60", "s60", "s57", "s57", "s16", "s16", "s25", "s25", "t12", "t12", "t13", "t13", "t6", "t3"] },
+    { name: "Arcane Starter (40)", starter: true, extra: ["bd01", "bd02"], cards: ["m22", "m22", "m23", "m23", "m25", "m25", "m27", "m27", "m28", "m28", "m29", "m29", "m30", "m30", "m31", "m31", "m33", "m33", "m35", "m35", "s31", "s31", "s37", "s37", "s41", "s41", "s10", "s10", "s60", "s60", "s57", "s57", "s16", "s16", "t12", "t12", "t13", "t13", "t49", "t49"] },
+    { name: "Wilds Starter (40)", starter: true, extra: ["bd05", "bd07"], cards: ["m66", "m66", "m67", "m67", "m68", "m68", "m69", "m69", "m70", "m70", "m71", "m71", "m72", "m72", "m73", "m73", "m76", "m76", "m78", "m78", "s34", "s34", "s35", "s35", "s38", "s38", "s42", "s42", "s21", "s57", "s57", "s10", "s25", "s25", "t12", "t12", "t13", "t13", "t6", "t3"] },
+    { name: "Steel Starter (40)", starter: true, extra: ["bd13", "bd14"], cards: ["m82", "m82", "m83", "m83", "m84", "m84", "m85", "m85", "m90", "m90", "m91", "m91", "m92", "m92", "m93", "m93", "m102", "m102", "m103", "m103", "s32", "s32", "s33", "s33", "s39", "s39", "s43", "s43", "s57", "s57", "s10", "s10", "s16", "s16", "t12", "t12", "t13", "t13", "t6", "t3"] }
   ];
 
   let customDecks = null;
@@ -3487,18 +3554,28 @@
         const stateCls = c ? (c.faceDown ? " is-facedown" : " is-faceup") : "";
         const posCls = (c && isMon) ? (c.pos === "def" ? " pos-def" : " pos-atk") : "";
         if (!c) z.textContent = isMon ? "FAB" : "S/T";
-        else if (c.faceDown && !isMon && side === "p2") z.innerHTML = '<div class="c-tile c-back' + stateCls + animCls + '"><span class="pos-tag">SET S/T</span></div>';
-        else if (c.faceDown && !isMon && side === "p1") z.innerHTML = '<div class="c-tile c-own-facedown' + stateCls + animCls + '"><div><span class="pos-tag">SET S/T</span></div><div><strong>' + c.name + '</strong></div></div>';
-        else if (c.faceDown && side === "p2") z.innerHTML = '<div class="c-tile c-back' + stateCls + posCls + animCls + '"><span class="pos-tag">FACE DOWN DEF</span></div>';
-        else if (c.faceDown && side === "p1") z.innerHTML = '<div class="c-tile c-own-facedown' + stateCls + posCls + animCls + '"><div><span class="pos-tag">FACE DOWN DEF</span></div><div>' + c.name + "</div></div>";
+        else if (c.faceDown && !isMon && side === "p2") z.innerHTML = '<div class="c-tile c-back' + stateCls + animCls + '"></div>';
+        else if (c.faceDown && !isMon && side === "p1") z.innerHTML = '<div class="c-tile c-own-facedown' + stateCls + animCls + '"></div>';
+        else if (c.faceDown && side === "p2") z.innerHTML = '<div class="c-tile c-back' + stateCls + posCls + animCls + '"></div>';
+        else if (c.faceDown && side === "p1") z.innerHTML = '<div class="c-tile c-own-facedown' + stateCls + posCls + animCls + '"></div>';
         else if (c.type === "monster" || c.type === "bind") {
-          const st = getLiveStats(side, c), posLabel = formatPosLabel(c);
-          const atkTxt = st.atkBonus ? ('<span class="boosted">' + st.atk + "</span>") : st.atk;
-          const defTxt = st.defBonus ? ('<span class="boosted">' + st.def + "</span>") : st.def;
-          const art = cardSprite(c.id), artImg = art ? '<img class="tile-art" src="' + art + '" alt="">' : "";
-          const rngTag = '<span class="rng-tag rng-' + defRange + '">' + defRange + '</span>';
-          z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + stateCls + posCls + animCls + '">' + artImg + '<div><span class="pos-tag">' + posLabel + '</span>' + rngTag + ' <strong>' + c.name + "</strong></div><div>" + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : (c.id === "cb34" && (c.attacksUsed || 0) === 1 ? " • 1 ATK LEFT" : "")) + "</div></div>";
-        } else { const art = cardSprite(c.id), artImg = art ? '<img class="tile-art" src="' + art + '" alt="">' : ''; z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + '">' + artImg + '<div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>"; }
+          const st = getLiveStats(side, c), posLabel = formatPos(c), rngTag = '<span class="rng-tag rng-' + defRange + '">' + defRange + '</span>';
+          const attrTag = '<span class="attr-badge attr-' + (c.attr || "EARTH") + '">' + (c.attr || "EARTH") + '</span>';
+          const atkTxt = st.atk > c.atk ? ('<span class="boosted">' + st.atk + '</span>') : st.atk;
+          const defTxt = st.def > c.def ? ('<span class="boosted">' + st.def + '</span>') : st.def;
+          const art = cardSprite(c.id), artBg = art ? ('<img class="field-art-bg" src="' + art + '" alt="">') : '';
+          const atkFlag = c.attacked ? " • ATKED" : (c.id === "cb34" && (c.attacksUsed || 0) === 1 ? " • 1 ATK LEFT" : "");
+          z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + ' field-mon-card">' +
+            artBg +
+            '<div class="field-top"><span class="pos-tag">' + posLabel + '</span>' + rngTag + attrTag + '</div>' +
+            '<div class="field-name">' + c.name + '</div>' +
+            '<div class="field-type">Lv' + (c.lv || 0) + ' • ' + (c.cardClass || "Fable") + '</div>' +
+            '<div class="field-stats">' + atkTxt + '/' + defTxt + atkFlag + '</div>' +
+          '</div>';
+        } else {
+          const art = cardSprite(c.id), artImg = art ? '<img class="tile-art" src="' + art + '" alt="">' : '';
+          z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + '">' + artImg + '<div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
+        }
         z.onclick = () => {
           if (locked) return;
           if (mine && String(G.phase || "").toLowerCase() === "battle" && isMon) {
