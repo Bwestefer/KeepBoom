@@ -1175,7 +1175,7 @@
     x17: ["m1", "m63"], x18: ["m61", "m120"], x19: ["m21", "m62"], x20: ["m81", "m102"],
   };
 
-  const SPRITES = {};
+  const SPRITES = { s2: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACn0lEQVR4nGNgGAWjgCLASAtD//+69B+rZWx6VLePqgb+f9GE1eEYlkrU0STghiSgTRJ6UOGI00KFjv3UtItqHsDnaJyWU8EzFHsAm8MfXnuyD5taeS0ZJ6yOoMAjLORqJCfECZlFjkfIigFCjv/2xQZrDHDxHMEaAygOItETTKQoZmAg7HhcyYeQHLHmowOcSejHn/9Yy/SfaHz2J5UEQxUf+CnTjuGpH3/aMdRxsDBiTS0kx8BgA2RnYlyAw2IOw2cY+1ISAwMDA8MPvXkQvpQLA8OnBqrah+GBW0++/mdgYGB49OIbUQaoUugAYu2BuUtNhhslKQ35JDTqgYEGGHlATYabcfaas0Q1i1NMVlNUhDIwMDCo/ml2mnMmlGD9wMDAwJAaYoxRlA75GBjyHsBaD8CiClZ0YQOqf5opTj4wkGKy2uk2Sy3OZIRedCIDqsVA7w67fS/5GlAc8UNvHrwSg4GXfA37enfYEZXmiQF4a2KYz6nZdMYFcMUoodYpUTFATjt9yV/2sFc87M2veNibl/xlDyNVP7H2Et0WYlTo2E8oJpasQkoZwZ645Yi0jxh1JOUBanfIqWEPTXpkvdztIm78DLrIYrs+Mlwu/lr5hqCDaN0jI8cSWppLdn8AZhk1SihKAoTq40LYkg8MoCejQTEuhA56Xv8PxeeBElHG1dS0j+gktGnfOZRmhZ+T0aAYoCUqE5c1TcFoEyGLfTgQ9R+GcYU+AwMDgxs/g27P6/+h5DkVOyA6Bo4cOYYhFhRXAPXEK7hYQ0phLRHGUS32qDIqkTRPjCT1XVpaeDtMZdeuEe3BId8fGPIewIiqhDAfovrDAwUWrNoyOi40qAA8Ogy01AZ10kEHF67dYmRgGAYxMOqBgQZD3gNDHgAAMs7fzgqeibcAAAAASUVORK5CYII=" };
   const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" || c.id === "t35" ? 99 : c.id === "t45" ? 1 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
@@ -3295,7 +3295,7 @@
           const art = cardSprite(c.id), artImg = art ? '<img class="tile-art" src="' + art + '" alt="">' : "";
           const rngTag = '<span class="rng-tag rng-' + defRange + '">' + defRange + '</span>';
           z.innerHTML = '<div class="c-tile c-' + c.type + (c.isEffect ? " has-effect" : "") + stateCls + posCls + animCls + '">' + artImg + '<div><span class="pos-tag">' + posLabel + '</span>' + rngTag + ' <strong>' + c.name + "</strong></div><div>" + atkTxt + "/" + defTxt + (c.attacked ? " • ATKED" : (c.id === "cb34" && (c.attacksUsed || 0) === 1 ? " • 1 ATK LEFT" : "")) + "</div></div>";
-        } else z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + '"><div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>";
+        } else { const art = cardSprite(c.id), artImg = art ? '<img class="tile-art" src="' + art + '" alt="">' : ''; z.innerHTML = '<div class="c-tile c-' + c.type + stateCls + animCls + '">' + artImg + '<div><span class="pos-tag">FACE UP S/T</span> <strong>' + c.name + "</strong></div><div>" + (c.subtype || c.type).toUpperCase() + "</div></div>"; }
         z.onclick = () => {
           if (locked) return;
           if (mine && String(G.phase || "").toLowerCase() === "battle" && isMon) {
