@@ -346,7 +346,7 @@
 
   .c-tile.just-drawn { animation: drawSlide 0.9s ease-out; }
   @keyframes drawSlide { 0% { opacity: 0; transform: translateX(64px) translateY(-36px) scale(0.72); } 100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); } }
-  .c-tile.just-laid { animation: cardLay 0.95s cubic-bezier(0.22, 1, 0.36, 1); }
+  .c-tile.just-laid { animation: cardLay 0.95s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
   @keyframes cardLay { 0% { opacity: 0; transform: scale(1.65) translateY(30px); box-shadow: 0 0 32px rgba(240,192,90,1); } 55% { opacity: 1; transform: scale(0.92) translateY(-3px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
   .c-tile.just-flipped { animation: cardFlip 1.25s ease-in-out; }
   @keyframes cardFlip { 0% { transform: rotateY(90deg) scale(1.25); opacity: 0.35; } 45% { transform: rotateY(-18deg) scale(1.22); opacity: 1; } 100% { transform: rotateY(0deg) scale(1); opacity: 1; } }
@@ -681,7 +681,7 @@
 
   .c-tile.just-drawn { animation: drawSlide 0.9s ease-out; }
   @keyframes drawSlide { 0% { opacity: 0; transform: translateX(64px) translateY(-36px) scale(0.72); } 100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); } }
-  .c-tile.just-laid { animation: cardLay 0.95s cubic-bezier(0.22, 1, 0.36, 1); }
+  .c-tile.just-laid { animation: cardLay 0.95s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards; }
   @keyframes cardLay { 0% { opacity: 0; transform: scale(1.65) translateY(30px); box-shadow: 0 0 32px rgba(240,192,90,1); } 55% { opacity: 1; transform: scale(0.92) translateY(-3px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
   .c-tile.just-flipped { animation: cardFlip 1.25s ease-in-out; }
   @keyframes cardFlip { 0% { transform: rotateY(90deg) scale(1.25); opacity: 0.35; } 45% { transform: rotateY(-18deg) scale(1.22); opacity: 1; } 100% { transform: rotateY(0deg) scale(1); opacity: 1; } }
@@ -854,6 +854,100 @@
   .zone.st-zone .c-tile {
     transform: none !important;
   }
+
+  /* Final mobile override: show all 5 zones per row and all 7+ cards in hand without scrolling */
+  @media (max-width: 959px) {
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      padding: 2px;
+      overflow: hidden;
+    }
+    .wrap, #s-duel.active, #s-duel .duel-layout, #s-duel .duel-wrap {
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      max-height: 100%;
+      margin: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    #s-duel .board-half {
+      flex: 1 1 0;
+      min-height: 0;
+      padding: 2px;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    #s-duel .zrow {
+      display: grid !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      gap: 2px !important;
+      flex: 1 1 0;
+      min-height: 0;
+      margin: 0 !important;
+    }
+    #s-duel .zone {
+      width: 100%;
+      height: 100% !important;
+      min-height: 0 !important;
+      font-size: 0.56rem;
+    }
+    #s-duel .duel-wrap > .panel {
+      padding: 2px !important;
+      margin: 0 !important;
+      flex-shrink: 0;
+    }
+    #s-duel .hand-bar {
+      display: grid !important;
+      grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+      gap: 2px !important;
+      overflow: hidden !important;
+      min-height: 82px !important;
+      max-height: 98px !important;
+      padding: 1px 0 !important;
+    }
+    #s-duel .hand-bar .c-tile {
+      min-width: 0 !important;
+      max-width: none !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      padding: 2px !important;
+      font-size: 0.48rem !important;
+      line-height: 1.04 !important;
+      gap: 1px !important;
+    }
+    #s-duel .hand-bar .c-tile strong {
+      font-size: 0.52rem !important;
+      line-height: 1.02 !important;
+      overflow-wrap: anywhere;
+      word-break: normal;
+      hyphens: none;
+    }
+    #s-duel .hand-bar .attr-badge,
+    #s-duel .hand-bar .rng-tag {
+      font-size: 0.4rem !important;
+      padding: 0 1px !important;
+      margin: 0 !important;
+    }
+    #s-duel .hand-bar .stat-chip {
+      font-size: 0.46rem !important;
+      padding: 0 2px !important;
+      margin-top: auto !important;
+    }
+    #s-duel .log-panel {
+      display: none !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1688,6 +1782,7 @@
   let myRps = null, oppRps = null, myCoin = null, isSoloCoin = false, soloSetup = null;
   let G = null, selHand = null, selField = null, selFieldST = null, selAtk = null;
   let waitingForTrap = false, pendingFlipPause = false;
+  const animSets = { draw: new Set(), lay: new Set(), flip: new Set(), atk: new Set(), hit: new Set(), fx: new Set() };
   let lastDrawnUid = null, lastLaidUid = null, lastFlippedUid = null, lastAtkUid = null, lastHitUid = null, lastFxUid = null;
   let prevLP = { p1: 8000, p2: 8000 };
   let modalOnOk = null, isSolo = false, soloDiff = "medium", aiTimer = null;
@@ -1760,17 +1855,16 @@
     });
   }
   function triggerAnim(kind, uid) {
-    if (!uid) return;
-    const map = { draw: [v => lastDrawnUid = v, 950], lay: [v => lastLaidUid = v, 1000], flip: [v => lastFlippedUid = v, 1300], atk: [v => lastAtkUid = v, 1500], hit: [v => lastHitUid = v, 1400], fx: [v => lastFxUid = v, 1600] };
-    const cfg = map[kind]; if (!cfg) return; cfg[0](uid);
+    if (!uid || !animSets[kind]) return;
+    const set = animSets[kind];
+    if (set.has(uid)) return; // already animating this card for this kind
+    set.add(uid);
+    const durations = { draw: 950, lay: 1000, flip: 1300, atk: 1500, hit: 1400, fx: 1600 };
+    const ms = durations[kind] || 1000;
     setTimeout(() => {
-      if (kind === "draw" && lastDrawnUid === uid) lastDrawnUid = null;
-      if (kind === "lay" && lastLaidUid === uid) lastLaidUid = null;
-      if (kind === "flip" && lastFlippedUid === uid) lastFlippedUid = null;
-      if (kind === "atk" && lastAtkUid === uid) lastAtkUid = null;
-      if (kind === "hit" && lastHitUid === uid) lastHitUid = null;
-      if (kind === "fx" && lastFxUid === uid) lastFxUid = null;
-    }, cfg[1]);
+      set.delete(uid);
+      if (typeof renderDuel === "function" && G) renderDuel();
+    }, ms);
   }
   function animateLPChange(side, newLP) {
     const valEl = $(side + "-lp"), barEl = $(side + "-bar");
@@ -3710,7 +3804,7 @@
     if (!isSolo || !G || G.over || G.active !== "p2" || pendingFlipPause || bannerLock) return;
     const cpu = G.p2, opp = G.p1, freeMon = cpu.mon.findIndex(x => !x);
     if (!G.summonUsed && freeMon !== -1) { const lv4 = cpu.hand.map((c, i) => ({ c, i })).filter(x => x.c.type === "monster" && tribReq(x.c) <= 0); if (lv4.length) { const pick = lv4.sort((a, b) => b.c.atk - a.c.atk)[0], c = pick.c; cpu.hand.splice(pick.i, 1); c.range = inferRange(c.name, c.cardClass, c.desc, c.range); c.faceDown = false; c.pos = "atk"; c.attacked = false; c.summonedTurn = G.turn; c.switchedTurn = G.turn; cpu.mon[freeMon] = c; G.summonUsed = true; addLog("summoned " + c.name + " in ATK.", cpu.name, "p2"); triggerAnim("lay", c.uid); } }
-    for (let i = cpu.hand.length - 1; i >= 0; i--) { const c = cpu.hand[i]; if (!c) continue; const s = cpu.st.findIndex(x => !x); if (c.type === "trap" && s !== -1) { cpu.hand.splice(i, 1); c.faceDown = true; cpu.st[s] = c; addLog("set a Spell/Trap card.", cpu.name, "p2"); } else if (c.type === "spell" && c.eff === "bunker_lock" && s !== -1 && soloDiff !== "easy") {
+    for (let i = cpu.hand.length - 1; i >= 0; i--) { const c = cpu.hand[i]; if (!c) continue; const s = cpu.st.findIndex(x => !x); if (c.type === "trap" && s !== -1) { cpu.hand.splice(i, 1); c.faceDown = true; cpu.st[s] = c; triggerAnim("lay", c.uid); addLog("set a Spell/Trap card.", cpu.name, "p2"); } else if (c.type === "spell" && c.eff === "bunker_lock" && s !== -1 && soloDiff !== "easy") {
         cpu.hand.splice(i, 1); c.faceDown = false; cpu.st[s] = c; addLog("activated Bunker!", cpu.name, "p2"); showClashBeam("fx"); showFXCallout("Bunker Active");
       } else if (c.type === "spell" && c.eff === "burn" && soloDiff !== "easy") { cpu.hand.splice(i, 1); sendToGY("p2", c); opp.lp = Math.max(0, opp.lp - c.val); addLog("activated " + c.name + " (-" + c.val + " LP).", cpu.name, "p2"); showClashBeam("fx"); showFXCallout("-" + c.val + " LP"); if (checkSoloEnd()) { renderDuel(); return; } } }
     renderDuel(); aiTimer = setTimeout(G.turn > 1 ? runAIBattle : endAITurn, 900);
@@ -3832,7 +3926,7 @@
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         const isHorizDef = !!(c && isMon && (c.faceDown || c.pos === "def"));
         z.className = "zone" + (isST ? " st-zone" : "") + (isMon && c && c.pos === "def" ? " def" : "");
-        const animCls = c ? ((c.uid === lastLaidUid ? " just-laid" : "") + (c.uid === lastFlippedUid ? " just-flipped" : "") + (c.uid === lastAtkUid ? " atk-lunge" : "") + (c.uid === lastHitUid ? " hit-shake" : "") + (c.uid === lastFxUid ? " fx-glow" : "")) : "";
+        const animCls = c ? ((animSets.lay.has(c.uid) ? " just-laid" : "") + (animSets.flip.has(c.uid) ? " just-flipped" : "") + (animSets.atk.has(c.uid) ? " atk-lunge" : "") + (animSets.hit.has(c.uid) ? " hit-shake" : "") + (animSets.fx.has(c.uid) ? " fx-glow" : "")) : "";
         const stateCls = c ? (c.faceDown ? " is-facedown" : " is-faceup") : "";
         const posCls = (c && isMon) ? (c.pos === "def" ? " pos-def" : " pos-atk") : "";
         if (!c) z.textContent = isMon ? "FAB" : "S/T";
