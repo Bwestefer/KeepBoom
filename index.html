@@ -152,11 +152,11 @@
     font-size: 0.88rem; margin: 10px 0; line-height: 1.4; flex: 1;
   }
   .card-art {
-    width: 100%; height: 132px; object-fit: contain;
+    width: 100%; height: 168px; object-fit: contain; image-rendering: pixelated;
     background: radial-gradient(circle at 50% 65%, rgba(240,192,90,0.18), rgba(14,10,7,0.92));
     border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px;
   }
-  .tile-art { width: 30px; height: 30px; object-fit: contain; float: right; margin-left: 4px; }
+  .tile-art { width: 42px; height: 42px; object-fit: contain; float: right; margin-left: 4px; image-rendering: pixelated; }
   .vm-art { width: 120px; height: 120px; object-fit: contain; display: block; margin: 0 auto 8px; }
   .viewer-mod {
     background: #14222b; border: 1px solid var(--eff-blue); color: #bceeff;
@@ -1175,7 +1175,7 @@
     x17: ["m1", "m63"], x18: ["m61", "m120"], x19: ["m21", "m62"], x20: ["m81", "m102"],
   };
 
-  const SPRITES = { s2: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACn0lEQVR4nGNgGAWjgCLASAtD//+69B+rZWx6VLePqgb+f9GE1eEYlkrU0STghiSgTRJ6UOGI00KFjv3UtItqHsDnaJyWU8EzFHsAm8MfXnuyD5taeS0ZJ6yOoMAjLORqJCfECZlFjkfIigFCjv/2xQZrDHDxHMEaAygOItETTKQoZmAg7HhcyYeQHLHmowOcSejHn/9Yy/SfaHz2J5UEQxUf+CnTjuGpH3/aMdRxsDBiTS0kx8BgA2RnYlyAw2IOw2cY+1ISAwMDA8MPvXkQvpQLA8OnBqrah+GBW0++/mdgYGB49OIbUQaoUugAYu2BuUtNhhslKQ35JDTqgYEGGHlATYabcfaas0Q1i1NMVlNUhDIwMDCo/ml2mnMmlGD9wMDAwJAaYoxRlA75GBjyHsBaD8CiClZ0YQOqf5opTj4wkGKy2uk2Sy3OZIRedCIDqsVA7w67fS/5GlAc8UNvHrwSg4GXfA37enfYEZXmiQF4a2KYz6nZdMYFcMUoodYpUTFATjt9yV/2sFc87M2veNibl/xlDyNVP7H2Et0WYlTo2E8oJpasQkoZwZ645Yi0jxh1JOUBanfIqWEPTXpkvdztIm78DLrIYrs+Mlwu/lr5hqCDaN0jI8cSWppLdn8AZhk1SihKAoTq40LYkg8MoCejQTEuhA56Xv8PxeeBElHG1dS0j+gktGnfOZRmhZ+T0aAYoCUqE5c1TcFoEyGLfTgQ9R+GcYU+AwMDgxs/g27P6/+h5DkVOyA6Bo4cOYYhFhRXAPXEK7hYQ0phLRHGUS32qDIqkTRPjCT1XVpaeDtMZdeuEe3BId8fGPIewIiqhDAfovrDAwUWrNoyOi40qAA8Ogy01AZ10kEHF67dYmRgGAYxMOqBgQZD3gNDHgAAMs7fzgqeibcAAAAASUVORK5CYII=" };
+  const SPRITES = { s2: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEBklEQVR4nO1bPWhTURQ+ESu4FIcMDYQMtlj7s5gpUKhLOnUJDgWRgjgIRWiXdgid5Q26WChCBymICBlKFifroFjoVBebWrEOJdAOGcTRDnVob3i5ufeec+7PS0ryTel7t+fne+d975777gPoo48+ehmpJJ2dHywOU8emxtaOQsbS9BPSOCdhDKEICUKAz8Rl+CbCKwEhE5fhiwgvBGCJj97f+GVj9/Dz0xFsjCsR11z+GSDZqx7C//Ukne+8yZPGTT3ZY8dhWwlWFXB+sDicxJUvp1+lqWNtY2JXANVJa/AbbefT0ystfze+vEDtRI2lBiU+TjWwKsAueX+g2uVUgpMGyOAm/hpKAACwAFW2D0o1UECuAIzVUFfd1h+1CkgEdFvyVL8UElACujV5qn8sfq0GDGXHzwEAMjPbSAgTyqOPv+0XAACigWpuC7GgQzRQzQEAlM9Kx6rzm/cmdgEANhE7Q9lx5fHTei1lFMH68T4apArZ3AUpIgFXRAPVnI4E1xidp8I6+Eo+bs+3TQBDMyRugfLLt23n1henfMfhBc/WdtAx0fJ88/dpvZZCCVBh8N9vbmyJ4O+N26zxWg24VM4RAIDMzLa2laU2N6HBbZ5O67XmhSfNBGWhGR+6yXIYR3rWXKaND/a3F0UQhfgJBBPBqwJSBWRzE0oxFJA7OxJ+PGr9++47ti25g1yv6G+FuPjF0UaAbuYUNzCocSKaGxMWkPM0G1XlcV2SJqAVcPKxiIrhVYHIJTVWax5jtcPbuxcl9iB/S3me1taWjGc5rbEMEZ8KxYL6ieVlPUC3mqNCerZ08ePynnex5QMsAoqFvFEMO41PX9sfg5gusCsgWp7XiiAFLs95DEFEUEC0t6IFBeDPwDoFIX4qeF0T7DRUIqgTPwErArb2/pDHFgv5ZvMU7x3S0ysti6Jx8ROVdfjz/ZxsLzO5WjGpPRdWBFDF0OaepEAldra+yQREjaVGy0uKQMmRYvHou42A1NjakWkhUSWGSSEzuVrhjFeJn/zWyEkEqfeibuYY0icmfgKsdtjX25huglMFUMTQdeIkAxNArj4oCcB0wMWhK1z8qd4a86fCl08DIYZt5xVL16N3HrLES4eT78/nAPQvSkR8HJtaDTC9Yzc5MQXnA7bJ6/IJMhUWQfp8kRGKWONTwLYKBHwFTbFjc/UBHFeFQ5NQPisduyaPASUA22/T6bkB5h+Ln1QB3UqCa/IAjFsgBAkLULVeBPWRPIDnp4AIKuSuEd/VxiKAOkOUW2cVbFZ/qclz9gmyK4BDgvhtu0VGtkMBd8us025xar8Qcre4QKJ7hV2d+oZLHIl8LxASrheh/8WIDyMyevabIRk9+9WYDt343WAfffQ4/gP1Rcwe77id8AAAAABJRU5ErkJggg==" };
   const cardSprite = id => SPRITES[id] || "";
   const tribReq = c => (!c || c.id === "m42" || c.id === "cb34" || c.id === "t35" ? 99 : c.id === "t45" ? 1 : c.lv >= 7 ? 2 : c.lv >= 5 ? 1 : 0);
 
@@ -2154,6 +2154,37 @@
         addLog("Comic Inker added a Bind Spell from deck to hand (locked to ATK)!", actor, "p2");
       }
     }
+    else if (card.id === "cb32") {
+      showFXCallout("FLIP: Starlit Familiar");
+      const matches = G[side].deck.map((c, i) => {
+        if (!c) return null;
+        const isBind = c.type === "bind" || c.eff === "bind";
+        const isSpellcaster1700 = c.type === "monster" && String(c.cardClass || "").includes("Spellcaster") && Number(c.atk) === 1700;
+        return (isBind || isSpellcaster1700) ? { c, i } : null;
+      }).filter(Boolean);
+      if (!matches.length) {
+        addLog("Starlit Familiar FLIP: no Bind card or 1700 ATK Spellcaster in Deck.", actor, side);
+        if (onDone) onDone(false); return false;
+      }
+      if (side === "p1") {
+        pendingFlipPause = true;
+        const wrap = document.createElement("div"); wrap.className = "gy-list";
+        matches.forEach(m => wrap.appendChild(makePickRow(m.c.name, m.c, null, "To Hand", "ok", () => {
+          closeModal(); pendingFlipPause = false;
+          const picked = G[side].deck.splice(m.i, 1)[0];
+          G[side].hand.push(picked);
+          triggerAnim("draw", picked.uid);
+          addLog("Starlit Familiar added " + picked.name + " from Deck to hand!", actor, "p1");
+          sync(null, [{ kind: "draw", uid: picked.uid }]); renderDuel(); if (onDone) onDone(true);
+        }, true)));
+        modal("FLIP: Starlit Familiar", "Add 1 Bind card or 1 Spellcaster Fable (1700 ATK) from Deck to hand:", wrap, false);
+        return true;
+      } else {
+        const picked = G[side].deck.splice(matches[0].i, 1)[0];
+        G[side].hand.push(picked);
+        addLog("Starlit Familiar added " + picked.name + " from Deck to hand!", actor, "p2");
+      }
+    }
     else if (card.id === "cb35") {
       showFXCallout("FLIP: Aetherbrew Sovereign");
       if (!G[opp].hand.length) {
@@ -3108,7 +3139,7 @@
     else {
       const defC = G.p2.mon[defIdx];
       const finishBattle = () => { if (defC) defC.faceDown = false; resolveBattlePair("p1", atkIdx, "p2", defIdx, anims); if (checkMatchOver(anims)) return; sync(null, anims); renderDuel(); };
-      if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid }); sync(null, anims); if (triggerFlipOnReveal("p2", defC, { source: "attack" }, finishBattle)) { renderDuel(); return; } }
+      if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); anims.push({ kind: "flip", uid: defC.uid }); sync(null, anims); if (defC.id === "cb32") { defC.flipTriggered = false; } if (triggerFlipOnReveal("p2", defC, { source: "attack" }, finishBattle)) { renderDuel(); return; } }
       finishBattle(); return;
     }
     if (checkMatchOver(anims)) return;
@@ -3242,7 +3273,7 @@
     } afterAttack(); return; }
     if (defIdx === -1) { G.p1.lp = Math.max(0, G.p1.lp - atkVal); addLog(atkC.name + " attacked directly (-" + atkVal + " LP).", G.p2.name, "p2"); showFXCallout("DIRECT HIT: -" + atkVal + " LP"); afterAttack(); return; }
     const defC = G.p1.mon[defIdx], finishPair = () => { if (defC) defC.faceDown = false; resolveBattlePair("p2", atkIdx, "p1", defIdx, null); afterAttack(); };
-    if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) return; }
+    if (defC && defC.faceDown) { defC.faceDown = false; triggerAnim("flip", defC.uid); renderDuel(); if (defC.id === "cb32") { defC.flipTriggered = false; } if (triggerFlipOnReveal("p1", defC, { source: "attack" }, finishPair)) return; }
     finishPair();
   }
   function endAITurn() { if (!isSolo || !G || G.over) return; while (G.p2.hand.length > 6) sendToGY("p2", G.p2.hand.pop()); G.turn++; G.active = "p1"; G.phase = "Main 1"; G.summonUsed = false; G.p2.mon.forEach(m => { if (m) m.tempAtk = 0; }); G.p1.mon.forEach(m => { if (m) { m.attacked = false; m.attacksUsed = 0; m.tempAtk = 0; } }); G.p1.mon.forEach(m => { if (m && !m.faceDown && m.id === "t8" && m.normalSummoned && (m.drawGrowthTicks || 0) < 3) m.drawGrowthTicks = (m.drawGrowthTicks || 0) + 1; });
