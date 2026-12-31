@@ -819,8 +819,9 @@
   }
   .zone.st-zone .c-tile.c-back::after,
   .zone.st-zone .c-tile.c-own-facedown::after {
-    font-size: clamp(0.58rem, 1.0vw, 0.82rem);
-    letter-spacing: 0.8px;
+    content: "FABLE DUELS";
+    font-size: clamp(0.68rem, 1.25vw, 0.98rem);
+    letter-spacing: 1.2px;
   }
   .zone .c-tile.c-back::after,
   .zone .c-tile.c-own-facedown::after {
@@ -1004,6 +1005,21 @@
   .mode-emblem.def { border-color: #38b6ff; color: #9be0ff; }
   @media (max-width: 959px) {
     .mode-emblem { font-size: 0.54rem; top: 1px; left: 1px; padding: 0 2px; }
+  }
+
+
+  .zone.def .c-tile.c-back > *,
+  .zone.def .c-tile.c-own-facedown > * {
+    display: none !important;
+  }
+  .zone.def .c-tile.c-back::after,
+  .zone.def .c-tile.c-own-facedown::after {
+    content: "FABLE DUELS" !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
 
 </style>
