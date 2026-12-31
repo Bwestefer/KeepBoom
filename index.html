@@ -719,14 +719,25 @@
       <div class="row" style="margin-top:6px;"><button type="button" class="small ok" id="btn-save-fb-cfg">Save Config &amp; Connect</button></div>
     </div>
     <div id="acct-auth-box" style="margin-top:12px;">
-      <div class="row" style="margin-bottom:6px;">
-        <input id="acct-email" type="email" placeholder="Email" />
-        <input id="acct-pass" type="password" placeholder="Password (6+ chars)" />
-      </div>
-      <div class="row">
-        <button type="button" class="primary small" id="btn-signup-email">Sign Up</button>
-        <button type="button" class="ok small" id="btn-login-email">Sign In</button>
+      <div class="row" style="margin-bottom:8px;">
+        <button type="button" class="primary small active-f" id="tab-mode-signin">Sign In</button>
+        <button type="button" class="small" id="tab-mode-signup">Sign Up</button>
         <button type="button" class="small" id="btn-logout-email" style="display:none;">Sign Out</button>
+      </div>
+      <div id="signin-form">
+        <div class="row" style="margin-bottom:6px;">
+          <input id="signin-email" type="email" placeholder="Email" />
+          <input id="signin-pass" type="password" placeholder="Password" />
+        </div>
+        <button type="button" class="ok small" id="btn-login-email">Sign In</button>
+      </div>
+      <div id="signup-form" style="display:none;">
+        <div class="row" style="margin-bottom:6px;">
+          <input id="signup-email" type="email" placeholder="Email" />
+          <input id="signup-pass" type="password" placeholder="Password (6+ chars)" />
+          <input id="signup-pass2" type="password" placeholder="Re-enter Password" />
+        </div>
+        <button type="button" class="primary small" id="btn-signup-email">Create Account &amp; Send Confirmation Email</button>
       </div>
     </div>
     <div id="acct-friends-box" style="display:none;margin-top:14px;">
@@ -3679,18 +3690,44 @@
       $("acct-status").textContent = "Invalid JSON config.";
     }
   };
+  function setAuthMode(mode) {
+    const isSignup = mode === "signup";
+    $("tab-mode-signin").classList.toggle("active-f", !isSignup);
+    $("tab-mode-signup").classList.toggle("active-f", isSignup);
+    $("signin-form").style.display = isSignup ? "none" : "block";
+    $("signup-form").style.display = isSignup ? "block" : "none";
+  }
+  $("tab-mode-signin").onclick = () => setAuthMode("signin");
+  $("tab-mode-signup").onclick = () => setAuthMode("signup");
+
   $("btn-signup-email").onclick = async () => {
     if (!fbAuth) return $("acct-status").textContent = "Save Firebase config first.";
+    const email = $("signup-email").value.trim();
+    const p1 = $("signup-pass").value;
+    const p2 = $("signup-pass2").value;
+    if (!email) return $("acct-status").textContent = "Enter an email.";
+    if (p1.length < 6) return $("acct-status").textContent = "Password must be at least 6 characters.";
+    if (p1 !== p2) return $("acct-status").textContent = "Passwords do not match.";
     try {
-      await fbAuth.createUserWithEmailAndPassword($("acct-email").value.trim(), $("acct-pass").value);
-      $("acct-status").textContent = "Account created and signed in!";
+      const cred = await fbAuth.createUserWithEmailAndPassword(email, p1);
+      if (cred && cred.user && typeof cred.user.sendEmailVerification === "function") {
+        await cred.user.sendEmailVerification();
+      }
+      await ensureUserDoc(cred.user);
+      $("acct-status").textContent = "Confirmation email sent to " + email + "! Verify it, then sign in to add friends.";
+      setAuthMode("signin");
+      $("signin-email").value = email;
     } catch (e) { $("acct-status").textContent = e.message || "Sign up failed."; }
   };
   $("btn-login-email").onclick = async () => {
     if (!fbAuth) return $("acct-status").textContent = "Save Firebase config first.";
     try {
-      await fbAuth.signInWithEmailAndPassword($("acct-email").value.trim(), $("acct-pass").value);
-      $("acct-status").textContent = "Signed in!";
+      const cred = await fbAuth.signInWithEmailAndPassword($("signin-email").value.trim(), $("signin-pass").value);
+      if (cred && cred.user && !cred.user.emailVerified) {
+        $("acct-status").textContent = "Signed in, but your email isn't verified yet. Check your inbox for the confirmation link.";
+      } else {
+        $("acct-status").textContent = "Signed in! You can now manage your friends list.";
+      }
     } catch (e) { $("acct-status").textContent = e.message || "Sign in failed."; }
   };
   $("btn-logout-email").onclick = async () => {
