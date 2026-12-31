@@ -477,6 +477,16 @@
     z-index: 0;
     pointer-events: none;
   }
+  .zone.st-zone .c-tile.c-back::before,
+  .zone.st-zone .c-tile.c-own-facedown::before {
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.08);
+    background-size: contain;
+  }
+  .zone.st-zone .c-tile.c-back::after,
+  .zone.st-zone .c-tile.c-own-facedown::after {
+    font-size: clamp(0.58rem, 1.0vw, 0.82rem);
+    letter-spacing: 0.8px;
+  }
   .zone .c-tile.c-back::after,
   .zone .c-tile.c-own-facedown::after {
     content: "FABLE DUELS";
@@ -507,6 +517,9 @@
     display: none !important;
   }
 
+  .zone.st-zone .c-tile {
+    transform: none !important;
+  }
 </style>
 </head>
 <body>
@@ -3461,7 +3474,7 @@
     const atkRange = atkCard ? inferRange(atkCard.name, atkCard.cardClass, atkCard.desc, atkCard.range) : "melee";
 
     const drawRow = (id, side, isMon) => {
-      const el = $(id); el.innerHTML = "";
+      const el = $(id); el.innerHTML = ""; const isST = !isMon;
       G[side][isMon ? "mon" : "st"].forEach((c, i) => {
         const z = document.createElement("div");
         const defRange = (c && isMon) ? inferRange(c.name, c.cardClass, c.desc, c.range) : "melee";
@@ -3469,7 +3482,7 @@
         const hi = !!(atkCard && side === "p2" && isMon && ((c && canAttackTargetRange(atkRange, defRange, atkCard ? atkCard.id : null)) || oppHasNoFables));
         const isSel = side === "p1" && ((isMon && ((G.phase === "Battle" && selAtk === i) || (G.phase !== "Battle" && selField === i))) || (!isMon && selFieldST === i));
         const isHorizDef = !!(c && isMon && (c.faceDown || c.pos === "def"));
-        z.className = "zone" + (isHorizDef ? " def" : "") + (hi ? " target-ok" : "") + (isSel ? " sel" : "");
+        z.className = "zone" + (isST ? " st-zone" : "") + (isMon && c && c.pos === "def" ? " def" : "");
         const animCls = c ? ((c.uid === lastLaidUid ? " just-laid" : "") + (c.uid === lastFlippedUid ? " just-flipped" : "") + (c.uid === lastAtkUid ? " atk-lunge" : "") + (c.uid === lastHitUid ? " hit-shake" : "") + (c.uid === lastFxUid ? " fx-glow" : "")) : "";
         const stateCls = c ? (c.faceDown ? " is-facedown" : " is-faceup") : "";
         const posCls = (c && isMon) ? (c.pos === "def" ? " pos-def" : " pos-atk") : "";
