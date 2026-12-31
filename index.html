@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#140f0c" />
 <title>FABLE DUEL</title>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
   :root {
     --bg: #0f0b08; --panel: #1c1410; --panel2: #261b15; --line: #6d4f28;
@@ -430,6 +433,7 @@
         <button type="button" id="go-2p">2P Mode</button>
         <button type="button" id="go-db">Deck Builder</button>
         <button type="button" id="go-guide">How to Play &amp; Strategy</button>
+        <button type="button" id="go-account">Account &amp; Friends</button>
         <button type="button" id="go-campaign" disabled>Campaign — Coming Soon</button>
       </div>
     </div>
@@ -706,6 +710,39 @@
 <div id="phase-banner" class="banner-overlay"><div class="banner-box"><div class="banner-title" id="pb-title">TURN 1</div><div class="banner-sub" id="pb-sub">MAIN PHASE 1</div></div></div>
 <div id="modal" class="modal-bg"><div class="modal-card"><h3 id="m-title">Notice</h3><div id="m-body" class="muted" style="white-space:pre-line;margin:8px 0;"></div><div id="m-extra"></div><div class="row" style="justify-content:center;margin-top:12px;"><button type="button" class="primary" id="m-ok">OK</button></div></div></div>
 <div id="view-modal" class="modal-bg" style="z-index:130;"><div class="modal-card"><h3 id="vm-title">Card</h3><img id="vm-art" class="vm-art" alt="" style="display:none;" /><div id="vm-mods" class="viewer-mod" style="display:none;"></div><div id="vm-body" class="muted" style="white-space:pre-line;margin:8px 0;"></div><div class="row" style="justify-content:center;margin-top:12px;"><button type="button" class="primary" id="vm-ok">Close</button></div></div></div>
+<div id="acct-modal" class="modal-bg" style="z-index:135;">
+  <div class="modal-card" style="max-width:520px;text-align:left;">
+    <div class="row between"><h3 style="margin:0;">Account &amp; Friends</h3><span class="pill" id="acct-pill">SIGNED OUT</span></div>
+    <div id="acct-cfg-box" style="margin-top:10px;">
+      <label class="field-lbl" for="fb-cfg-json">Firebase Web Config (saved locally in browser)</label>
+      <textarea id="fb-cfg-json" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+      <div class="row" style="margin-top:6px;"><button type="button" class="small ok" id="btn-save-fb-cfg">Save Config &amp; Connect</button></div>
+    </div>
+    <div id="acct-auth-box" style="margin-top:12px;">
+      <div class="row" style="margin-bottom:6px;">
+        <input id="acct-email" type="email" placeholder="Email" />
+        <input id="acct-pass" type="password" placeholder="Password (6+ chars)" />
+      </div>
+      <div class="row">
+        <button type="button" class="primary small" id="btn-signup-email">Sign Up</button>
+        <button type="button" class="ok small" id="btn-login-email">Sign In</button>
+        <button type="button" class="small" id="btn-logout-email" style="display:none;">Sign Out</button>
+      </div>
+    </div>
+    <div id="acct-friends-box" style="display:none;margin-top:14px;">
+      <div class="muted" id="acct-user-info" style="margin-bottom:8px;"></div>
+      <h3 style="font-size:0.95rem;">Add Friend (by Email or UID)</h3>
+      <div class="row">
+        <input id="friend-input" placeholder="friend@example.com or UID" style="flex:1;" />
+        <button type="button" class="ok small" id="btn-add-friend">Add</button>
+      </div>
+      <h3 style="font-size:0.95rem;margin-top:10px;">Friends List</h3>
+      <div id="friends-list" class="gy-list"></div>
+    </div>
+    <div class="status-line" id="acct-status" style="margin-top:10px;">Paste your Firebase config or sign in to sync your account &amp; friends.</div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px;"><button type="button" class="primary small" id="acct-close">Close</button></div>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -3558,6 +3595,128 @@
     const no = document.createElement("button"); no.type = "button"; no.textContent = "Keep Playing"; no.onclick = () => closeModal();
     wrap.append(yes, no); modal("Surrender?", "End the match and surrender?", wrap, false);
   };
+  const FB_CFG_KEY = "kb275_firebase_cfg_v1";
+  let fbApp = null, fbAuth = null, fbDb = null, currentUser = null;
+
+  function initFirebaseFromConfig(cfg) {
+    if (!cfg || !cfg.apiKey || !cfg.projectId || typeof firebase === "undefined") return false;
+    try {
+      if (!firebase.apps.length) fbApp = firebase.initializeApp(cfg);
+      else fbApp = firebase.app();
+      fbAuth = firebase.auth();
+      fbDb = firebase.firestore();
+      fbAuth.onAuthStateChanged(user => {
+        currentUser = user || null;
+        renderAccountUI();
+        if (currentUser) {
+          const disp = currentUser.email || "Duelist";
+          $("p-name").value = disp.split("@")[0];
+          myName = $("p-name").value;
+          ensureUserDoc(currentUser);
+          loadFriendsList();
+        }
+      });
+      return true;
+    } catch (e) {
+      $("acct-status").textContent = "Firebase init error: " + (e.message || e);
+      return false;
+    }
+  }
+
+  async function ensureUserDoc(user) {
+    if (!fbDb || !user) return;
+    try {
+      await fbDb.collection("users").doc(user.uid).set({
+        email: (user.email || "").toLowerCase(),
+        updatedAt: Date.now()
+      }, { merge: true });
+    } catch (_) {}
+  }
+
+  async function loadFriendsList() {
+    if (!fbDb || !currentUser) return;
+    const listEl = $("friends-list"); listEl.innerHTML = "";
+    try {
+      const snap = await fbDb.collection("users").doc(currentUser.uid).collection("friends").get();
+      if (snap.empty) { listEl.innerHTML = '<div class="muted">No friends added yet.</div>'; return; }
+      snap.forEach(doc => {
+        const data = doc.data() || {};
+        const row = document.createElement("div"); row.className = "player-row";
+        row.innerHTML = "<div><strong>" + (data.email || doc.id) + '</strong> <span class="pill">FRIEND</span></div>';
+        const rm = document.createElement("button"); rm.type = "button"; rm.className = "small surr-btn"; rm.textContent = "Remove";
+        rm.onclick = async () => {
+          await fbDb.collection("users").doc(currentUser.uid).collection("friends").doc(doc.id).delete();
+          loadFriendsList();
+        };
+        row.appendChild(rm); listEl.appendChild(row);
+      });
+    } catch (e) {
+      listEl.innerHTML = '<div class="muted">Could not load friends: ' + (e.message || e) + '</div>';
+    }
+  }
+
+  function renderAccountUI() {
+    const signedIn = !!currentUser;
+    $("acct-pill").textContent = signedIn ? "SIGNED IN" : "SIGNED OUT";
+    $("btn-logout-email").style.display = signedIn ? "inline-block" : "none";
+    $("acct-friends-box").style.display = signedIn ? "block" : "none";
+    if (signedIn) $("acct-user-info").textContent = "Signed in as " + (currentUser.email || currentUser.uid) + " (UID: " + currentUser.uid + ")";
+  }
+
+  $("go-account").onclick = () => {
+    try { $("fb-cfg-json").value = localStorage.getItem(FB_CFG_KEY) || ""; } catch (_) {}
+    renderAccountUI();
+    $("acct-modal").classList.add("open");
+  };
+  $("acct-close").onclick = () => $("acct-modal").classList.remove("open");
+  $("btn-save-fb-cfg").onclick = () => {
+    try {
+      const raw = $("fb-cfg-json").value.trim();
+      const cfg = JSON.parse(raw);
+      localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
+      if (initFirebaseFromConfig(cfg)) $("acct-status").textContent = "Firebase connected. Sign up or sign in below.";
+    } catch (_) {
+      $("acct-status").textContent = "Invalid JSON config.";
+    }
+  };
+  $("btn-signup-email").onclick = async () => {
+    if (!fbAuth) return $("acct-status").textContent = "Save Firebase config first.";
+    try {
+      await fbAuth.createUserWithEmailAndPassword($("acct-email").value.trim(), $("acct-pass").value);
+      $("acct-status").textContent = "Account created and signed in!";
+    } catch (e) { $("acct-status").textContent = e.message || "Sign up failed."; }
+  };
+  $("btn-login-email").onclick = async () => {
+    if (!fbAuth) return $("acct-status").textContent = "Save Firebase config first.";
+    try {
+      await fbAuth.signInWithEmailAndPassword($("acct-email").value.trim(), $("acct-pass").value);
+      $("acct-status").textContent = "Signed in!";
+    } catch (e) { $("acct-status").textContent = e.message || "Sign in failed."; }
+  };
+  $("btn-logout-email").onclick = async () => {
+    if (fbAuth) await fbAuth.signOut();
+    $("acct-status").textContent = "Signed out.";
+  };
+  $("btn-add-friend").onclick = async () => {
+    if (!fbDb || !currentUser) return;
+    const val = $("friend-input").value.trim().toLowerCase();
+    if (!val) return;
+    let friendUid = val, friendEmail = val;
+    if (val.includes("@")) {
+      const q = await fbDb.collection("users").where("email", "==", val).limit(1).get();
+      if (!q.empty) friendUid = q.docs[0].id;
+    }
+    await fbDb.collection("users").doc(currentUser.uid).collection("friends").doc(friendUid).set({ email: friendEmail, addedAt: Date.now() });
+    $("friend-input").value = "";
+    $("acct-status").textContent = "Added " + friendEmail + " to your friends list.";
+    loadFriendsList();
+  };
+
+  try {
+    const savedCfg = JSON.parse(localStorage.getItem(FB_CFG_KEY) || "null");
+    if (savedCfg) initFirebaseFromConfig(savedCfg);
+  } catch (_) {}
+
   window.addEventListener("beforeunload", notifyMatchLeave);
 })();
 </script>
